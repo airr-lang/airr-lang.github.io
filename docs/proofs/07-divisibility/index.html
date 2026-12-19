@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>07 · How do I prove that divisibility is transitive? · AirR</title>
+  <meta name="description" content="If a divides b and b divides c, why does a divide c? Theorem 3.3.7 in section 3.7 of Daniel J. Velleman's How To Prove It with Lean (book license) asks this about integers.…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="07 · How do I prove that divisibility is transitive? · AirR">
+  <meta property="og:description" content="If a divides b and b divides c, why does a divide c? Theorem 3.3.7 in section 3.7 of Daniel J. Velleman's How To Prove It with Lean (book license) asks this about integers.…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/07-divisibility/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="07 · How do I prove that divisibility is transitive? · AirR">
+  <meta name="twitter:description" content="If a divides b and b divides c, why does a divide c? Theorem 3.3.7 in section 3.7 of Daniel J. Velleman's How To Prove It with Lean (book license) asks this about integers.…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/07-divisibility/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"07 · How do I prove that divisibility is transitive? · AirR","url":"https://airr-lang.github.io/docs/proofs/07-divisibility/","description":"If a divides b and b divides c, why does a divide c? Theorem 3.3.7 in section 3.7 of Daniel J. Velleman's How To Prove It with Lean (book license) asks this about integers.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#see-the-factor-inside-a-divisibility-proof">See the factor inside a divisibility proof</a> <a href="#combine-two-known-factors">Combine two known factors</a> <a href="#prove-theorem-337">Prove Theorem 3.3.7</a> <a href="#change-the-question-to-a-sum">Change the question to a sum</a> <a href="#keep-the-factor-when-scaling-both-numbers">Keep the factor when scaling both numbers</a> <a href="#optional-imports-from-lean">Optional imports from Lean</a> <a href="#when-do-two-factors-give-six">When do two factors give six?</a> <a href="#what-does-x--x²-tell-us-about-x">What does x ≤ x² tell us about x?</a></aside><article><h1 id="how-do-i-prove-that-divisibility-is-transitive">07 · How do I prove that divisibility is transitive?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#witness">Glossary</a> · Start with <a href="/docs/proofs/03-quantifiers/">witnesses</a> and <a href="/docs/proofs/06-set-equality/">rewriting equalities</a>. All six AirR proofs run offline. The last two examples check Lean proofs. Only the real-number example needs Mathlib. The goal queries need the <code>query</code> feature.</p>
+<p>If a divides b and b divides c, why does a divide c? Theorem 3.3.7 in section 3.7 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap3.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks this about <strong>integers</strong>. Here <code>Int</code> denotes mathematical integers. Their products and sums have no machine word limit.</p>
+<h2 id="see-the-factor-inside-a-divisibility-proof">See the factor inside a divisibility proof</h2>
+<p>Write “a divides b” as <code>exists |m: Int| b == a * m</code>. The witness m is the factor that takes us from a to b. For a first example, show that a divides the product a times b.</p>
+<p><code>work/fact.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">factor</span>(a: Int, b: Int)
+    <span class="tok-keyword">ensures</span> exists |k: Int| a * b == a * k
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, b)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(a * b))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/fact.airr</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr query goal work/fact.airr:5:5 --json</code></pre></figure><p>The witness b leaves <code>(a * b) == (a * b)</code>. Reflexivity proves it. This works even if a is zero. There is no division operation here.</p>
+<h2 id="combine-two-known-factors">Combine two known factors</h2>
+<p>Suppose we know the actual factors m and n. Rewriting <code>c</code> with <code>hn</code> gives <code>b * n</code>. Rewriting <code>b</code> with <code>hm</code> gives <code>(a * m) * n</code>. Associativity moves the parentheses.</p>
+<p><code>work/prod.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">productWitness</span>(a: Int, b: Int, c: Int, m: Int, n: Int)
+    <span class="tok-keyword">requires</span> hm: b == a * m
+    <span class="tok-keyword">requires</span> hn: c == b * n
+    <span class="tok-keyword">ensures</span> c == a * (m * n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(hn, hm, Int::<span class="tok-function">mul_assoc</span>(a, m, n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/prod.airr</code></pre></figure><p>The report lists <code>&quot;used&quot;:[]</code> for the whole proof, including <code>Int::mul_assoc</code>. Try removing the last rule from <code>rw</code>. The two sides have the same factors with different groupings. Restore the rule to finish the proof.</p>
+<h2 id="prove-theorem-337">Prove Theorem 3.3.7</h2>
+<p>Put the three integers in the parameter list and name the two premises with <code>requires</code>. We only know that the factors exist. Open the two witnesses in turn, choose their product and reuse the three rewrites.</p>
+<p><code>work/divides.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Theorem_3_3_7</span>(a: Int, b: Int, c: Int)
+    <span class="tok-keyword">requires</span> ab: exists |m: Int| b == a * m
+    <span class="tok-keyword">requires</span> bc: exists |n: Int| c == b * n
+    <span class="tok-keyword">ensures</span> exists |k: Int| c == a * k
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, ab)
+    <span class="tok-keyword">intro</span>(m)
+    <span class="tok-keyword">intro</span>(hm)
+    <span class="tok-keyword">apply</span>(Exists::elim, bc)
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">intro</span>(hn)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, m * n)
+    <span class="tok-keyword">rw</span>(hn, hm, Int::<span class="tok-function">mul_assoc</span>(a, m, n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/divides.airr</code></pre></figure><p>Try <code>n * m</code> in <code>apply(Exists::intro, m * n)</code>. It is also a valid witness, but the proof now stops at <code>(a * (m * n)) == (a * (n * m))</code>. Either restore <code>m * n</code> or add <code>Int::mul_comm(m, n)</code> at the end of the <code>rw</code> arguments.</p>
+<h2 id="change-the-question-to-a-sum">Change the question to a sum</h2>
+<p>Exercise 3.3.18a asks you to show that if a divides both b and c, it divides their sum. Suppose b equals a times m and c equals a times n. Choose the sum of the factors, then use the distributive law.</p>
+<p><code>work/intsum.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Exercise_3_3_18a</span>(a: Int, b: Int, c: Int)
+    <span class="tok-keyword">requires</span> ab: exists |m: Int| b == a * m
+    <span class="tok-keyword">requires</span> ac: exists |n: Int| c == a * n
+    <span class="tok-keyword">ensures</span> exists |k: Int| b + c == a * k
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, ab)
+    <span class="tok-keyword">intro</span>(m)
+    <span class="tok-keyword">intro</span>(hm)
+    <span class="tok-keyword">apply</span>(Exists::elim, ac)
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">intro</span>(hn)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, m + n)
+    <span class="tok-keyword">rw</span>(hm, hn, Int::<span class="tok-function">mul_add</span>(a, m, n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/intsum.airr</code></pre></figure><p><code>Int::mul_add</code> uses no axioms. Try the same argument over <strong>natural numbers</strong> with <a href="/theorems/#/Nat::mul_add"><code>Nat::mul_add</code></a>.</p>
+<p><code>work/divsum.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">dividesSum</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>, c: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> ab: exists |m: <span class="tok-type">Nat</span>| b == a * m
+    <span class="tok-keyword">requires</span> ac: exists |n: <span class="tok-type">Nat</span>| c == a * n
+    <span class="tok-keyword">ensures</span> exists |k: <span class="tok-type">Nat</span>| b + c == a * k
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, ab)
+    <span class="tok-keyword">intro</span>(m)
+    <span class="tok-keyword">intro</span>(hm)
+    <span class="tok-keyword">apply</span>(Exists::elim, ac)
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">intro</span>(hn)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, m + n)
+    <span class="tok-keyword">rw</span>(hm, hn, <span class="tok-type">Nat</span>::<span class="tok-function">mul_add</span>(a, m, n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/divsum.airr</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr query goal work/divsum.airr:13:5 --json</code></pre></figure><p>The goal is <code>(b + c) == (a * (m + n))</code>. Replacing the two summands gives <code>a * m + a * n</code>. Distribute on the right and the sides agree. The report has <code>&quot;used&quot;:[]</code>.</p>
+<h2 id="keep-the-factor-when-scaling-both-numbers">Keep the factor when scaling both numbers</h2>
+<p><a href="https://djvelleman.github.io/HTPIwL/Chap7.html">Chapter 7</a>, Lemma 7.1.10a, asks what happens when you multiply both numbers by n. If b equals a times m, then n times b equals (n times a) times m. The same factor works.</p>
+<p><code>work/scale.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Lemma_7_1_10a</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> ab: exists |m: <span class="tok-type">Nat</span>| b == a * m
+    <span class="tok-keyword">ensures</span> exists |k: <span class="tok-type">Nat</span>| n * b == (n * a) * k
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, ab)
+    <span class="tok-keyword">intro</span>(m)
+    <span class="tok-keyword">intro</span>(hm)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, m)
+    <span class="tok-keyword">rw</span>(hm, <span class="tok-type">Nat</span>::<span class="tok-function">mul_assoc</span>(n, a, m))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/scale.airr</code></pre></figure><p>The witness is still m even when n is zero. <a href="/theorems/#/Nat::mul_assoc"><code>Nat::mul_assoc</code></a> also passes the strict check.</p>
+<h2 id="optional-imports-from-lean">Optional imports from Lean</h2>
+<p>The next two examples use Lean to write the proofs and AirR's kernel to verify the exported theorems and their dependencies. Use the <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#lean">Lean toolchain</a>. Run the commands from the AirR source root and save the files under <code>work</code>.</p>
+<h3 id="when-do-two-factors-give-six">When do two factors give six?</h3>
+<p>Theorem 3.4.7 says that an integer is divisible by six exactly when it is divisible by both two and three. For the reverse direction, suppose n equals 2j and also 3k. Choose <strong>j − k</strong>. Multiplying it by six gives 3(2j) − 2(3k), which equals 3n − 2n, or n.</p>
+<p><code>work/Six.lean</code></p>
+<figure class="listing"><figcaption>lean<span><button data-copy>Copy</button></span></figcaption><pre><code>import Init
+
+<span class="tok-keyword">theorem</span> Theorem_3_4_7 : ∀ n : <span class="tok-type">Int</span>, <span class="tok-number">6</span> ∣ n ↔ <span class="tok-number">2</span> ∣ n ∧ <span class="tok-number">3</span> ∣ n := <span class="tok-keyword">by</span>
+  <span class="tok-keyword">intro</span> n
+  <span class="tok-keyword">have</span> h23 : (<span class="tok-number">2</span> : <span class="tok-type">Int</span>) * <span class="tok-number">3</span> = <span class="tok-number">6</span> := <span class="tok-keyword">by</span> decide
+  <span class="tok-keyword">have</span> h32 : (<span class="tok-number">3</span> : <span class="tok-type">Int</span>) * <span class="tok-number">2</span> = <span class="tok-number">6</span> := <span class="tok-keyword">by</span> decide
+  constructor
+  · rintro ⟨m, hm⟩
+    <span class="tok-keyword">exact</span> ⟨⟨<span class="tok-number">3</span> * m, <span class="tok-keyword">by</span> <span class="tok-keyword">rw</span> [hm, ← <span class="tok-type">Int</span>.mul_assoc, h23]⟩,
+           ⟨<span class="tok-number">2</span> * m, <span class="tok-keyword">by</span> <span class="tok-keyword">rw</span> [hm, ← <span class="tok-type">Int</span>.mul_assoc, h32]⟩⟩
+  · rintro ⟨⟨j, hj⟩, ⟨k, hk⟩⟩
+    refine ⟨j - k, ?_⟩
+    <span class="tok-keyword">rw</span> [<span class="tok-type">Int</span>.mul_sub, ← h32, <span class="tok-type">Int</span>.mul_assoc, ← hj, h32, ← h23, <span class="tok-type">Int</span>.mul_assoc,
+        ← hk, ← <span class="tok-type">Int</span>.sub_mul, show (<span class="tok-number">3</span> : <span class="tok-type">Int</span>) - <span class="tok-number">2</span> = <span class="tok-number">1</span> <span class="tok-keyword">by</span> decide, <span class="tok-type">Int</span>.one_mul]</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cargo build --locked --offline -p airr-proof-ir --bin airr-proof-ir
+(
+  cd work || exit 1
+  export LEAN_PATH="$PWD"
+  lean -o Six.olean Six.lean &amp;&amp;
+    leanexport Six -- Theorem_3_4_7 &gt; six.ndjson
+) &amp;&amp;
+target/debug/airr-proof-ir --check work/six.ndjson Theorem_3_4_7 \
+  --proof-library --depth 256 --proof-axioms=lean-compatible --proof-report</code></pre></figure><p>Expect <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[&quot;propext&quot;]</code>. The report traces the axiom to multiplication on integers.</p>
+<h3 id="what-does-x--x²-tell-us-about-x">What does x ≤ x² tell us about x?</h3>
+<p>Example 3.5.4 in section 3.7 asks a question about real numbers. Given x ≤ x², show that x ≤ 0 or 1 ≤ x. The first case is immediate. If x is positive, write the hypothesis as 1 · x ≤ x · x and cancel the positive factor on the right.</p>
+<p>This example uses Mathlib's ordered field of real numbers. It was checked with Mathlib revision <code>1748a5294ba31904ea733d2a355efc95074b5fa3</code>.</p>
+<p><code>work/Real.lean</code></p>
+<figure class="listing"><figcaption>lean<span><button data-copy>Copy</button></span></figcaption><pre><code>import Mathlib.Basic.Real.Basic
+
+<span class="tok-keyword">theorem</span> Example_3_5_4 (x : Real) (h1 : x ≤ x ^ <span class="tok-number">2</span>) : x ≤ <span class="tok-number">0</span> ∨ <span class="tok-number">1</span> ≤ x := <span class="tok-keyword">by</span>
+  <span class="tok-keyword">apply</span> Or.imp_right _ (le_or_gt x <span class="tok-number">0</span>)
+  <span class="tok-keyword">intro</span> positive
+  <span class="tok-keyword">have</span> bound : <span class="tok-number">1</span> * x ≤ x * x := <span class="tok-keyword">by</span>
+    <span class="tok-keyword">rw</span> [one_mul, ← pow_two]
+    <span class="tok-keyword">exact</span> h1
+  <span class="tok-keyword">exact</span> le_of_mul_le_mul_right bound positive</code></pre></figure><p>Set <code>MATHLIB</code> to the absolute path of the Mathlib checkout. Run these commands from the AirR source root.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cargo build --locked --offline -p airr-proof-ir --bin airr-proof-ir
+mathlib_path=$(cd "$MATHLIB" &amp;&amp; lake env printenv LEAN_PATH) &amp;&amp;
+(
+  cd work || exit 1
+  export LEAN_PATH="$PWD:$mathlib_path"
+  lean -o Real.olean Real.lean &amp;&amp;
+    leanexport Real -- Example_3_5_4 &gt; real.ndjson
+) &amp;&amp;
+target/debug/airr-proof-ir --check work/real.ndjson Example_3_5_4 \
+  --proof-library --depth 256 --proof-axioms=lean-compatible --proof-report</code></pre></figure><p>Expect <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[&quot;Classical.choice&quot;,&quot;Quot.sound&quot;,&quot;propext&quot;]</code>. Read the paths in the report to see how the ordering on the reals brings in these axioms. You can also <a href="/docs/proofs/29-real-numbers/">prove this directly in AirR</a> by importing Mathlib from your Lake project.</p>
+<p>Next, <a href="/docs/proofs/08-relations/">reverse and compose relations</a>.</p>
+<nav><a href="/docs/proofs/06-set-equality/">06 · How do I turn membership proofs into a set equality?</a> <a href="/docs/proofs/08-relations/">08 · How do I reverse and compose relations?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

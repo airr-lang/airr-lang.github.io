@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>What happens to an incomplete tile? · AirR</title>
+  <meta name="description" content="This page adds five pairs of numbers two ways. With SIMT you write the work of one thread. With Tile you write the work on a block of values. In either case, what happens when…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="What happens to an incomplete tile? · AirR">
+  <meta property="og:description" content="This page adds five pairs of numbers two ways. With SIMT you write the work of one thread. With Tile you write the work on a block of values. In either case, what happens when…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/kernels/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="What happens to an incomplete tile? · AirR">
+  <meta name="twitter:description" content="This page adds five pairs of numbers two ways. With SIMT you write the work of one thread. With Tile you write the work on a block of values. In either case, what happens when…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/kernels/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"What happens to an incomplete tile? · AirR","url":"https://airr-lang.github.io/docs/topics/kernels/","description":"This page adds five pairs of numbers two ways. With SIMT you write the work of one thread. With Tile you write the work on a block of values. In either case, what happens when…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#count-the-writes-on-the-cpu">Count the writes on the CPU</a> <a href="#add-five-numbers-two-ways">Add five numbers two ways</a> <a href="#reject-a-missing-term-before-timing-anything">Reject a missing term before timing anything</a></aside><article><h1 id="what-happens-to-an-incomplete-tile">What happens to an incomplete tile?</h1>
+<p>After <a href="/docs/topics/tensors/">Tensors</a> · <a href="/docs/#setup">Core setup</a> for layout simulation and all static checks. Only the device runs require <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#cuda">CUDA on ARM64 Linux</a>. Tile runs also need the cuTile writer.</p>
+<p>This page adds five pairs of numbers two ways. With <a href="/docs/glossary/#simt">SIMT</a> you write the work of one thread. With <a href="/docs/glossary/#tile">Tile</a> you write the work on a block of values. In either case, what happens when the final block has spare slots?</p>
+<h2 id="count-the-writes-on-the-cpu">Count the writes on the CPU</h2>
+<p>A 3 × 5 matrix must fit into rows of stride 8. Four workers each handle two values in a 2 by 4 region. Covering the whole matrix takes four such regions. Of 32 candidate writes, how many should happen?</p>
+<p><code>work/gpu_layout_tv.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::gpu::layout
+
+src := layout.<span class="tok-function">make</span>(shape = (<span class="tok-number">3</span>, <span class="tok-number">5</span>), stride = (<span class="tok-number">1</span>, <span class="tok-number">3</span>))
+dst := layout.<span class="tok-function">make</span>(shape = (<span class="tok-number">3</span>, <span class="tok-number">5</span>), stride = (<span class="tok-number">8</span>, <span class="tok-number">1</span>))
+threads := layout.<span class="tok-function">make</span>(shape = (<span class="tok-number">2</span>, <span class="tok-number">2</span>), stride = (<span class="tok-number">2</span>, <span class="tok-number">1</span>))
+values := layout.<span class="tok-function">make</span>(shape = (<span class="tok-number">1</span>, <span class="tok-number">2</span>), stride = (<span class="tok-number">2</span>, <span class="tok-number">1</span>))
+tv := layout.<span class="tok-function">make_tv</span>(threads, values)
+<span class="tok-function">assert_eq</span>(layout.<span class="tok-function">size</span>(tv), <span class="tok-number">8</span>)
+x := <span class="tok-function">c</span>(<span class="tok-number">1</span>, <span class="tok-number">11</span>, <span class="tok-number">21</span>, <span class="tok-number">2</span>, <span class="tok-number">12</span>, <span class="tok-number">22</span>, <span class="tok-number">3</span>, <span class="tok-number">13</span>, <span class="tok-number">23</span>, <span class="tok-number">4</span>, <span class="tok-number">14</span>, <span class="tok-number">24</span>, <span class="tok-number">5</span>, <span class="tok-number">15</span>, <span class="tok-number">25</span>)
+out := <span class="tok-function">c</span>(-<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>,
+         -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>,
+         -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>, -<span class="tok-number">99</span>)
+written := <span class="tok-number">0</span>
+skipped := <span class="tok-number">0</span>
+<span class="tok-keyword">for</span> (br <span class="tok-keyword">in</span> <span class="tok-number">0</span>..<span class="tok-number">2</span>) {
+    <span class="tok-keyword">for</span> (bc <span class="tok-keyword">in</span> <span class="tok-number">0</span>..<span class="tok-number">2</span>) {
+        <span class="tok-keyword">for</span> (lane <span class="tok-keyword">in</span> <span class="tok-number">0</span>..layout.<span class="tok-function">size</span>(threads)) {
+            <span class="tok-keyword">for</span> (slot <span class="tok-keyword">in</span> <span class="tok-number">0</span>..layout.<span class="tok-function">size</span>(values)) {
+                i := layout.<span class="tok-function">offset</span>(tv, (lane, slot))
+                row := br * <span class="tok-number">2</span> + i % <span class="tok-number">2</span>
+                col := bc * <span class="tok-number">4</span> + i / <span class="tok-number">2</span>
+                <span class="tok-keyword">if</span> row &lt; <span class="tok-number">3</span> &amp;&amp; col &lt; <span class="tok-number">5</span> {
+                    j := layout.<span class="tok-function">offset</span>(dst, (row, col))
+                    <span class="tok-function">assert_eq</span>(out[j], -<span class="tok-number">99</span>)
+                    out[j] = x[layout.<span class="tok-function">offset</span>(src, (row, col))]
+                    written = written + <span class="tok-number">1</span>
+                } <span class="tok-keyword">else</span> {
+                    skipped = skipped + <span class="tok-number">1</span>
+                }
+            }
+        }
+    }
+}
+<span class="tok-function">assert_eq</span>(written, <span class="tok-number">15</span>)
+<span class="tok-function">assert_eq</span>(skipped, <span class="tok-number">17</span>)
+<span class="tok-function">print</span>(out)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/gpu_layout_tv.airr</code></pre></figure><p>Read the output in groups of eight. Each row ends in three unchanged <code>-99</code> entries. The counts distinguish 15 valid elements from 17 skipped slots. Checking the sentinel <strong>before</strong> each store catches a second writer even when both writers would store the same value.</p>
+<h2 id="add-five-numbers-two-ways">Add five numbers two ways</h2>
+<p>First give eight SIMT lanes five valid indices. The reference describes addition on active elements. Look for the guard that protects the three padding values.</p>
+<p><code>work/simt_proof.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::gpu
+
+<span class="tok-keyword">fn</span> <span class="tok-function">add</span>(<span class="tok-keyword">ref</span> a, <span class="tok-keyword">ref</span> b, <span class="tok-keyword">mut</span> out, n) {
+    i := gpu.<span class="tok-function">global_idx</span>(<span class="tok-number">0</span>)
+    <span class="tok-keyword">if</span> i &lt; n { out[i] = a[i] + b[i] }
+    ()
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">expected</span>(x, y) { x + y }
+
+a := <span class="tok-function">tensor</span>([<span class="tok-number">4</span>, -<span class="tok-number">2</span>, <span class="tok-number">7</span>, <span class="tok-number">0</span>, <span class="tok-number">11</span>], dtype = f32)
+b := <span class="tok-function">tensor</span>([<span class="tok-number">1</span>, <span class="tok-number">3</span>, -<span class="tok-number">2</span>, <span class="tok-number">4</span>, -<span class="tok-number">5</span>], dtype = f32)
+out := <span class="tok-function">tensor</span>([-<span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>], dtype = f32)
+gpu.<span class="tok-function">launch</span>(add, a, b, <span class="tok-keyword">mut</span> out, <span class="tok-number">5</span>, grid_dim = <span class="tok-number">2</span>, block_dim = <span class="tok-number">4</span>, reference = expected)
+<span class="tok-function">print</span>(out)</code></pre></figure><p>Now ask each tile to load four values. The last tile has only one live element. Padding supplies neutral inputs at its edge. The logical output has length five.</p>
+<p><code>work/tile_add.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::gpu::tile
+
+#[tile]
+<span class="tok-keyword">fn</span> <span class="tok-function">add_tiles</span>(<span class="tok-keyword">ref</span> x: Tensor&lt;f32&gt;, <span class="tok-keyword">ref</span> y: Tensor&lt;f32&gt;, <span class="tok-keyword">mut</span> out: Tensor&lt;f32&gt;) {
+    a := tile.<span class="tok-function">load</span>(x, like = out, padding = <span class="tok-number">0</span>)
+    b := tile.<span class="tok-function">load</span>(y, like = out, padding = <span class="tok-number">0</span>)
+    tile.<span class="tok-function">store</span>(<span class="tok-keyword">mut</span> out, a + b)
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">add</span>(<span class="tok-keyword">ref</span> x: Tensor&lt;f32&gt;, <span class="tok-keyword">ref</span> y: Tensor&lt;f32&gt;) -&gt; Tensor&lt;f32&gt; {
+    x + y
+}
+
+x := <span class="tok-function">tensor</span>([<span class="tok-number">4</span>, -<span class="tok-number">2</span>, <span class="tok-number">7</span>, <span class="tok-number">0</span>, <span class="tok-number">11</span>], dtype = f32)
+y := <span class="tok-function">tensor</span>([<span class="tok-number">1</span>, <span class="tok-number">3</span>, -<span class="tok-number">2</span>, <span class="tok-number">4</span>, -<span class="tok-number">5</span>], dtype = f32)
+z := <span class="tok-function">launch</span>(add_tiles, x, y, tile_shape = [<span class="tok-number">4</span>], device = <span class="tok-string">"cuda:0"</span>, backend = <span class="tok-string">"cutile"</span>)
+<span class="tok-function">assert_eq</span>(z, <span class="tok-function">add</span>(x, y))
+<span class="tok-function">assert_eq</span>(z, <span class="tok-function">launch</span>(add, x, y, tile_shape = [<span class="tok-number">4</span>], backend = <span class="tok-string">"cutile"</span>))
+<span class="tok-function">print</span>(z)</code></pre></figure><p>Check the sources without running a kernel.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/simt_proof.airr
+airr check --offline work/tile_add.airr</code></pre></figure><p>On a configured device, run</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/simt_proof.airr
+airr run --offline work/tile_add.airr</code></pre></figure><p>Compare the first five values with <code>[5, 1, 5, 4, 6]</code>. Only the SIMT example has three trailing <code>-1</code> entries. The Tile assertions compare an explicit kernel with ordinary addition and a second launch. A successful static check alone cannot establish those runtime results.</p>
+<h2 id="reject-a-missing-term-before-timing-anything">Reject a missing term before timing anything</h2>
+<p>Multiply a 16 × 49 matrix of ones by a 49 × 8 matrix of ones. Add one to each result and apply ReLU. Every entry must equal 50. Omitting the last term gives 49. Both block widths below leave one term over.</p>
+<p><code>work/tune.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::python::time
+<span class="tok-keyword">use</span> std::gpu::tile
+const K: <span class="tok-type">i64</span> = <span class="tok-number">49</span>
+const <span class="tok-keyword">fn</span> <span class="tok-function">plan</span>(width: <span class="tok-type">i64</span>, tail: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> {
+    const assert width == <span class="tok-number">8</span> || width == <span class="tok-number">16</span>
+    const <span class="tok-keyword">if</span> tail == K % width { width } <span class="tok-keyword">else</span> { <span class="tok-number">0</span> }
+}
+const SMALL: <span class="tok-type">i64</span> = <span class="tok-function">plan</span>(<span class="tok-number">8</span>, <span class="tok-number">1</span>)
+const LARGE: <span class="tok-type">i64</span> = <span class="tok-function">plan</span>(<span class="tok-number">16</span>, <span class="tok-number">1</span>)
+const MISSING: <span class="tok-type">i64</span> = <span class="tok-function">plan</span>(<span class="tok-number">16</span>, <span class="tok-number">0</span>)
+const assert SMALL == <span class="tok-number">8</span> &amp;&amp; LARGE == <span class="tok-number">16</span>
+const assert MISSING == <span class="tok-number">0</span>
+
+#[tile]
+<span class="tok-keyword">fn</span> <span class="tok-function">small</span>(<span class="tok-keyword">ref</span> x, <span class="tok-keyword">ref</span> y, <span class="tok-keyword">ref</span> bias, <span class="tok-keyword">mut</span> out) {
+    v := tile.<span class="tok-function">matmul</span>(x, y, bias, block = SMALL)
+    tile.<span class="tok-function">store</span>(<span class="tok-keyword">mut</span> out, tile.<span class="tok-function">where</span>(v &gt; <span class="tok-number">0</span>, v, <span class="tok-number">0</span>))
+}
+#[tile]
+<span class="tok-keyword">fn</span> <span class="tok-function">large</span>(<span class="tok-keyword">ref</span> x, <span class="tok-keyword">ref</span> y, <span class="tok-keyword">ref</span> bias, <span class="tok-keyword">mut</span> out) {
+    v := tile.<span class="tok-function">matmul</span>(x, y, bias, block = LARGE)
+    tile.<span class="tok-function">store</span>(<span class="tok-keyword">mut</span> out, tile.<span class="tok-function">where</span>(v &gt; <span class="tok-number">0</span>, v, <span class="tok-number">0</span>))
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">forward</span>(<span class="tok-keyword">ref</span> a: Tensor&lt;f32&gt;, <span class="tok-keyword">ref</span> b: Tensor&lt;f32&gt;, <span class="tok-keyword">ref</span> bias: Tensor&lt;f32&gt;) -&gt; Tensor&lt;f32&gt; {
+    <span class="tok-function">relu</span>(a %*% b + bias)
+}
+
+x := <span class="tok-function">ones</span>([<span class="tok-number">16</span>, K], dtype = f32)
+y := <span class="tok-function">ones</span>([K, <span class="tok-number">8</span>], dtype = f32)
+bias := <span class="tok-function">ones</span>([<span class="tok-number">16</span>, <span class="tok-number">8</span>], dtype = f32)
+expected := <span class="tok-function">forward</span>(x, y, bias)
+<span class="tok-keyword">for</span> (step <span class="tok-keyword">in</span> <span class="tok-number">0</span>..<span class="tok-number">6</span>) {
+    start := time.<span class="tok-function">perf_counter_ns</span>()
+    a := <span class="tok-function">launch</span>(small, x, y, bias, tile_shape = [<span class="tok-number">16</span>,<span class="tok-number">8</span>], out_shape = [<span class="tok-number">16</span>,<span class="tok-number">8</span>], k = K, device = <span class="tok-string">"cuda:0"</span>)
+    mid := time.<span class="tok-function">perf_counter_ns</span>()
+    b := <span class="tok-function">launch</span>(large, x, y, bias, tile_shape = [<span class="tok-number">16</span>,<span class="tok-number">8</span>], out_shape = [<span class="tok-number">16</span>,<span class="tok-number">8</span>], k = K, device = <span class="tok-string">"cuda:0"</span>)
+    end := time.<span class="tok-function">perf_counter_ns</span>()
+    <span class="tok-function">assert_eq</span>(a, expected)
+    <span class="tok-function">assert_eq</span>(b, expected)
+    <span class="tok-keyword">if</span> step &gt; <span class="tok-number">0</span> { <span class="tok-function">print</span>((mid - start, end - mid)) }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/tune.airr</code></pre></figure><p><code>MISSING</code> is the result of proposing a zero-length tail. The planner returns zero to mark the proposal unusable. Change <code>LARGE</code> to <code>plan(16, 0)</code> and check again. Expect <code>AssertionError</code> with <code>const assertion failed</code>. Restore <code>plan(16, 1)</code>. This check covers the plan. The two runtime assertions separately check the implementation against the full product.</p>
+<p>With CUDA and the Tile tools ready, run <code>airr run --offline work/tune.airr</code>. The first pair of calls warms up the two paths. Compare the five printed pairs of host elapsed nanoseconds for widths 8 and 16. Timing includes launch overhead. Repeat with the order reversed before drawing a conclusion about a particular device.</p>
+<nav><a href="/docs/topics/json/">Is a missing key the same as JSON null?</a> <a href="/docs/topics/lean/">How can I use Lean proofs in AirR?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

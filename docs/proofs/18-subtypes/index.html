@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>18 · How do you carry a membership proof? · AirR</title>
+  <meta name="description" content="Chapter 8 of Daniel J. Velleman's How To Prove It with Lean (book license) counts a set by numbering its members. A function that numbers the members of S needs a way to accept…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="18 · How do you carry a membership proof? · AirR">
+  <meta property="og:description" content="Chapter 8 of Daniel J. Velleman's How To Prove It with Lean (book license) counts a set by numbering its members. A function that numbers the members of S needs a way to accept…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/18-subtypes/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="18 · How do you carry a membership proof? · AirR">
+  <meta name="twitter:description" content="Chapter 8 of Daniel J. Velleman's How To Prove It with Lean (book license) counts a set by numbering its members. A function that numbers the members of S needs a way to accept…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/18-subtypes/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"18 · How do you carry a membership proof? · AirR","url":"https://airr-lang.github.io/docs/proofs/18-subtypes/","description":"Chapter 8 of Daniel J. Velleman's How To Prove It with Lean (book license) counts a set by numbering its members. A function that numbers the members of S needs a way to accept…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#pack-a-value">Pack a value</a> <a href="#unpack-a-member">Unpack a member</a> <a href="#compare-two-members">Compare two members</a> <a href="#pass-a-member-through-a-function">Pass a member through a function</a></aside><article><h1 id="how-do-you-carry-a-membership-proof">18 · How do you carry a membership proof?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#subtype">Glossary</a> · Review <a href="/docs/proofs/04-sets/">sets</a> and <a href="/docs/proofs/14-function-witnesses/">function witnesses</a>. All five checks run offline in strict mode with an empty <code>used</code> list.</p>
+<p>Chapter 8 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap8.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) counts a set by numbering its members. A function that numbers the members of S needs a way to accept only inputs in S. Write <code>Subtype&lt;S&gt;</code> for the type of such inputs. Here S is an earlier set parameter or a set bound by a quantifier.</p>
+<p>For natural indices, <code>Subtype&lt;initial(n)&gt;</code> uses a named <code>Nat</code> bound.
+An index <code>i</code> carries <code>i.property: i.val &lt; n</code>. See the <a href="/docs/topics/airr-math/#carry-a-window-bound-with-the-index">window example</a>
+for converting both kinds of quantifier.</p>
+<h2 id="pack-a-value">Pack a value</h2>
+<p>With <code>x: A</code> and <code>hx: member(x, S)</code>, the expression <code>Subtype::mk(x, hx)</code> gives a value of type <code>Subtype&lt;S&gt;</code>. Use it as the witness. Reading the value back gives x, so reflexivity closes the goal.</p>
+<p><code>work/includeMember.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> includeMember&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, x: A)
+    <span class="tok-keyword">requires</span> hx: <span class="tok-function">member</span>(x, S)
+    <span class="tok-keyword">ensures</span> exists |s: Subtype&lt;S&gt;| s.val == x
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, Subtype::<span class="tok-function">mk</span>(x, hx))
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(x))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/includeMember.airr</code></pre></figure><p>Try giving <code>x</code> alone to <code>Exists::intro</code>. AirR expects <code>Subtype&lt;S&gt;</code> and gets A. Restore <code>Subtype::mk(x, hx)</code>. Evidence for another set or another element will also fail.</p>
+<p>In a proof, you can name the predicate with <code>Subtype::mk(p = S, x, hx)</code>. If your current goal is <code>Subtype&lt;S&gt;</code>, <code>apply(Subtype::mk, x)</code> leaves the goal <code>member(x, S)</code>.</p>
+<p>In a statement, use the positional form <code>Subtype::mk(x, hx)</code>.</p>
+<p><code>work/valmk.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> valmk&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, x: A)
+    <span class="tok-keyword">requires</span> hx: <span class="tok-function">member</span>(x, S)
+    <span class="tok-keyword">ensures</span> Subtype::<span class="tok-function">mk</span>(x, hx).val == x
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(x)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/valmk.airr</code></pre></figure><h2 id="unpack-a-member">Unpack a member</h2>
+<p><code>work/readMember.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> readMember&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, s: Subtype&lt;S&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(s.val, S)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(s.property)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/readMember.airr
+airr query goal work/readMember.airr:4:5 --json</code></pre></figure><p>The query shows <code>s: Subtype&lt;S&gt;</code> among the locals. The goal is <code>member(s.val, S)</code>. The field <code>s.val</code> gives the element and <code>s.property</code> proves that exact goal.</p>
+<h2 id="compare-two-members">Compare two members</h2>
+<p>Two members of the same subtype are equal when their underlying values are equal. Apply <a href="/theorems/#/Subtype::ext"><code>Subtype::ext</code></a> to ask for just that equality.</p>
+<p><code>work/sameMember.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> sameMember&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, s: Subtype&lt;S&gt;, t: Subtype&lt;S&gt;)
+    <span class="tok-keyword">requires</span> same: s.val == t.val
+    <span class="tok-keyword">ensures</span> s == t
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Subtype::ext)
+    <span class="tok-keyword">exact</span>(same)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/sameMember.airr
+airr query goal work/sameMember.airr:6:5 --json</code></pre></figure><p>At line 6 the goal is <code>s.val == t.val</code>. The two membership proofs need no comparison.</p>
+<h2 id="pass-a-member-through-a-function">Pass a member through a function</h2>
+<p>If S has a member and f takes members of S to members of T, then T has a member. Extract a witness and evidence from <code>source</code>, feed them to f together and unpack the result.</p>
+<p><code>work/transport.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> transport&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, T: Set&lt;B&gt;, f: <span class="tok-keyword">fn</span>(Subtype&lt;S&gt;) -&gt; Subtype&lt;T&gt;)
+    <span class="tok-keyword">requires</span> source: exists |x: A| <span class="tok-function">member</span>(x, S)
+    <span class="tok-keyword">ensures</span> exists |y: B| <span class="tok-function">member</span>(y, T)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, source)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(x, hx)).val)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(x, hx)).property)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/transport.airr</code></pre></figure><p>Next, <a href="/docs/proofs/19-counting/">count a set by a bijection</a>.</p>
+<nav><a href="/docs/proofs/17-minimal-elements/">17 · Which set should the induction hypothesis cover?</a> <a href="/docs/proofs/19-counting/">19 · How many elements does a set have?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

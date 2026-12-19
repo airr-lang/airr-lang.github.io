@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>17 · Which set should the induction hypothesis cover? · AirR</title>
+  <meta name="description" content="Example 6.2.1 in Daniel J. Velleman's How To Prove It with Lean (book license) asks us to find a minimal element of a nonempty finite set under a partial order. Think of jobs…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="17 · Which set should the induction hypothesis cover? · AirR">
+  <meta property="og:description" content="Example 6.2.1 in Daniel J. Velleman's How To Prove It with Lean (book license) asks us to find a minimal element of a nonempty finite set under a partial order. Think of jobs…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/17-minimal-elements/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="17 · Which set should the induction hypothesis cover? · AirR">
+  <meta name="twitter:description" content="Example 6.2.1 in Daniel J. Velleman's How To Prove It with Lean (book license) asks us to find a minimal element of a nonempty finite set under a partial order. Think of jobs…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/17-minimal-elements/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"17 · Which set should the induction hypothesis cover? · AirR","url":"https://airr-lang.github.io/docs/proofs/17-minimal-elements/","description":"Example 6.2.1 in Daniel J. Velleman's How To Prove It with Lean (book license) asks us to find a minimal element of a nonempty finite set under a partial order. Think of jobs…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#state-what-counting-gives-us">State what counting gives us</a> <a href="#remove-one-element-then-put-it-back">Remove one element, then put it back</a> <a href="#inspect-the-smaller-set">Inspect the smaller set</a></aside><article><h1 id="which-set-should-the-induction-hypothesis-cover">17 · Which set should the induction hypothesis cover?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#order">Glossary</a> · Review <a href="/docs/proofs/09-orders/">minimal elements</a> and <a href="/docs/proofs/15-induction/">induction</a>. The check runs offline. The optional query uses the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>Example 6.2.1 in Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks us to find a minimal element of a nonempty finite set under a partial order. Think of jobs ordered by prerequisites. A minimal job has no other prerequisite among the jobs that remain.</p>
+<h2 id="state-what-counting-gives-us">State what counting gives us</h2>
+<p>The book supplies counting facts in section 6.2 and proves them later in section 8.1½. Here we prove the two order lemmas and a <strong>conditional version</strong> of the induction argument. We take a predicate <code>count(S, n)</code> and three explicit assumptions. We <a href="/docs/proofs/19-counting/">prove these laws</a> and <a href="/docs/proofs/20-finite-orders/">apply them to the original statement</a> after introducing <a href="/docs/proofs/18-subtypes/">subtypes</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>What it lets us do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>one</code></td>
+<td>Write a set of size one as <code>singleton(d)</code></td>
+</tr>
+<tr>
+<td><code>pick</code></td>
+<td>Find a member of any set of positive size</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>Remove a member and decrease the count by one</td>
+</tr>
+</tbody>
+</table>
+<p>Index the proof by n and consider sets of size n + 1. This starts the base case at size one.</p>
+<h2 id="remove-one-element-then-put-it-back">Remove one element, then put it back</h2>
+<p>Remove b from B. Suppose c is minimal in the smaller set. What happens when we put b back?</p>
+<ul>
+<li>If <code>R(b, c)</code>, choose b. Any distinct predecessor of b would still be in the smaller set. Transitivity makes it a predecessor of c. Antisymmetry rules out its being c.</li>
+<li>If <code>!R(b, c)</code>, keep c. A distinct predecessor of c in B could only be the element we just returned, which the premise rules out.</li>
+</ul>
+<p>The first two declarations prove these cases separately. The last uses them in the successor branch. Keep all three in one file.</p>
+<p><code>work/finite.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Lemma_6_2_1_1&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, B: Set&lt;A&gt;, b: A, c: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">requires</span> inside: <span class="tok-function">member</span>(b, B)
+    <span class="tok-keyword">requires</span> minimal: <span class="tok-function">member</span>(c, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp;
+        !(exists |x: A| <span class="tok-function">member</span>(x, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp; (<span class="tok-function">R</span>(x, c) &amp;&amp; !(x == c)))
+    <span class="tok-keyword">requires</span> link: <span class="tok-function">R</span>(b, c)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(b, B) &amp;&amp; !(exists |x: A| <span class="tok-function">member</span>(x, B) &amp;&amp; (<span class="tok-function">R</span>(x, b) &amp;&amp; !(x == b)))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(inside)
+    <span class="tok-keyword">intro</span>(bad)
+    <span class="tok-keyword">apply</span>(Exists::elim, bad)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hit)
+    none: !(exists |t: A| <span class="tok-function">member</span>(t, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp; (<span class="tok-function">R</span>(t, c) &amp;&amp; !(t == c))) :=
+        And::<span class="tok-function">right</span>(minimal)
+    <span class="tok-keyword">apply</span>(none)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, x)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(hit))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(hit)))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    xb: <span class="tok-function">R</span>(x, b) := And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(hit))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(order), x, b, c, xb, link))
+    <span class="tok-keyword">intro</span>(same)
+    distinct: !(x == b) := And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(hit))
+    <span class="tok-keyword">apply</span>(distinct)
+    <span class="tok-keyword">apply</span>(And::right, And::<span class="tok-function">right</span>(order), x, b, And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(hit)))
+    <span class="tok-keyword">rw</span>(same)
+    <span class="tok-keyword">exact</span>(link)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Lemma_6_2_1_2&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, B: Set&lt;A&gt;, b: A, c: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">requires</span> inside: <span class="tok-function">member</span>(b, B)
+    <span class="tok-keyword">requires</span> minimal: <span class="tok-function">member</span>(c, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp;
+        !(exists |x: A| <span class="tok-function">member</span>(x, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp; (<span class="tok-function">R</span>(x, c) &amp;&amp; !(x == c)))
+    <span class="tok-keyword">requires</span> missing: !<span class="tok-function">R</span>(b, c)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(c, B) &amp;&amp; !(exists |x: A| <span class="tok-function">member</span>(x, B) &amp;&amp; (<span class="tok-function">R</span>(x, c) &amp;&amp; !(x == c)))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(minimal)))
+    <span class="tok-keyword">intro</span>(bad)
+    <span class="tok-keyword">apply</span>(Exists::elim, bad)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hit)
+    none: !(exists |t: A| <span class="tok-function">member</span>(t, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp; (<span class="tok-function">R</span>(t, c) &amp;&amp; !(t == c))) :=
+        And::<span class="tok-function">right</span>(minimal)
+    <span class="tok-keyword">apply</span>(none)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, x)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(hit))
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">apply</span>(missing)
+    <span class="tok-keyword">rw</span>(same.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(hit)))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(hit))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> minimalFromCount&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, count: <span class="tok-keyword">fn</span>(Set&lt;A&gt;, <span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Prop</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">requires</span> one: forall |S: Set&lt;A&gt;| <span class="tok-function">count</span>(S, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">0</span>)) -&gt;
+        exists |d: A| S == <span class="tok-function">singleton</span>(d)
+    <span class="tok-keyword">requires</span> pick: forall |m: <span class="tok-type">Nat</span>, S: Set&lt;A&gt;| <span class="tok-function">count</span>(S, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(m)) -&gt;
+        exists |d: A| <span class="tok-function">member</span>(d, S)
+    <span class="tok-keyword">requires</span> remove: forall |m: <span class="tok-type">Nat</span>, S: Set&lt;A&gt;, d: A|
+        <span class="tok-function">count</span>(S, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(m)) -&gt; <span class="tok-function">member</span>(d, S) -&gt;
+            <span class="tok-function">count</span>(<span class="tok-function">diff</span>(S, <span class="tok-function">singleton</span>(d)), m)
+    <span class="tok-keyword">ensures</span> forall |B: Set&lt;A&gt;| <span class="tok-function">count</span>(B, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(n)) -&gt;
+        exists |u: A| <span class="tok-function">member</span>(u, B) &amp;&amp; !(exists |x: A| <span class="tok-function">member</span>(x, B) &amp;&amp; (<span class="tok-function">R</span>(x, u) &amp;&amp; !(x == u)))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">intro</span>(B)
+            <span class="tok-keyword">intro</span>(size)
+            <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">one</span>(B, size))
+            <span class="tok-keyword">intro</span>(d)
+            <span class="tok-keyword">intro</span>(eq)
+            <span class="tok-keyword">rw</span>(eq)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, d)
+            <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+            <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(d))
+            <span class="tok-keyword">intro</span>(bad)
+            <span class="tok-keyword">apply</span>(Exists::elim, bad)
+            <span class="tok-keyword">intro</span>(x)
+            <span class="tok-keyword">intro</span>(hit)
+            <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(hit), And::<span class="tok-function">left</span>(hit)))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">intro</span>(B)
+            <span class="tok-keyword">intro</span>(size)
+            <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">pick</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), B, size))
+            <span class="tok-keyword">intro</span>(b)
+            <span class="tok-keyword">intro</span>(inside)
+            smaller: <span class="tok-function">count</span>(<span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b)), <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) :=
+                <span class="tok-function">remove</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), B, b, size, inside)
+            <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">ih</span>(<span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b)), smaller))
+            <span class="tok-keyword">intro</span>(c)
+            <span class="tok-keyword">intro</span>(minimal)
+            split: <span class="tok-function">R</span>(b, c) || !<span class="tok-function">R</span>(b, c) := Classical::em
+            <span class="tok-keyword">apply</span>(Or::elim, split)
+            <span class="tok-keyword">intro</span>(link)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, b)
+            <span class="tok-keyword">exact</span>(<span class="tok-function">Lemma_6_2_1_1</span>(A, R, B, b, c, order, inside, minimal, link))
+            <span class="tok-keyword">intro</span>(missing)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, c)
+            <span class="tok-keyword">exact</span>(<span class="tok-function">Lemma_6_2_1_2</span>(A, R, B, b, c, order, inside, minimal, missing))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/finite.airr
+airr query goal work/finite.airr:111:13 --json</code></pre></figure><p>The two lemmas use no axioms. The last proof uses excluded middle to decide <code>R(b, c)</code>. Its report lists <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+<h2 id="inspect-the-smaller-set">Inspect the smaller set</h2>
+<p>At line 111 the goal asks for a minimal element of B. The hypothesis <code>ih</code> begins with <code>forall |B: Set&lt;A&gt;|</code>, so we can apply it to <strong>any</strong> set of the smaller size. The fact <code>smaller</code> gives that size for <code>diff(B, singleton(b))</code>.</p>
+<p>Try <code>ih(B, smaller)</code>. The evidence counts the set after removal, while B still contains b. Restore <code>ih(diff(B, singleton(b)), smaller)</code>. The universal quantifier over B is what makes this change of set possible.</p>
+<nav><a href="/docs/proofs/16-inductive-divisibility/">16 · How do I update a divisibility witness?</a> <a href="/docs/proofs/18-subtypes/">18 · How do you carry a membership proof?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

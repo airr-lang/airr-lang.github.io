@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Can an optimizer remove every addition of zero? · AirR</title>
+  <meta name="description" content="For a checked integer, x + 0 cannot overflow or change the value. For floating-point x = -0.0, adding positive zero can change the sign bit. The two zeros compare equal but…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Can an optimizer remove every addition of zero? · AirR">
+  <meta property="og:description" content="For a checked integer, x + 0 cannot overflow or change the value. For floating-point x = -0.0, adding positive zero can change the sign bit. The two zeros compare equal but…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/plugins/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Can an optimizer remove every addition of zero? · AirR">
+  <meta name="twitter:description" content="For a checked integer, x + 0 cannot overflow or change the value. For floating-point x = -0.0, adding positive zero can change the sign bit. The two zeros compare equal but…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/plugins/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Can an optimizer remove every addition of zero? · AirR","url":"https://airr-lang.github.io/docs/topics/plugins/","description":"For a checked integer, x + 0 cannot overflow or change the value. For floating-point x = -0.0, adding positive zero can change the sign bit. The two zeros compare equal but…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#declare-a-pass-and-request-it">Declare a pass and request it</a> <a href="#inspect-the-decision">Inspect the decision</a></aside><article><h1 id="can-an-optimizer-remove-every-addition-of-zero">Can an optimizer remove every addition of zero?</h1>
+<p>After <a href="/docs/by-example/08-compile-time/">08 · Compile time</a> and <a href="/docs/by-example/10-rust/">10 · Rust projects</a> · <a href="/docs/#setup">Core setup</a> and the <a href="https://github.com/airr-lang/airr/blob/main/compiler/plugin/">plugin crate</a> from this checkout.</p>
+<p>For a checked integer, <code>x + 0</code> cannot overflow or change the value. For floating-point <code>x = -0.0</code>, adding positive zero can change the sign bit. The two zeros compare equal but their reciprocals have opposite signs. Limit this pass to checked integer additions.</p>
+<h2 id="declare-a-pass-and-request-it">Declare a pass and request it</h2>
+<p>Keep this layout so Cargo resolves the <a href="/docs/glossary/#plugin">compiler plugin</a> API locally. The manifest schedules a specific pass after checking. Unlike a syntax transformation using <code>quote</code>, this pass sees operations after their types have been resolved.</p>
+<p><code>work/plugin/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[compiler.plugins]
+algebra = { package = "example-algebra", path = "./algebra" }
+
+[compiler.pipeline]
+after_check = ["algebra/fold_add_zero"]</code></pre></figure><p><code>work/plugin/algebra/Cargo.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "example-algebra"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+airr-plugin = { path = "../../../compiler/plugin" }
+
+[[package.metadata.airr.passes]]
+name = "fold_add_zero"
+stage = "after_check"
+input = "airr.func.v1"
+match_ops = ["airr.add_checked"]</code></pre></figure><p><code>work/plugin/algebra/src/lib.rs</code></p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_plugin::prelude::*;
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">register</span>(registry: &amp;<span class="tok-keyword">mut</span> <span class="tok-type">Registry</span>) -&gt; <span class="tok-type">Result</span>&lt;()&gt; {
+    registry.function_pass(<span class="tok-string">"fold_add_zero"</span>, |add| {
+        (add.rhs_literal == <span class="tok-function">Some</span>(<span class="tok-number">0</span>)).then(|| add.replace_with_lhs(Rule::CheckedAddZero))
+    })
+}</code></pre></figure><p>The callback recognizes a zero on the right and requests a replacement by the left operand. The compiler checks the named rule. Try the pass on one eligible function and two controls.</p>
+<p><code>work/plugin/main.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">identity</span>(x: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> { x + <span class="tok-number">0</span> }
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">keep_float</span>(x: <span class="tok-type">f64</span>) -&gt; <span class="tok-type">f64</span> { x + <span class="tok-number">0.0</span> }
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">keep_nonzero</span>(x: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> x &lt; <span class="tok-number">9223372036854775807</span>
+{
+    x + <span class="tok-number">1</span>
+}</code></pre></figure><h2 id="inspect-the-decision">Inspect the decision</h2>
+<p><strong>Trust only code you have reviewed.</strong> Building and executing a plugin runs native Rust code, including its build dependencies. The pipeline entry selects the pass. The command-line flag grants permission to run it.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --emit=rust-module --trust-plugins --explain-plugins \
+  work/plugin/main.airr -o work/folded.rs
+airr build --offline --locked --emit=rust-module --trust-plugins --explain-plugins \
+  work/plugin/main.airr -o work/folded.rs</code></pre></figure><p>Look for <code>accepted=true rule=CheckedAddZero</code>. The first build writes <code>work/plugin/AirR.lock</code>. With the same toolchain, sources and cache, the second build can reuse the compiled plugin and report <code>fresh=true</code>. The lock protects dependency resolution.</p>
+<table>
+<thead>
+<tr>
+<th>Function in <code>work/folded.rs</code></th>
+<th>Expression to find</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>identity</code></td>
+<td><code>x</code></td>
+<td>Checked addition with a zero literal</td>
+</tr>
+<tr>
+<td><code>keep_float</code></td>
+<td><code>x + 0.0_f64</code></td>
+<td>Different operation</td>
+</tr>
+<tr>
+<td><code>keep_nonzero</code></td>
+<td><code>x + 1_i64</code></td>
+<td>Literal fails the rule</td>
+</tr>
+</tbody>
+</table>
+<p>Remove <code>--trust-plugins</code> and repeat the build to get <code>PluginError</code> with <code>native plugins require --trust-plugins</code>.</p>
+<nav><a href="/docs/topics/parallel/">Which positions can change in parallel?</a> <a href="/docs/topics/proof-search/">Find a second way to make 1729</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

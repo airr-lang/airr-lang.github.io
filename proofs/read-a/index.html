@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Can we read a[i]? · AirR proof tutorials</title>
+  <meta name="description" content="The index is below n. The array has at least n elements. Connect the two bounds to show the index is safe.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Can we read a[i]? · AirR proof tutorials">
+  <meta property="og:description" content="The index is below n. The array has at least n elements. Connect the two bounds to show the index is safe.">
+  <meta property="og:url" content="https://airr-lang.github.io/proofs/read-a/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Can we read a[i]? · AirR proof tutorials">
+  <meta name="twitter:description" content="The index is below n. The array has at least n elements. Connect the two bounds to show the index is safe.">
+  <link rel="canonical" href="https://airr-lang.github.io/proofs/read-a/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"Can we read a[i]? · AirR proof tutorials","url":"https://airr-lang.github.io/proofs/read-a/","description":"The index is below n. The array has at least n elements. Connect the two bounds to show the index is safe.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="/proofs/gate/">1 · The gate</a> <a href="/proofs/read-a/">2 · Array bounds</a> <a href="/proofs/both/">3 · Both</a> <a href="/proofs/left/">4 · Extract</a> <a href="/proofs/either/">5 · Either</a> <a href="/proofs/chain/">6 · Equality</a></aside><article><h1>Can we read a[i]?</h1><p>The index is below n. The array has at least n elements. Connect the two bounds to show the index is safe.</p>
+    <pre><code>proof fn read_a(i: Nat, n: Nat, len_a: Nat)
+    requires active: i &lt; n
+    requires ha: n &lt;= len_a
+    ensures i &lt; len_a
+{
+    _
+}</code></pre>
+    <h2>Hint</h2><p>Choose the rule, then the strict inequality followed by the non-strict one.</p><a href="/theorems/#/Nat::lt_of_lt_of_le">Read the reference</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

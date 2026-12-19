@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>21 · How can we make one element comparable with every other element? · AirR</title>
+  <meta name="description" content="Section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how to extend a partial order. Start with one chosen element b. Keep every old comparison.…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="21 · How can we make one element comparable with every other element? · AirR">
+  <meta property="og:description" content="Section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how to extend a partial order. Start with one chosen element b. Keep every old comparison.…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/21-order-extension/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="21 · How can we make one element comparable with every other element? · AirR">
+  <meta name="twitter:description" content="Section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how to extend a partial order. Start with one chosen element b. Keep every old comparison.…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/21-order-extension/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"21 · How can we make one element comparable with every other element? · AirR","url":"https://airr-lang.github.io/docs/proofs/21-order-extension/","description":"Section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how to extend a partial order. Start with one chosen element b. Keep every old comparison.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#check-the-new-relation">Check the new relation</a></aside><article><h1 id="how-can-we-make-one-element-comparable-with-every-other-element">21 · How can we make one element comparable with every other element?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#order">Glossary</a> · Review <a href="/docs/proofs/09-orders/">partial orders</a>. The check runs offline. The optional query uses the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>Section 6.2 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks how to extend a partial order. Start with one chosen element b. Keep every old comparison. Also put each element at or below b before every element outside that group.</p>
+<p>For example, order the numbers 1, 2, 3 and 6 by divisibility. With b = 2, the first group contains 1 and 2. The second contains 3 and 6. We gain the comparison from 2 to 3 while preserving all old comparisons.</p>
+<h2 id="check-the-new-relation">Check the new relation</h2>
+<p>Read <code>R(x, y) || (R(x, b) &amp;&amp; !R(y, b))</code> as “an old comparison or a step from the first group to the second”. The book calls this relation <code>extendPO R b</code>. The statements below spell it out.</p>
+<ul>
+<li>Reflexivity follows from an old comparison.</li>
+<li>For transitivity, two old comparisons compose. If the second step crosses groups, its starting point is at or below b, so any earlier point is too. If the first step crosses groups, the second cannot bring us back.</li>
+<li>For antisymmetry, a comparison in each direction must use two old comparisons. Crossing groups in either direction would prevent the return trip.</li>
+</ul>
+<p>The fourth declaration collects those three facts. The fifth checks that every old comparison remains valid. The last compares b with any x by deciding whether x is already at or below b.</p>
+<p><code>work/extend.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> extendPO_is_ref&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">ensures</span> forall |x: A| <span class="tok-function">R</span>(x, x) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(x, b))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(And::<span class="tok-function">left</span>(order, x)))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> extendPO_is_trans&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">ensures</span> forall |x: A, y: A, z: A|
+        <span class="tok-function">R</span>(x, y) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(y, b)) -&gt;
+        <span class="tok-function">R</span>(y, z) || (<span class="tok-function">R</span>(y, b) &amp;&amp; !<span class="tok-function">R</span>(z, b)) -&gt;
+            <span class="tok-function">R</span>(x, z) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(z, b))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(z)
+    <span class="tok-keyword">intro</span>(first)
+    <span class="tok-keyword">intro</span>(second)
+    trans: forall |i: A, j: A, k: A|
+        <span class="tok-function">R</span>(i, j) -&gt; <span class="tok-function">R</span>(j, k) -&gt; <span class="tok-function">R</span>(i, k) := And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(order))
+    <span class="tok-keyword">apply</span>(Or::elim, first)
+    <span class="tok-keyword">intro</span>(xy)
+    <span class="tok-keyword">apply</span>(Or::elim, second)
+    <span class="tok-keyword">intro</span>(yz)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(<span class="tok-function">trans</span>(x, y, z, xy, yz)))
+    <span class="tok-keyword">intro</span>(cross)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inr</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">trans</span>(x, y, b, xy, And::<span class="tok-function">left</span>(cross)), And::<span class="tok-function">right</span>(cross))))
+    <span class="tok-keyword">intro</span>(jump)
+    <span class="tok-keyword">apply</span>(Or::inr)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(jump))
+    <span class="tok-keyword">intro</span>(zb)
+    outside: !<span class="tok-function">R</span>(y, b) := And::<span class="tok-function">right</span>(jump)
+    <span class="tok-keyword">apply</span>(outside)
+    <span class="tok-keyword">apply</span>(Or::elim, second)
+    <span class="tok-keyword">intro</span>(edge)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(y, z, b, edge, zb))
+    <span class="tok-keyword">intro</span>(link)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(link))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> extendPO_is_antisymm&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">ensures</span> forall |x: A, y: A|
+        <span class="tok-function">R</span>(x, y) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(y, b)) -&gt;
+        <span class="tok-function">R</span>(y, x) || (<span class="tok-function">R</span>(y, b) &amp;&amp; !<span class="tok-function">R</span>(x, b)) -&gt; x == y
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(first)
+    <span class="tok-keyword">intro</span>(second)
+    trans: forall |i: A, j: A, k: A|
+        <span class="tok-function">R</span>(i, j) -&gt; <span class="tok-function">R</span>(j, k) -&gt; <span class="tok-function">R</span>(i, k) := And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(order))
+    <span class="tok-keyword">apply</span>(Or::elim, first)
+    <span class="tok-keyword">intro</span>(xy)
+    <span class="tok-keyword">apply</span>(Or::elim, second)
+    <span class="tok-keyword">intro</span>(yx)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(order), x, y, xy, yx))
+    <span class="tok-keyword">intro</span>(back)
+    <span class="tok-keyword">apply</span>(False::elim)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(back, <span class="tok-function">trans</span>(x, y, b, xy, And::<span class="tok-function">left</span>(back))))
+    <span class="tok-keyword">intro</span>(jump)
+    <span class="tok-keyword">apply</span>(False::elim)
+    outside: !<span class="tok-function">R</span>(y, b) := And::<span class="tok-function">right</span>(jump)
+    <span class="tok-keyword">apply</span>(outside)
+    <span class="tok-keyword">apply</span>(Or::elim, second)
+    <span class="tok-keyword">intro</span>(edge)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(y, x, b, edge, And::<span class="tok-function">left</span>(jump)))
+    <span class="tok-keyword">intro</span>(link)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(link))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> extendPO_is_po&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">ensures</span> (forall |x: A| <span class="tok-function">R</span>(x, x) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(x, b))) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(y, b)) -&gt;
+            <span class="tok-function">R</span>(y, z) || (<span class="tok-function">R</span>(y, b) &amp;&amp; !<span class="tok-function">R</span>(z, b)) -&gt;
+                <span class="tok-function">R</span>(x, z) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(z, b))) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(y, b)) -&gt;
+            <span class="tok-function">R</span>(y, x) || (<span class="tok-function">R</span>(y, b) &amp;&amp; !<span class="tok-function">R</span>(x, b)) -&gt; x == y)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">extendPO_is_ref</span>(A, R, b, order),
+        And::<span class="tok-keyword">intro</span>(<span class="tok-function">extendPO_is_trans</span>(A, R, b, order), <span class="tok-function">extendPO_is_antisymm</span>(A, R, b, order))))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> extendPO_extends&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, b: A, x: A, y: A)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(x, y) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(y, b))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(old)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(old))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> extendPO_all_comp&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">ensures</span> forall |x: A| (<span class="tok-function">R</span>(b, x) || (<span class="tok-function">R</span>(b, b) &amp;&amp; !<span class="tok-function">R</span>(x, b))) ||
+        (<span class="tok-function">R</span>(x, b) || (<span class="tok-function">R</span>(x, b) &amp;&amp; !<span class="tok-function">R</span>(b, b)))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    split: <span class="tok-function">R</span>(x, b) || !<span class="tok-function">R</span>(x, b) := Classical::em
+    <span class="tok-keyword">apply</span>(Or::elim, split)
+    <span class="tok-keyword">intro</span>(below)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inr</span>(Or::<span class="tok-function">inl</span>(below)))
+    <span class="tok-keyword">intro</span>(outside)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(Or::<span class="tok-function">inr</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">left</span>(order, b), outside))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/extend.airr
+airr query goal work/extend.airr:47:5 --json</code></pre></figure><p>At line 47 the goal is <code>R(y, b)</code>. Follow <code>edge: R(y, z)</code> with <code>zb: R(z, b)</code>. Try reversing these two proofs in the call to <code>trans</code>. AirR asks for <code>R(y, z)</code> first. Restore <code>edge, zb</code> to match the path.</p>
+<p>The first five declarations use no axioms. The last uses excluded middle and reports <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+<p>These six lemmas handle one chosen point. Exercise 6.2.2 also asks us to construct a relation for an arbitrary finite set of points. <a href="/docs/proofs/22-relation-witnesses/">Construct the relation by induction</a> on the next page.</p>
+<nav><a href="/docs/proofs/20-finite-orders/">20 · From a finite set to a minimal element</a> <a href="/docs/proofs/22-relation-witnesses/">22 · Give a relation as a witness</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

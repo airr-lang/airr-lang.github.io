@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>AirR by Example · AirR</title>
+  <meta name="description" content="Can you break a sort without changing a single output price? Four orders arrive as A20 B10 C20 D10. Lower prices go first. If prices tie, arrival order decides who gets served…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="AirR by Example · AirR">
+  <meta property="og:description" content="Can you break a sort without changing a single output price? Four orders arrive as A20 B10 C20 D10. Lower prices go first. If prices tie, arrival order decides who gets served…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="AirR by Example · AirR">
+  <meta name="twitter:description" content="Can you break a sort without changing a single output price? Four orders arrive as A20 B10 C20 D10. Lower prices go first. If prices tie, arrival order decides who gets served…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"AirR by Example · AirR","url":"https://airr-lang.github.io/docs/","description":"Can you break a sort without changing a single output price? Four orders arrive as A20 B10 C20 D10. Lower prices go first. If prices tie, arrival order decides who gets served…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#setup">Setup</a> <a href="#follow-the-orders">Follow the orders</a> <a href="#choose-a-task">Choose a task</a></aside><article><h1 id="airr-by-example">AirR by Example</h1>
+<p><a href="#setup">Set up AirR</a> · <a href="/docs/vscode/">Edit in VS Code</a> · <a href="/docs/glossary/">Glossary</a> · <a href="/docs/rust/">Rust quick reference</a></p>
+<p><strong>Can you break a sort without changing a single output price?</strong> Four orders arrive as <code>A20 B10 C20 D10</code>. Lower prices go first. If prices tie, arrival order decides who gets served first.</p>
+<ol>
+<li>Complete <a href="#setup">setup</a>. Save the first listing in <a href="/docs/by-example/06-sort/#try-the-complete-sort">06 · Stable sort</a> as <code>work/sort.airr</code>.</li>
+<li>Run the two commands below. Look for <code>(&quot;B&quot;, &quot;D&quot;, &quot;A&quot;, &quot;C&quot;)</code>.</li>
+<li>In the comparison, replace <code>!xs[right - 1].le(xs[right])</code> with <code>xs[right].le(xs[right - 1])</code>. Run the check again. It should reject the exchange.</li>
+<li><a href="/docs/by-example/06-sort/#break-just-one-comparison">Relax the stability claim</a> to see the faulty result, then restore the original contract and fix the code.</li>
+</ol>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/sort.airr
+airr run --offline work/sort.airr</code></pre></figure><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Prices</th>
+<th>Order labels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Swap only an inverted pair</td>
+<td>10, 10, 20, 20</td>
+<td>B, D, A, C</td>
+</tr>
+<tr>
+<td>Also swap ties</td>
+<td>10, 10, 20, 20</td>
+<td>D, B, C, A</td>
+</tr>
+</tbody>
+</table>
+<p>The order labels expose a bug that a test of the price column misses. The contract explains why that bug matters even on batches you have never tried.</p>
+<h2 id="setup">Setup</h2>
+<p>Start with the <a href="https://github.com/airr-lang/airr/blob/main/README.md#quick-start">CPU installation</a>. The ten chapters use the <code>core</code> build and the Rust toolchain. You can finish them without Python, Lean, Mathlib or a GPU. The examples assume you already use Rust iterators, traits, <code>Result</code> and Cargo.</p>
+<p>Run commands from the checkout root. Put the release binary on your path and create a directory for your files. On Linux and macOS, use</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>export PATH="$PWD/target/release:$PATH"
+mkdir -p work
+airr -c 'print(6 * 7)'</code></pre></figure><p>In Windows PowerShell, use</p>
+<figure class="listing"><figcaption>powershell<span><button data-copy>Copy</button></span></figcaption><pre><code>$env:Path = "$PWD\target\release;$env:Path"
+New-Item -ItemType Directory -Force work
+airr -c "print(6 * 7)"</code></pre></figure><p>Expect <code>42</code>. Each complete listing shows the filename to save. Create any parent directories first. Commands use a POSIX shell unless marked otherwise. <code>--offline</code> uses cached Cargo dependencies. If a package is missing, run the command once without that flag while online. Use a separate working checkout if you need to keep your source tree pristine.</p>
+<p><strong>How to read the examples.</strong> A run shows a result for one input. A check verifies code without running the script. <a href="/docs/glossary/#contract">Contract checks</a> cover inputs satisfying their stated assumptions. When an exercise asks for a rejection, restore the original before continuing. Device and external-tool exercises list their own prerequisites.</p>
+<h2 id="follow-the-orders">Follow the orders</h2>
+<table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>Question</th>
+<th>Observe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/docs/by-example/01-scripts/">01 · Scripts and tests</a></td>
+<td>What do four orders cost?</td>
+<td>14 in change, 8 units, 96 total</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/02-median/">02 · Median</a></td>
+<td>Can a statistic preserve input order?</td>
+<td><code>3.0</code> and an empty-batch error</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/03-borrows/">03 · Borrowing</a></td>
+<td>Which name writes back?</td>
+<td>One change in a tuple and two rejected borrows</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/04-errors/">04 · Errors and effects</a></td>
+<td>Skip a bad row or stop?</td>
+<td>Two callers of one validation rule</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/05-contracts/">05 · Contracts</a></td>
+<td>When is an index safe?</td>
+<td>A bound the caller must establish</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/06-sort/">06 · Stable sort</a></td>
+<td>Can tied orders trade places?</td>
+<td>A rejected exchange</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/07-cost/">07 · Cost</a></td>
+<td>When can a pass stop early?</td>
+<td>499,500 versus 999 comparisons</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/08-compile-time/">08 · Compile time</a></td>
+<td>Can field selection happen before data arrives?</td>
+<td>Two runtime sums and a syntax transformation</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/09-search/">09 · Binary search</a></td>
+<td>Can a valid index still be wrong?</td>
+<td>Hits, insertion points and three proof failures</td>
+</tr>
+<tr>
+<td><a href="/docs/by-example/10-rust/">10 · Rust projects</a></td>
+<td>How much Rust can stay in place?</td>
+<td>A borrowed symbol and an async price lookup</td>
+</tr>
+</tbody>
+</table>
+<h2 id="choose-a-task">Choose a task</h2>
+<p>For an unfamiliar term, jump to <a href="/docs/glossary/#reading-a-proof">proofs</a>, <a href="/docs/glossary/#mathematics">mathematics</a>, <a href="/docs/glossary/#data-and-tensors">tensors</a> or <a href="/docs/glossary/#device-execution">device execution</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Start after</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/docs/vscode/#preview-rust-side-by-side">Preview Rust beside AirR</a></td>
+<td>Setup</td>
+<td>VS Code extension and <a href="/docs/glossary/#lsp">LSP</a> support</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/json/">Read orders from JSON</a></td>
+<td>02</td>
+<td>Core</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/text/">Find UTF-8 byte ranges and square a large integer</a></td>
+<td>02</td>
+<td>Core</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/data/">Select rows and group revenue</a></td>
+<td>04</td>
+<td>Core, then the optional Polars adapter</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/parallel/">Run independent work in parallel</a></td>
+<td>04</td>
+<td>Core for particles, MLIR for the iterator example</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/tensors/">Broadcast a tensor and reuse a graph</a></td>
+<td>04</td>
+<td>Core, optionally <a href="/docs/glossary/#pjrt">PJRT</a></td>
+</tr>
+<tr>
+<td><a href="/docs/topics/kernels/">Check a kernel tail</a></td>
+<td>Tensors</td>
+<td>Core for checks, CUDA for device runs</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/gradients/">Split a product and differentiate it</a></td>
+<td>Tensors</td>
+<td>Core, optionally CUDA</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/replay/">Audit a filter and replay its proof</a></td>
+<td>05</td>
+<td>Core</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/proof-search/">Find two sums of cubes for 1729</a></td>
+<td>Setup</td>
+<td>Linux core, optionally CUDA</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/01-implications/">Prove implications and negations in AirR</a></td>
+<td>Setup</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/02-connectives/">Prove De Morgan's laws and check their premises</a></td>
+<td>Implications</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/03-quantifiers/">Prove a universal claim or give a witness</a></td>
+<td>De Morgan's laws</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/airr-math/">Reuse proofs and tactics from airr_math</a></td>
+<td>Implications</td>
+<td>Core</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/04-sets/">Prove a bound on a family of sets</a></td>
+<td>Quantifiers</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/05-classical/">Use excluded middle and proof by contradiction</a></td>
+<td>Quantifiers and sets</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/06-set-equality/">Prove set equality and uniqueness</a></td>
+<td>Classical logic</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/07-divisibility/">Prove divisibility with witnesses and rewrites</a></td>
+<td>Quantifiers and equality</td>
+<td>Core, optionally query. Lean for two imports, Mathlib for the last one</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/08-relations/">Reverse and compose relations</a></td>
+<td>Sets and quantifiers</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/09-orders/">Distinguish least and minimal elements</a></td>
+<td>Relations</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/10-partitions/">Build a partition from equivalence classes</a></td>
+<td>Relations and families of sets</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/11-functions/">Prove properties of function composition</a></td>
+<td>Ordered pairs</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/12-inverses/">Recover an input and build a closure</a></td>
+<td>Functions</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/13-images/">Test when images preserve differences</a></td>
+<td>Functions and set equality</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/14-function-witnesses/">Give a function as a witness</a></td>
+<td>Function graphs and inverses</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/15-induction/">Use induction on a natural number</a></td>
+<td>Quantifiers and equality</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/16-inductive-divisibility/">Update a divisibility witness by induction</a></td>
+<td>Induction and divisibility</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/17-minimal-elements/">Find a minimal element by induction</a></td>
+<td>Partial orders and induction</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/18-subtypes/">Carry a membership proof</a></td>
+<td>Set subtypes and projections</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/19-counting/">Count a set by a bijection</a></td>
+<td>Zero, one and removal of a member</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/20-finite-orders/">Find a least element of a finite total order</a></td>
+<td>Apply counting rules to induction</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/21-order-extension/">Extend an order at one point</a></td>
+<td>Preserve a partial order and add comparisons</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/22-relation-witnesses/">Construct a relation by induction</a></td>
+<td>Predicate witnesses and total orders</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/23-two-steps/">Reach every member in two steps</a></td>
+<td>Induct with a predicate parameter</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/24-finite-functions/">Find a preimage on a finite set</a></td>
+<td>Injectivity and closure under a function</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/25-factorial/">Use a recursive function in a proof</a></td>
+<td>Factorials, powers and induction from four</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/26-squaring/">Square the previous value</a></td>
+<td>Adding exponents and repeated squaring</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/27-factorial-growth/">Compare factorials with any fixed base</a></td>
+<td>A starting index that depends on the base</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/28-odd-squares/">Sum the squares of odd numbers</a></td>
+<td>Induction with a common factor</td>
+<td>Core, optionally query</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/29-real-numbers/">Reason about a real number</a></td>
+<td>Exact arithmetic and order</td>
+<td>Core and Mathlib, offline package for queries</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/30-real-powers/">Raise a real number to a natural power</a></td>
+<td>Mixed real and natural expressions</td>
+<td>Core and <a href="/docs/proofs/29-real-numbers/#import-mathlib">Mathlib</a>, offline package for queries</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/31-bernoulli/">Prove Bernoulli's inequality</a></td>
+<td>Natural casts and monotonicity</td>
+<td>Core and <a href="/docs/proofs/29-real-numbers/#import-mathlib">Mathlib</a>, offline package for queries</td>
+</tr>
+<tr>
+<td><a href="/docs/proofs/32-real-sums/">Take a constant outside a finite sum</a></td>
+<td>Sequences and distributivity</td>
+<td>Core and <a href="/docs/proofs/29-real-numbers/#import-mathlib">Mathlib</a>, offline package for queries</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/lean/#import-a-theorem-from-lean">Import a theorem from a Lean file, Lake or Mathlib</a></td>
+<td>06</td>
+<td>Core and Lean, Lake for projects</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/lean/#send-one-obligation-to-lean">Prove an index bound in Lean</a></td>
+<td>09</td>
+<td>Core for export, Lean for external checking</td>
+</tr>
+<tr>
+<td><a href="/docs/topics/plugins/">Write a compiler pass in Rust</a></td>
+<td>08 and 10</td>
+<td>Compiler sources and a trusted local crate</td>
+</tr>
+</tbody>
+</table>
+<p>For quick lookups, see the <a href="/docs/rust/">Rust comparison</a>, <a href="/docs/tools/">REPL, notebooks and C integration</a> and <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md">optional backend setup</a>.</p>
+<nav><a href="/intro/">Math Proofs and Programming in a New Era — Lean 4 and AirR</a> <a href="/docs/by-example/01-scripts/">01 · Turn four orders into a tested program</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

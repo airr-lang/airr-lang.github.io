@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>01 · How do I use a proof as a function? · AirR</title>
+  <meta name="description" content="Suppose a valid ticket opens a gate. The gate stayed shut. Can the ticket have been valid? We will prove a more general version of this argument, then add a second condition.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="01 · How do I use a proof as a function? · AirR">
+  <meta property="og:description" content="Suppose a valid ticket opens a gate. The gate stayed shut. Can the ticket have been valid? We will prove a more general version of this argument, then add a second condition.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/01-implications/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="01 · How do I use a proof as a function? · AirR">
+  <meta name="twitter:description" content="Suppose a valid ticket opens a gate. The gate stayed shut. Can the ticket have been valid? We will prove a more general version of this argument, then add a second condition.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/01-implications/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"01 · How do I use a proof as a function? · AirR","url":"https://airr-lang.github.io/docs/proofs/01-implications/","description":"Suppose a valid ticket opens a gate. The gate stayed shut. Can the ticket have been valid? We will prove a more general version of this argument, then add a second condition.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#start-with-one-fact">Start with one fact</a> <a href="#chapter-1--chain-two-implications">Chapter 1 · Chain two implications</a> <a href="#sections-31-and-32--prove-a-negation">Sections 3.1 and 3.2 · Prove a negation</a> <a href="#example-324--work-backward-from-a-contradiction">Example 3.2.4 · Work backward from a contradiction</a> <a href="#what-if-i-get-stuck">What if I get stuck?</a></aside><article><h1 id="how-do-i-use-a-proof-as-a-function">01 · How do I use a proof as a function?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#proposition">Glossary</a> · No Lean installation required. The optional goal queries use the <code>query</code> feature included by the default <a href="https://github.com/airr-lang/airr/blob/main/README.md#quick-start">build script</a>.</p>
+<p>Suppose a valid ticket opens a gate. The gate stayed shut. Can the ticket have been valid? We will prove a more general version of this argument, then add a second condition.</p>
+<p>The five theorem names follow the introduction to Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/IntroLean.html">How To Prove It with Lean</a>. You can work through the AirR proofs here independently.</p>
+<h2 id="start-with-one-fact">Start with one fact</h2>
+<p><code>P: Prop</code> names a statement. A value <code>h: P</code> is evidence that the statement holds. If the goal is exactly <code>P</code>, you already have the proof.</p>
+<p><code>work/first.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">extremely_easy</span>(P: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> h: P
+    <span class="tok-keyword">ensures</span> P
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(h)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/first.airr
+airr query goal work/first.airr:5:5</code></pre></figure><p>Look for <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[]</code>. The proof uses the stated premise and needs no axioms. The query shows the state <strong>before</strong> <code>exact(h)</code>. Read <code>h : P</code> as the evidence you have and <code>⊢ P</code> as the goal.</p>
+<p>Replace the whole <code>by { … }</code> block with <code>{ h }</code> and check again. Both forms give the same proof. Try <code>{ f }</code> to see <code>unknown local f</code>, then restore <code>{ h }</code>.</p>
+<h2 id="chapter-1--chain-two-implications">Chapter 1 · Chain two implications</h2>
+<p>Read <code>P -&gt; Q</code> as “if P, then Q”. Given evidence of <code>P</code>, call that implication to get evidence of <code>Q</code>. Older examples use the equivalent spelling <code>implies(P, Q)</code>.</p>
+<p><code>work/chain.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">very_easy</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> h1: P -&gt; Q
+    <span class="tok-keyword">requires</span> h2: P
+    <span class="tok-keyword">ensures</span> Q
+{
+    <span class="tok-function">h1</span>(h2)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">easy</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>, R: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> h1: P -&gt; Q
+    <span class="tok-keyword">requires</span> h2: Q -&gt; R
+    <span class="tok-keyword">requires</span> h3: P
+    <span class="tok-keyword">ensures</span> R
+{
+    <span class="tok-function">h2</span>(<span class="tok-function">h1</span>(h3))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/chain.airr</code></pre></figure><p>Both proofs should pass. In <code>very_easy</code>, reverse the call to <code>h2(h1)</code>. AirR reports <code>expected a function</code> because <code>h2</code> proves <code>P</code>. Restore <code>h1(h2)</code>. In <code>easy</code>, read from the inside out. The inner call gives <code>Q</code>, which is exactly what <code>h2</code> needs to produce <code>R</code>.</p>
+<h2 id="sections-31-and-32--prove-a-negation">Sections 3.1 and 3.2 · Prove a negation</h2>
+<p>Let <code>P</code> mean the ticket is valid, <code>Q</code> mean the gate opens and <code>R</code> mean the gate stayed shut. Make both rules explicit. A valid ticket opens the gate, and an open gate rules out <code>R</code>. Given <code>R</code>, prove that the ticket was invalid.</p>
+<p><code>!P</code> means <code>P -&gt; False</code>. To prove it, assume <code>P</code> and derive a contradiction. Each <code>intro</code> names the next premise.</p>
+<p><code>work/negation.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">two_imp</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>, R: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> h1: P -&gt; Q
+    <span class="tok-keyword">requires</span> h2: Q -&gt; !R
+    <span class="tok-keyword">ensures</span> R -&gt; !P
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(r)
+    <span class="tok-keyword">intro</span>(p)
+    q: Q := <span class="tok-function">h1</span>(p)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">h2</span>(q, r))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/negation.airr</code></pre></figure><p>After <code>intro(r)</code>, the goal is <code>!P</code>. After <code>intro(p)</code>, it is <code>False</code>. The line <code>q: Q := h1(p)</code> names an intermediate proof. Now <code>h2(q)</code> proves <code>!R</code>, so giving it <code>r</code> completes the contradiction. Try removing <code>, r</code> from the last call. The diagnostic says <code>expected False, got !R</code>. Put <code>, r</code> back.</p>
+<h2 id="example-324--work-backward-from-a-contradiction">Example 3.2.4 · Work backward from a contradiction</h2>
+<p>This time, let <code>P</code> mean the ticket is valid, <code>Q</code> mean the gate has power and <code>R</code> mean the gate opens. The rule needs <strong>both</strong> conditions. If the gate failed to open and the ticket was valid, show that the gate lacked power.</p>
+<p>Read <code>P -&gt; Q -&gt; R</code> as <code>P -&gt; (Q -&gt; R)</code>. With a ticket <code>p</code>, the call <code>h(p)</code> still needs power. With both inputs, <code>h(p, q)</code> gives <code>R</code>. Parentheses on the left change the rule. A proof of <code>(P -&gt; Q) -&gt; R</code> takes a whole implication as its first argument.</p>
+<p><code>work/gate.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Example_3_2_4</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>, R: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> h: P -&gt; Q -&gt; R
+    <span class="tok-keyword">ensures</span> !R -&gt; P -&gt; !Q
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(no_r)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">intro</span>(q)
+    step: Q -&gt; R := <span class="tok-function">h</span>(p)
+    <span class="tok-keyword">apply</span>(no_r)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">step</span>(q))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/gate.airr
+airr query trace work/gate.airr</code></pre></figure><p>Use <code>query trace</code> to follow the whole proof. Each step shows the goals <code>before</code> and <code>after</code> it runs. The last three steps show how to work backward from <code>False</code>. Use <code>query goal</code> as in the first example when you want the local assumptions or a suggestion at one position.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Before</th>
+<th>After</th>
+<th>Why the step works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>step: Q -&gt; R := h(p)</code> (shown as <code>have</code>)</td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td>Supplying just <code>p</code> leaves a rule that still needs <code>Q</code>.</td>
+</tr>
+<tr>
+<td><code>apply(no_r)</code></td>
+<td><code>False</code></td>
+<td><code>R</code></td>
+<td>The rule <code>no_r</code> can produce <code>False</code> if we supply <code>R</code>.</td>
+</tr>
+<tr>
+<td><code>exact(step(q))</code></td>
+<td><code>R</code></td>
+<td><code>no goals</code></td>
+<td>The assumed power and the valid ticket imply the gate opens.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-if-i-get-stuck">What if I get stuck?</h2>
+<p>Change line 10 of <code>work/gate.airr</code> to <code>exact(step(p))</code> and save it. The check should fail with <code>expected Q, got P</code>. Look at the goal just before that step.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/gate.airr
+airr query goal work/gate.airr:10:5
+airr query suggest work/gate.airr:10:5 --limit 2</code></pre></figure><p>The goal is <code>R</code>. You have <code>p : P</code>, <code>q : Q</code> and <code>step : Q -&gt; R</code>. The rule needs <code>q</code>. Compare the first two suggestions without changing the file.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr query try work/gate.airr:10:5 'exact(step(q))' 'apply(step)'</code></pre></figure><p>Both trials start from <code>R</code>. The first says <code>closed</code> and shows <code>after  no goals</code>. The second says <code>progress</code> and leaves <code>Q</code> to prove. You could follow it with <code>exact(q)</code>.</p>
+<p>Replace line 10 with <code>exact(step(q))</code>, save, and check the whole file.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/gate.airr</code></pre></figure><p>If you deleted line 10 instead, point the queries at the closing <code>}</code> to try the next step after <code>apply(no_r)</code>. For automation, see <a href="https://github.com/airr-lang/airr/blob/main/agent-doc.md#finish-an-open-proof">how to use the diagnostic position and JSON results</a>.</p>
+<p>For a shorter proof, replace the last three steps after <code>intro(q)</code> with <code>exact(no_r(h(p, q)))</code> and check again.</p>
+<p>Next, <a href="/docs/proofs/02-connectives/">prove both directions of an equivalence</a> or <a href="/docs/topics/lean/#import-a-theorem-from-lean">import a proof from Lean</a>.</p>
+<nav><a href="/docs/proofs/02-connectives/">02 · How do I prove both directions of an equivalence?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

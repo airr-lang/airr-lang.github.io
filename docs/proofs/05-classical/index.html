@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>05 · When does a proof need classical logic? · AirR</title>
+  <meta name="description" content="Suppose the gate did not admit every ticket. Can you prove that some ticket failed? This is the direction we left open in Chapter 2 of Daniel J. Velleman's How To Prove It with…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="05 · When does a proof need classical logic? · AirR">
+  <meta property="og:description" content="Suppose the gate did not admit every ticket. Can you prove that some ticket failed? This is the direction we left open in Chapter 2 of Daniel J. Velleman's How To Prove It with…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/05-classical/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="05 · When does a proof need classical logic? · AirR">
+  <meta name="twitter:description" content="Suppose the gate did not admit every ticket. Can you prove that some ticket failed? This is the direction we left open in Chapter 2 of Daniel J. Velleman's How To Prove It with…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/05-classical/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"05 · When does a proof need classical logic? · AirR","url":"https://airr-lang.github.io/docs/proofs/05-classical/","description":"Suppose the gate did not admit every ticket. Can you prove that some ticket failed? This is the direction we left open in Chapter 2 of Daniel J. Velleman's How To Prove It with…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#split-on-a-proposition">Split on a proposition</a> <a href="#remove-a-double-negation">Remove a double negation</a> <a href="#finish-the-other-de-morgan-law">Finish the other De Morgan law</a> <a href="#obtain-a-counterexample">Obtain a counterexample</a> <a href="#inspect-a-classical-goal">Inspect a classical goal</a> <a href="#recover-membership-from-an-exclusion">Recover membership from an exclusion</a></aside><article><h1 id="when-does-a-proof-need-classical-logic">05 · When does a proof need classical logic?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#axiom">Glossary</a> · Start with <a href="/docs/proofs/02-connectives/">De Morgan's laws</a>, <a href="/docs/proofs/03-quantifiers/">quantifiers</a> and <a href="/docs/proofs/04-sets/">sets</a>. All examples run offline without Lean.</p>
+<p>Suppose the gate did <strong>not</strong> admit every ticket. Can you prove that some ticket failed? This is the direction we left open in Chapter 2 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap2.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>).</p>
+<p>The next proofs use classical logic. Add <code>--proof-axioms=lean-compatible</code> to an individual check to permit Lean's standard axioms. The report lists the permitted axioms under <code>allowed</code> and the actual dependencies under <code>used</code>. The two lists can differ.</p>
+<h2 id="split-on-a-proposition">Split on a proposition</h2>
+<p>Excluded middle says that either P holds or its negation does. AirR infers P from the goal.</p>
+<p><code>work/em.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">excludedMiddle</span>(P: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> P || !P
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(Classical::em)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/em.airr</code></pre></figure><p>Look for <code>&quot;status&quot;:&quot;checked&quot;</code>. Each example on this page uses <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code> through Lean's proofs of the classical rules.</p>
+<p>Try the same file with the strict policy.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/em.airr</code></pre></figure><p>Expect <code>&quot;status&quot;:&quot;rejected&quot;</code>. The <code>path</code> field traces a forbidden dependency through <code>Classical.em</code>. To keep the proof axiom-free you need evidence that decides the proposition, as in the <a href="/docs/proofs/02-connectives/">conditional proof</a>. To check this unrestricted theorem, return to the compatible command above.</p>
+<h2 id="remove-a-double-negation">Remove a double negation</h2>
+<p>To prove P by contradiction, assume its negation and derive <code>False</code>. That is precisely what <code>nn</code> already does.</p>
+<p><code>work/dn.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">doubleNegation</span>(P: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> !!P -&gt; P
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(nn)
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">exact</span>(nn)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/dn.airr</code></pre></figure><p>After <code>intro(nn)</code>, the goal is P. The next step changes it to <code>!(!P)</code>. Try deleting that step. The proof of a double negation cannot directly fill the goal P.</p>
+<h2 id="finish-the-other-de-morgan-law">Finish the other De Morgan law</h2>
+<p>The earlier proof took <code>P || !P</code> as a premise. Here we prove that disjunction locally, then use it to settle the only difficult direction. When P holds, Q would give us the forbidden pair. When P fails, we already have the left alternative.</p>
+<p><code>work/deMorgan.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">deMorganFull</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> !(P &amp;&amp; Q) &lt;-&gt; !P || !Q
+<span class="tok-keyword">by</span> {
+    decide_p: P || !P := Classical::em
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(no_pair)
+    <span class="tok-keyword">apply</span>(Or::elim, decide_p)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">apply</span>(Or::inr)
+    <span class="tok-keyword">intro</span>(q)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">no_pair</span>(And::<span class="tok-keyword">intro</span>(p, q)))
+    <span class="tok-keyword">intro</span>(no_p)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(no_p))
+
+    <span class="tok-keyword">intro</span>(missing)
+    <span class="tok-keyword">intro</span>(both)
+    <span class="tok-keyword">apply</span>(Or::elim, missing)
+    <span class="tok-keyword">intro</span>(left)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(both)))
+    <span class="tok-keyword">intro</span>(right)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(both)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/deMorgan.airr</code></pre></figure><p>The reverse direction needs no case split on the truth of P. The given disjunction itself supplies the two cases.</p>
+<h2 id="obtain-a-counterexample">Obtain a counterexample</h2>
+<p>For the forward direction, assume there is no counterexample. To show that every ticket passes, take a ticket a. If a failed, it would be the very counterexample we ruled out.</p>
+<p><code>work/negall.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> notAll&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> !(forall |x: T| <span class="tok-function">P</span>(x)) &lt;-&gt; exists |x: T| !<span class="tok-function">P</span>(x)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(not_all)
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(none)
+    <span class="tok-keyword">apply</span>(not_all)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(bad)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">none</span>(Exists::<span class="tok-keyword">intro</span>(a, bad)))
+
+    <span class="tok-keyword">intro</span>(some)
+    <span class="tok-keyword">intro</span>(all)
+    <span class="tok-keyword">apply</span>(Exists::elim, some)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(fails)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">fails</span>(<span class="tok-function">all</span>(b)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/negall.airr</code></pre></figure><p>The outer contradiction gives the existential conclusion. The inner contradiction gives <code>P(a)</code>. In the reverse direction, open the witness and use it to contradict the universal claim. That half alone has a <a href="/docs/proofs/03-quantifiers/#refute-a-universal-claim">strict proof</a>.</p>
+<p>This argument proves existence. It supplies no executable search that returns a failing ticket.</p>
+<h2 id="inspect-a-classical-goal">Inspect a classical goal</h2>
+<p>This optional step needs the <code>query</code> feature. Queries read the project's axiom policy. A flag passed to an earlier <code>airr check</code> only affects that one check. For a fresh practice directory, put the following settings alongside the examples. They allow Lean's three standard axioms for the whole practice project.</p>
+<p><code>work/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[proof]
+axioms = "lean-compatible"</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr query goal work/negall.airr:7:5 --json</code></pre></figure><p>Look at <code>results[0].proof_state.goals</code>. The current goal is <code>!(!(exists |x: T| !P(x)))</code>. The two outer negations come from the first use of proof by contradiction. The next step names the assumption that no counterexample exists.</p>
+<p>You can still require an axiom-free check with <code>--proof-axioms=airr-strict</code>.</p>
+<h2 id="recover-membership-from-an-exclusion">Recover membership from an exclusion</h2>
+<p>At the end of the book's <a href="https://djvelleman.github.io/HTPIwL/IntroLean.html">Lean introduction</a>, a number belongs to B but is absent from B minus C. Show that it belongs to C. If it were absent from C, the given membership in B would put it in the difference.</p>
+<p><code>work/simple.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Example_3_2_5_simple</span>(B: Set&lt;<span class="tok-type">Nat</span>&gt;, C: Set&lt;<span class="tok-type">Nat</span>&gt;, a: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> h1: <span class="tok-function">member</span>(a, B)
+    <span class="tok-keyword">requires</span> h2: !<span class="tok-function">member</span>(a, <span class="tok-function">diff</span>(B, C))
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(a, C)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(outside)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">h2</span>(And::<span class="tok-keyword">intro</span>(h1, outside)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/simple.airr</code></pre></figure><p>None of the steps uses arithmetic. Replace the numbers with arbitrary elements of U to obtain the general version.</p>
+<p><code>work/general.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Example_3_2_5_simple_general&lt;U: <span class="tok-type">Type</span>&gt;(B: Set&lt;U&gt;, C: Set&lt;U&gt;, a: U)
+    <span class="tok-keyword">requires</span> h1: <span class="tok-function">member</span>(a, B)
+    <span class="tok-keyword">requires</span> h2: !<span class="tok-function">member</span>(a, <span class="tok-function">diff</span>(B, C))
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(a, C)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(outside)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">h2</span>(And::<span class="tok-keyword">intro</span>(h1, outside)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/general.airr</code></pre></figure><p>One more premise gives the variation from <a href="https://djvelleman.github.io/HTPIwL/Chap3.html">Chapter 3</a>. The rule <code>h3</code> turns evidence for B into evidence for C. Work backward with <code>apply(h3)</code>, then repeat the argument for the difference A minus B.</p>
+<p><code>work/like.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Like_Example_3_2_5&lt;U: <span class="tok-type">Type</span>&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;, a: U)
+    <span class="tok-keyword">requires</span> h1: <span class="tok-function">member</span>(a, A)
+    <span class="tok-keyword">requires</span> h2: !<span class="tok-function">member</span>(a, <span class="tok-function">diff</span>(A, B))
+    <span class="tok-keyword">requires</span> h3: <span class="tok-function">member</span>(a, B) -&gt; <span class="tok-function">member</span>(a, C)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(a, C)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(h3)
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(outside)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">h2</span>(And::<span class="tok-keyword">intro</span>(h1, outside)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/like.airr</code></pre></figure><p>Next, <a href="/docs/proofs/06-set-equality/">prove a set equality and a uniqueness theorem</a>. Their axiom reports omit one of the dependencies used here.</p>
+<nav><a href="/docs/proofs/04-sets/">04 · How do I prove that every set in a family is a subset of B?</a> <a href="/docs/proofs/06-set-equality/">06 · How do I turn membership proofs into a set equality?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

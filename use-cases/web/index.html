@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Web development · Can a booking form sell the last seat? · AirR</title>
+  <meta name="description" content="The event page for R&amp;D offers three seats. A visitor asks for two. The next visitor asks for the last one. A well-meaning edit to the validation rule can leave that seat…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Web development · Can a booking form sell the last seat? · AirR">
+  <meta property="og:description" content="The event page for R&amp;D offers three seats. A visitor asks for two. The next visitor asks for the last one. A well-meaning edit to the validation rule can leave that seat…">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/web/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Web development · Can a booking form sell the last seat? · AirR">
+  <meta name="twitter:description" content="The event page for R&amp;D offers three seats. A visitor asks for two. The next visitor asks for the last one. A well-meaning edit to the validation rule can leave that seat…">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/web/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Web development · Can a booking form sell the last seat? · AirR","url":"https://airr-lang.github.io/use-cases/web/","description":"The event page for R&D offers three seats. A visitor asks for two. The next visitor asks for the last one. A well-meaning edit to the validation rule can leave that seat…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#what-does-a-successful-request-owe-the-visitor">What does a successful request owe the visitor?</a> <a href="#is-a-nonnegative-count-enough">Is a nonnegative count enough?</a> <a href="#where-does-the-last-seat-disappear">Where does the last seat disappear?</a> <a href="#what-if-two-visitors-submit-together">What if two visitors submit together?</a></aside><article><h1 id="web-development--can-a-booking-form-sell-the-last-seat">Web development · Can a booking form sell the last seat?</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<p>The event page for <strong>R&amp;D</strong> offers three seats. A visitor asks for two. The next visitor asks for the last one. A well-meaning edit to the validation rule can leave that seat permanently unavailable, even though the number of seats never goes negative.</p>
+<h2 id="what-does-a-successful-request-owe-the-visitor">What does a successful request owe the visitor?</h2>
+<p>Start after the form parser has produced an integer quantity. In <code>reserve(3, 2)</code>, <code>left</code> is the starting count of three seats, <code>qty</code> is the request for two and <code>result</code> is the number left afterward.</p>
+<p>Read <code>A implies B</code> as “when A is true, B must hold.” Two rules cover all requests.</p>
+<ul>
+<li><code>qty &lt;= 0 || qty &gt; left</code> means the request is zero, negative <strong>or</strong> too large. Keep the old count.</li>
+<li><code>0 &lt; qty &amp;&amp; qty &lt;= left</code> means the request is positive <strong>and</strong> fits. The remaining seats plus the booked seats must equal the starting count.</li>
+</ul>
+<p>The script prints a small piece of HTML that you can read in the terminal. AirR's bundled <code>std::python::html</code> module provides <code>html.escape</code>, which writes the ampersand in <code>R&amp;D</code> as <code>&amp;amp;</code> so a browser displays it as text.</p>
+<p><code>work/web.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::python::html
+
+<span class="tok-keyword">fn</span> <span class="tok-function">reserve</span>(left: <span class="tok-type">i64</span>, qty: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> left &gt;= <span class="tok-number">0</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">0</span> &lt;= <span class="tok-keyword">result</span> &amp;&amp; <span class="tok-keyword">result</span> &lt;= left
+    <span class="tok-keyword">ensures</span> (qty &lt;= <span class="tok-number">0</span> || qty &gt; left) <span class="tok-keyword">implies</span> <span class="tok-keyword">result</span> == left
+    <span class="tok-keyword">ensures</span> (<span class="tok-number">0</span> &lt; qty &amp;&amp; qty &lt;= left) <span class="tok-keyword">implies</span> <span class="tok-keyword">result</span> + qty == left
+{
+    <span class="tok-comment">// Subtract only after ruling out every invalid quantity.</span>
+    <span class="tok-keyword">if</span> qty &lt;= <span class="tok-number">0</span> || qty &gt; left { left } <span class="tok-keyword">else</span> { left - qty }
+}
+
+title := html.<span class="tok-function">escape</span>(<span class="tok-string">"R&amp;D"</span>)
+remaining := <span class="tok-function">reserve</span>(<span class="tok-number">3</span>, <span class="tok-number">2</span>)
+<span class="tok-comment">// println! fills each pair of braces with the named value.</span>
+println!(<span class="tok-string">"&lt;p&gt;{title} — {remaining} left&lt;/p&gt;"</span>)
+
+<span class="tok-comment">// Each test starts with three seats again.</span>
+<span class="tok-function">print</span>(<span class="tok-function">reserve</span>(<span class="tok-number">3</span>, <span class="tok-number">0</span>))
+<span class="tok-function">print</span>(<span class="tok-function">reserve</span>(<span class="tok-number">3</span>, -<span class="tok-number">1</span>))
+<span class="tok-function">print</span>(<span class="tok-function">reserve</span>(<span class="tok-number">3</span>, <span class="tok-number">4</span>))
+<span class="tok-function">print</span>(<span class="tok-function">reserve</span>(<span class="tok-number">3</span>, <span class="tok-number">3</span>))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/web.airr
+airr run --offline work/web.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>&lt;p&gt;R&amp;amp;D — 1 left&lt;/p&gt;
+3
+3
+3
+0</code></pre></figure><p>The first line is the page fragment after a request for two seats. A browser displays <code>R&amp;D — 1 left</code>. The next four lines correspond to the four requests below.</p>
+<table>
+<thead>
+<tr>
+<th>Requested</th>
+<th>Remaining</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3</td>
+<td>No seats requested</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>3</td>
+<td>A negative quantity cannot add a seat</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3</td>
+<td>Too few seats available</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>The exact remaining quantity is allowed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="is-a-nonnegative-count-enough">Is a nonnegative count enough?</h2>
+<p>Imagine returning <code>left</code> on every call. That meets the first promise and correctly handles every rejected request. The last promise, <code>result + qty == left</code> on success, forces a real change. It also explains why the subtraction is safe. Only a positive quantity no larger than <code>left</code> reaches it.</p>
+<h2 id="where-does-the-last-seat-disappear">Where does the last seat disappear?</h2>
+<p>In the function body alone, change <code>qty &gt; left</code> to <code>qty &gt;= left</code>. Recheck. With one seat and a request for one, the edited function returns one. The success promise requires zero. Restore <code>&gt;</code>.</p>
+<h2 id="what-if-two-visitors-submit-together">What if two visitors submit together?</h2>
+<p>Two handlers can both read one seat, both call <code>reserve(1, 1)</code> and both get zero. Each call satisfies the contract. A real service needs to coordinate the read and update, for example in a database transaction that detects a competing write.</p>
+<p>The proof covers the inventory decision for one call. The <a href="https://github.com/airr-lang/airr/blob/main/std/src/python/html.airr">HTML helper</a> handles the title separately. The printed fragment demonstrates one text value. Form parsing, HTML rendering and concurrent storage each need their own checks.</p>
+<nav><a href="/use-cases/physics/">Physics · Why does a falling object travel too far in a simulation?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

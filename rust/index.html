@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Rust guide · AirR</title>
+  <meta name="description" content="Compare AirR with Rust line by line, from variable bindings and ownership to generics, concurrency and Rust interoperability.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Rust guide · AirR">
+  <meta property="og:description" content="Compare AirR with Rust line by line, from variable bindings and ownership to generics, concurrency and Rust interoperability.">
+  <meta property="og:url" content="https://airr-lang.github.io/rust/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Rust guide · AirR">
+  <meta name="twitter:description" content="Compare AirR with Rust line by line, from variable bindings and ownership to generics, concurrency and Rust interoperability.">
+  <link rel="canonical" href="https://airr-lang.github.io/rust/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"Rust guide · AirR","url":"https://airr-lang.github.io/rust/","description":"Compare AirR with Rust line by line, from variable bindings and ownership to generics, concurrency and Rust interoperability.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#orders">01 · Orders and totals</a> <a href="#errors">02 · Raising and propagating errors</a> <a href="#bindings">03 · Bindings and reassignment</a> <a href="#scalars">04 · Scalar values</a> <a href="#vectors">05 · Vectors, arrays and ranges</a> <a href="#moves">06 · Moves, clones and local references</a> <a href="#references">07 · Returning references</a> <a href="#slices">08 · Disjoint slices</a> <a href="#structs">09 · Structs, methods and partial moves</a> <a href="#traits">10 · Traits and dispatch</a> <a href="#generics">11 · Generics, patterns and control flow</a> <a href="#iterators">12 · Iterators and closures</a> <a href="#modules">13 · Modules and visibility</a> <a href="#threads">14 · Ownership across threads</a> <a href="#parallel">15 · Parallel collection and reduction</a> <a href="#async">16 · Async and await</a> <a href="#interop">17 · Rust interoperability</a> <a href="#tests">18 · Conditional compilation and tests</a> <a href="#ownership">19 · Shared ownership and cleanup</a> <a href="#tables">20 · Table queries · draft</a> <a href="#missing">21 · Missing values · draft</a> <a href="#tensors">22 · Tensors, gradients and tiles · draft</a> <a href="#exports">23 · Compile-time assertions and exports · draft</a></aside><article><h1>Rust guide</h1><p>Compare AirR with Rust line by line, from variable bindings and ownership to generics, concurrency and Rust interoperability.</p><section id="orders"><h2>01 · Orders and totals</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L4">AirR</a><pre><code>// 01 Orders. Count quantities of two or more at 12 per unit. Expect 8 units, total 96.
+// A standalone script can be as short as print(8 * 12). With main, keep only definitions and imports at the top level.
+// Functions default to no_panic. Mark possible panics with #[panic]. Scripts without main can opt in with #![no_panic].
+#[panic]
+fn main() -&gt; Result&lt;Null, SaleError&gt; {
+    qty: Vec&lt;i64&gt; := c(3, 1, 2)
+    add_order(mut qty, 3)
+    units := qty.into_iter().filter(|n| n &gt;= 2).sum::&lt;i64&gt;()
+    amount := bill(price = 12, qty = units)?  // Use = for named arguments.
+    println!(&quot;{units} units, total {amount}&quot;)
+    Ok(NULL)
+}
+
+// Write mut at both ends for updates. Method calls can omit mut on the receiver.
+#[panic]
+fn add_order(mut qty: Vec&lt;i64&gt;, n: i64) {
+    qty.push(n)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L4">Rust</a><pre><code>// 01 Orders. Count quantities of two or more at 12 per unit. Expect 8 units, total 96.
+// The shortest equivalent is fn main() { println!(&quot;{}&quot;, 8 * 12); }
+// Returning Result lets ? propagate errors.
+// println! may panic if the write fails.
+fn main() -&gt; Result&lt;(), SaleError&gt; {
+    let mut qty: Vec&lt;i64&gt; = vec![3, 1, 2];
+    add_order(&amp;mut qty, 3);
+    let units = qty.into_iter().filter(|n| *n &gt;= 2).sum::&lt;i64&gt;();
+    let amount = bill(units, 12)?;
+    println!(&quot;{units} units, total {amount}&quot;);
+    Ok(())
+}
+
+// Pass a mutable reference explicitly. Method calls borrow the receiver automatically.
+// push may panic if the vector exceeds its capacity limit.
+fn add_order(qty: &amp;mut Vec&lt;i64&gt;, n: i64) {
+    qty.push(n);
+}
+</code></pre></div></div></section><section id="errors"><h2>02 · Raising and propagating errors</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L23">AirR</a><pre><code>// 02 A function that raises E returns Result&lt;T, E&gt;. Use raise to return Err and ? to propagate it.
+#[derive(Debug, PartialEq)]
+pub enum SaleError {
+    Negative(i64),
+    Overflow,
+}
+
+fn bill(qty: i64, price: i64 = 12) raises SaleError -&gt; i64 {
+    if qty &lt; 0 {
+        raise SaleError::Negative(qty)
+    }
+    match qty.checked_mul(price) {
+        Some(amount) =&gt; amount,
+        None =&gt; raise SaleError::Overflow,
+    }
+}
+
+#[test]
+fn errors() {
+    assert_eq(bill(2), Ok(24))  // Use the default price.
+    assert_eq(bill(-1, 12), Err(SaleError::Negative(-1)))
+    assert_eq(bill(i64::MAX, 2), Err(SaleError::Overflow))
+    fallback := try { bill(-1, 12) } catch e { 0 }
+    assert_eq(fallback, 0)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L23">Rust</a><pre><code>// 02 Represent recoverable errors as values.
+#[derive(Debug, PartialEq)]
+pub enum SaleError {
+    Negative(i64),
+    Overflow,
+}
+
+fn bill(qty: i64, price: i64) -&gt; Result&lt;i64, SaleError&gt; {
+    if qty &lt; 0 {
+        return Err(SaleError::Negative(qty));
+    }
+    match qty.checked_mul(price) {
+        Some(amount) =&gt; Ok(amount),
+        None =&gt; Err(SaleError::Overflow),
+    }
+}
+
+#[test]
+fn errors() {
+    assert_eq!(bill(2, 12), Ok(24));
+    assert_eq!(bill(-1, 12), Err(SaleError::Negative(-1)));
+    assert_eq!(bill(i64::MAX, 2), Err(SaleError::Overflow));
+    let fallback = bill(-1, 12).unwrap_or(0);
+    assert_eq!(fallback, 0);
+}
+</code></pre></div></div></section><section id="bindings"><h2>03 · Bindings and reassignment</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L49">AirR</a><pre><code>// 03 Declare with := and update with =. Local names must be declared and cannot shadow visible locals.
+#[test]
+fn bindings() {
+    let (price, qty) = (12, 3)
+    paid := 50
+    before := paid
+    paid = before - price * qty
+    label := if paid &gt; 0 { &quot;change&quot; } else { &quot;paid&quot; }
+    assert_eq((label, before, paid), (&quot;change&quot;, 50, 14))
+    // Both paid := 0 and piad = 0 fail. The first repeats a name and the second uses an undeclared name.
+    ref change := paid
+    change = 10
+    assert_eq(paid, 10)
+    paid = 5
+    assert_eq(change, 5)  // Both names access the same location in turn.
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L49">Rust</a><pre><code>// 03 Bindings, scope and destructuring.
+#[test]
+fn bindings() {
+    let (price, qty) = (12, 3);
+    let mut paid = 50;
+    let before = paid;
+    paid = before - price * qty;
+    let label = if paid &gt; 0 { &quot;change&quot; } else { &quot;paid&quot; };
+    assert_eq!((label, before, paid), (&quot;change&quot;, 50, 14));
+    // Here let paid = 0 would shadow the earlier binding.
+    let change = &amp;mut paid;
+    *change = 10;
+    assert_eq!(paid, 10);
+    paid = 5;
+    assert_eq!(paid, 5); // The mutable borrow has ended.
+}
+</code></pre></div></div></section><section id="scalars"><h2>04 · Scalar values</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L66">AirR</a><pre><code>// 04 Numbers, booleans, characters, strings and the unit value.
+#[test]
+fn scalars() {
+    open := true
+    closed := false
+    ratio: f64 := 5.0 / 2.0
+    assert(open &amp;&amp; !closed &amp;&amp; ratio == 2.5)
+    assert_eq((-5 / 2, -5 % 2), (-2, -1))
+    assert_eq((1 &lt;&lt; 3) | 2, 10)
+    assert(Inf &gt; 0.0 &amp;&amp; -Inf &lt; 0.0)
+    assert(is_nan(NaN))
+    city := &quot;☀☁&quot;
+    text: String := f&quot;{city}★&quot;
+    assert_eq(text.chars().next(), Some('☀'))
+    assert_eq((city.len(), city.chars().count()), (6, 2))  // UTF-8 bytes and Unicode scalar values.
+    done: Option&lt;Null&gt; := Some(NULL)
+    assert_ne(done, None)  // NULL is the unit value (), distinct from missing data.
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L66">Rust</a><pre><code>// 04 Numbers, booleans, characters, strings and the unit value.
+#[test]
+fn scalars() {
+    let open = true;
+    let closed = false;
+    let ratio: f64 = 5.0 / 2.0;
+    assert!(open &amp;&amp; !closed &amp;&amp; ratio == 2.5);
+    assert_eq!((-5 / 2, -5 % 2), (-2, -1));
+    assert_eq!((1 &lt;&lt; 3) | 2, 10);
+    assert!(f64::INFINITY &gt; 0.0 &amp;&amp; f64::NEG_INFINITY &lt; 0.0);
+    assert!(f64::NAN.is_nan());
+    let city = &quot;☀☁&quot;;
+    let text: String = format!(&quot;{city}★&quot;);
+    assert_eq!(text.chars().next(), Some('☀'));
+    assert_eq!((city.len(), city.chars().count()), (6, 2));
+    let done: Option&lt;()&gt; = Some(());
+    assert_ne!(done, None);
+}
+</code></pre></div></div></section><section id="vectors"><h2>05 · Vectors, arrays and ranges</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L85">AirR</a><pre><code>// 05 Vectors, arrays and ranges. Indices start at zero. The upper bound is exclusive.
+#[test]
+fn vectors() {
+    v := c(30, 20, 10)
+    fixed := [1, 2, 3]
+    empty: Vec&lt;i32&gt; := c()
+    assert_eq(empty, vec![])
+    v[0] = fixed[0]
+    saved := v[0..2].to_vec()  // Copy these elements.
+    ref tail := v[1..3]       // Borrow the original range.
+    tail.sort()
+    assert_eq(v, vec![1, 10, 20])
+    assert_eq(saved, c(1, 20))
+    assert_eq(v.get(3), None)
+    // s := v[0..2] fails. Use ref to borrow or .to_vec() to copy.
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L85">Rust</a><pre><code>// 05 Vectors, arrays and ranges. Indices start at zero. The upper bound is exclusive.
+#[test]
+fn vectors() {
+    let mut v = vec![30, 20, 10];
+    let fixed = [1, 2, 3];
+    let empty: Vec&lt;i32&gt; = vec![];
+    assert_eq!(empty, vec![]);
+    v[0] = fixed[0];
+    let saved = v[0..2].to_vec();
+    let tail = &amp;mut v[1..3];
+    tail.sort();
+    assert_eq!(v, vec![1, 10, 20]);
+    assert_eq!(saved, vec![1, 20]);
+    assert_eq!(v.get(3), None);
+    // Use clone to copy the entire vector.
+}
+</code></pre></div></div></section><section id="moves"><h2>06 · Moves, clones and local references</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L102">AirR</a><pre><code>// 06 Moves, clones and local references.
+#[test]
+fn ownership() {
+    source := vec![0; 3]
+    owned := source              // This moves source.
+    backup := owned.clone()
+    ref cell := owned[0]
+    cell = 7                     // Update the original element.
+    assert_eq((owned[0], backup[0]), (7, 0))
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L102">Rust</a><pre><code>// 06 Moves, clones and local references.
+#[test]
+fn ownership() {
+    let source = vec![0; 3];
+    let mut owned = source;
+    let backup = owned.clone();
+    let cell = &amp;mut owned[0];
+    *cell = 7;
+    assert_eq!((owned[0], backup[0]), (7, 0));
+}
+</code></pre></div></div></section><section id="references"><h2>07 · Returning references</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L113">AirR</a><pre><code>// 07 Return a reference. Use static for static data. A single borrowed input lets you omit the origin.
+pub fn unit_label() -&gt; ref[static] String {
+    &quot;rpm&quot;
+}
+
+pub fn larger(ref a: i64, ref b: i64) -&gt; ref[a, b] i64 {
+    if a &gt;= b { a } else { b }
+}
+
+pub fn slot(mut x: i64) -&gt; ref i64 {
+    x
+}
+
+#[test]
+fn origins() {
+    ref unit := unit_label()  // The static reference is read-only. The literal s&quot;rpm&quot; gives an owned value.
+    assert_eq(unit, &quot;rpm&quot;)
+    a := 1
+    b := 2
+    ref best := larger(a, b)   // Both possible origins must stay valid.
+    saved := best              // A plain binding reads the value.
+    ref writable := slot(mut a)
+    writable = 3
+    assert_eq((saved, a), (2, 3))
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L113">Rust</a><pre><code>// 07 Return a reference. Use 'static for static data and 'a to relate the inputs to the result.
+pub fn unit_label() -&gt; &amp;'static str {
+    &quot;rpm&quot;
+}
+
+pub fn larger&lt;'a&gt;(a: &amp;'a i64, b: &amp;'a i64) -&gt; &amp;'a i64 {
+    if a &gt;= b { a } else { b }
+}
+
+pub fn slot(x: &amp;mut i64) -&gt; &amp;mut i64 {
+    x
+}
+
+#[test]
+fn origins() {
+    let unit: &amp;'static str = unit_label();
+    assert_eq!(unit, &quot;rpm&quot;);
+    let mut a = 1;
+    let b = 2;
+    let best = larger(&amp;a, &amp;b);
+    let saved = *best;
+    let writable = slot(&amp;mut a);
+    *writable = 3;
+    assert_eq!((saved, a), (2, 3));
+}
+</code></pre></div></div></section><section id="slices"><h2>08 · Disjoint slices</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L139">AirR</a><pre><code>// 08 Write to disjoint slices together. The iterator lends a different element each time.
+#[test]
+fn separate_places() {
+    v := c(1, 2, 3, 4)
+    ref left := v[0..2]
+    ref right := v[2..4]
+    std::rust::mem::swap(mut left[0], mut right[0])
+    it := v.iter_mut()
+    if let (Some(ref a), Some(ref b)) = (it.next(), it.next()) {
+        a = 9
+        b = 8
+    }
+    assert_eq(v, c(9, 8, 1, 4))
+    // Growing the vector may move its storage. Finish using old references first.
+}
+
+#[test]
+fn cursors() {
+    v := c(1, 2, 3)
+    it := v.iter_mut()
+    twin := it                 // Copy the cursor position and share the vector.
+    if let Some(ref a) = it.next() {
+        a = 4
+    }
+    if let Some(ref b) = twin.next() {
+        assert_eq(b, 4)        // Both cursors visit v[0]. Write through them in turn.
+        b = 5
+    }
+    windows := v.windows_mut(2)
+    while let Some(ref w) = windows.next() {
+        w[1] = w[0]            // Finish using this window before calling next() again.
+    }
+    assert_eq(v, c(5, 5, 5))
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L139">Rust</a><pre><code>// 08 Write to disjoint slices together. The iterator lends a different element each time.
+#[test]
+fn separate_places() {
+    let mut v = vec![1, 2, 3, 4];
+    let (left, right) = v.split_at_mut(2);
+    // split_at_mut guarantees that the two ranges do not overlap.
+    std::mem::swap(&amp;mut left[0], &amp;mut right[0]);
+    let mut it = v.iter_mut();
+    if let (Some(a), Some(b)) = (it.next(), it.next()) {
+        *a = 9;
+        *b = 8;
+    }
+    assert_eq!(v, vec![9, 8, 1, 4]);
+    // Growing the vector may move its storage. Finish using old references first.
+}
+
+#[test]
+fn cursors() {
+    let mut v = [1, 2, 3];
+    let mut it = 0..v.len();
+    let mut twin = it.clone(); // Clone the range of indices. IterMut itself cannot be cloned.
+    if let Some(a) = it.next() {
+        v[a] = 4;
+    }
+    if let Some(b) = twin.next() {
+        assert_eq!(v[b], 4);
+        v[b] = 5;
+    }
+    for i in 0..v.len() - 1 {
+        let w = &amp;mut v[i..i + 2];
+        w[1] = w[0];
+    }
+    assert_eq!(v, [5, 5, 5]);
+}
+</code></pre></div></div></section><section id="structs"><h2>09 · Structs, methods and partial moves</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L174">AirR</a><pre><code>// 09 Structs, methods and partial moves.
+#[derive(Clone)]
+pub struct Order {
+    pub shop: String,
+    qty: i64,
+}
+
+impl Order {
+    pub fn set_qty(mut self, n: i64) {
+        self.qty = n
+    }
+}
+
+#[test]
+fn fields() {
+    order := Order {
+        shop: s&quot;☀★&quot;,
+        qty: 2,
+    }
+    order.set_qty(3)
+    shop := order.shop          // Moving the String leaves qty available.
+    assert_eq(order.qty, 3)
+    order.shop = shop           // Restore the field to use the whole order again.
+    assert_eq(order.units(), 3)
+    assert_eq(count(order), dynamic(order))
+    assert_eq(Count::units(order), 3)
+}
+
+#[test]
+fn callable_field() {
+    struct Rule {
+        apply: fn(i64) -&gt; i64,
+    }
+    rule := Rule { apply: clamp_qty }
+    assert_eq((rule.apply)(-3), 0)  // Parenthesize a callable field. Call methods with a dot.
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L174">Rust</a><pre><code>// 09 Structs, methods and partial moves.
+#[derive(Clone)]
+pub struct Order {
+    pub shop: String,
+    qty: i64,
+}
+
+impl Order {
+    pub fn set_qty(&amp;mut self, n: i64) {
+        self.qty = n;
+    }
+}
+
+#[test]
+fn fields() {
+    let mut order = Order {
+        shop: &quot;☀★&quot;.to_owned(),
+        qty: 2,
+    };
+    order.set_qty(3);
+    let shop = order.shop;
+    assert_eq!(order.qty, 3);
+    order.shop = shop;
+    assert_eq!(order.units(), 3);
+    assert_eq!(count(&amp;order), dynamic(&amp;order));
+    assert_eq!(Count::units(&amp;order), 3);
+}
+
+#[test]
+fn callable_field() {
+    struct Rule {
+        apply: fn(i64) -&gt; i64,
+    }
+    let rule = Rule { apply: clamp_qty };
+    assert_eq!((rule.apply)(-3), 0);
+}
+</code></pre></div></div></section><section id="traits"><h2>10 · Traits and dispatch</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L211">AirR</a><pre><code>// 10 Traits, associated types, static dispatch and dynamic dispatch.
+pub trait Count {
+    type Output;
+    fn units(ref self) -&gt; Self::Output
+}
+
+impl Count for Order {
+    type Output = i64;
+    fn units(ref self) -&gt; i64 {
+        self.qty
+    }
+}
+
+pub fn count&lt;T&gt;(ref item: T) -&gt; T::Output
+where
+    T: Count,
+{
+    item.units()
+}
+
+pub fn dynamic(ref item: dyn Count&lt;Output = i64&gt;) -&gt; i64 {
+    item.units()
+}
+
+// The Box owns the excerpt. The ref[text] bound ties its borrowed contents to the caller's text.
+pub fn boxed_text(ref text: String) -&gt; Box&lt;dyn Count&lt;Output = usize&gt; + ref[text]&gt; {
+    struct Excerpt {
+        text: Ref&lt;String&gt;,
+    }
+    impl Count for Excerpt {
+        type Output = usize;
+        fn units(ref self) -&gt; usize {
+            self.text.len()
+        }
+    }
+    Box::new(Excerpt { text: text.as_str() })
+}
+
+#[test]
+fn boxed_borrow() {
+    title := s&quot;☀★&quot;
+    view := boxed_text(title)
+    assert_eq(view.as_ref().units(), 6)
+    // Removing + ref[text] from the return type causes an error.
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L211">Rust</a><pre><code>// 10 Traits, associated types, static dispatch and dynamic dispatch.
+pub trait Count {
+    type Output;
+    fn units(&amp;self) -&gt; Self::Output;
+}
+
+impl Count for Order {
+    type Output = i64;
+    fn units(&amp;self) -&gt; i64 {
+        self.qty
+    }
+}
+
+pub fn count&lt;T&gt;(item: &amp;T) -&gt; T::Output
+where
+    T: Count,
+{
+    item.units()
+}
+
+pub fn dynamic(item: &amp;dyn Count&lt;Output = i64&gt;) -&gt; i64 {
+    item.units()
+}
+
+// The returned object can borrow text for the lifetime 'a.
+pub fn boxed_text&lt;'a&gt;(text: &amp;'a str) -&gt; Box&lt;dyn Count&lt;Output = usize&gt; + 'a&gt; {
+    struct Excerpt&lt;'s&gt; {
+        text: &amp;'s str,
+    }
+    impl Count for Excerpt&lt;'_&gt; {
+        type Output = usize;
+        fn units(&amp;self) -&gt; usize {
+            self.text.len()
+        }
+    }
+    Box::new(Excerpt { text })
+}
+
+#[test]
+fn boxed_borrow() {
+    let title = &quot;☀★&quot;.to_owned();
+    let view = boxed_text(&amp;title);
+    assert_eq!(view.as_ref().units(), 6);
+    // Omitting + 'a here would make the object lifetime default to 'static.
+}
+</code></pre></div></div></section><section id="generics"><h2>11 · Generics, patterns and control flow</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L257">AirR</a><pre><code>// 11 Generics, fixed-size arrays, patterns and control flow.
+pub fn head&lt;T: std::marker::Copy, const N: usize&gt;(ref xs: Array&lt;T, N&gt;) -&gt; Option&lt;T&gt; {
+    const if N == 0 { None } else { Some(xs[0]) }
+}
+
+#[test]
+fn patterns() {
+    values := [Some(3), None, Some(0), Some(5)]
+    assert_eq(head(values), Some(Some(3)))
+    kept := vec![]
+    for value in values {
+        let Some(n) = value else { continue }
+        match n {
+            0 =&gt; break,
+            _ =&gt; kept.push(n),
+        }
+    }
+    assert_eq(kept, c(3))
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L257">Rust</a><pre><code>// 11 Generics, fixed-size arrays, patterns and control flow.
+pub fn head&lt;T: Copy, const N: usize&gt;(xs: &amp;[T; N]) -&gt; Option&lt;T&gt; {
+    xs.first().copied()
+}
+
+#[test]
+fn patterns() {
+    let values = [Some(3), None, Some(0), Some(5)];
+    assert_eq!(head(&amp;values), Some(Some(3)));
+    let mut kept = vec![];
+    for value in values {
+        let Some(n) = value else { continue };
+        match n {
+            0 =&gt; break,
+            _ =&gt; kept.push(n),
+        }
+    }
+    assert_eq!(kept, vec![3]);
+}
+</code></pre></div></div></section><section id="iterators"><h2>12 · Iterators and closures</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L277">AirR</a><pre><code>// 12 Lazy iteration, closures and explicit collection.
+pub fn multiplier(rate: i64) -&gt; impl Fn(i64) -&gt; i64 {
+    move |n: i64| n.saturating_mul(rate)
+}
+
+#[test]
+fn pipeline() {
+    scale := multiplier(2)
+    input := c(3_i64, 1, 2)
+    rows: Vec&lt;i64&gt; := input.into_iter().map(scale).collect()
+    total := 0_i64
+    while let Some(n) = rows.pop() {
+        total = total.saturating_add(n)
+    }
+    assert_eq(total, 12)
+}
+
+#[test]
+fn captures() {
+    total := 0_i64
+    add := [mut total] |n: i64| { total = total.saturating_add(n) }
+    c(1, 2, 3).into_iter().for_each(add)
+    assert_eq(total, 6)
+    sum := (1..=3).fold(0_i64, i64::saturating_add)
+    assert_eq(sum, 6)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L277">Rust</a><pre><code>// 12 Lazy iteration, closures and explicit collection.
+pub fn multiplier(rate: i64) -&gt; impl Fn(i64) -&gt; i64 {
+    move |n: i64| n.saturating_mul(rate)
+}
+
+#[test]
+fn pipeline() {
+    let scale = multiplier(2);
+    let input = vec![3, 1, 2];
+    let mut rows: Vec&lt;_&gt; = input.into_iter().map(scale).collect();
+    let mut total = 0_i64;
+    while let Some(n) = rows.pop() {
+        total = total.saturating_add(n);
+    }
+    assert_eq!(total, 12);
+}
+
+#[test]
+fn captures() {
+    let mut total = 0_i64;
+    let add = |n: i64| total = total.saturating_add(n);
+    vec![1, 2, 3].into_iter().for_each(add);
+    assert_eq!(total, 6);
+    let sum = (1..=3).fold(0_i64, i64::saturating_add);
+    assert_eq!(sum, 6);
+}
+</code></pre></div></div></section><section id="modules"><h2>13 · Modules and visibility</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L304">AirR</a><pre><code>// 13 Modules, visibility, imports and Rust interop.
+pub mod pricing {
+    pub const FLOOR: i64 = 10
+}
+
+use std::string
+pub use pricing::FLOOR
+
+#[test]
+fn imports() {
+    use std::rust::cmp::max as higher
+    use std::rust::collections::HashMap
+    prices := HashMap::new()
+    prices.insert(&quot;☀★&quot;, higher(8, FLOOR))
+    assert_eq(prices.get(&quot;☀★&quot;).copied(), Some(10))
+    assert_eq(string.len(&quot;☀&quot;), 3)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L304">Rust</a><pre><code>// 13 Modules, visibility, imports and Rust interop.
+pub mod pricing {
+    pub const FLOOR: i64 = 10;
+}
+
+// Rust measures string length in UTF-8 bytes.
+pub use pricing::FLOOR;
+
+#[test]
+fn imports() {
+    use std::cmp::max as higher;
+    use std::collections::HashMap;
+    let mut prices = HashMap::new();
+    prices.insert(&quot;☀★&quot;, higher(8, FLOOR));
+    assert_eq!(prices.get(&quot;☀★&quot;).copied(), Some(10));
+    assert_eq!(&quot;☀&quot;.len(), 3);
+}
+</code></pre></div></div></section><section id="threads"><h2>14 · Ownership across threads</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L322">AirR</a><pre><code>// 14 Move ownership across threads. The scope waits for its child threads.
+#[test]
+fn threads() {
+    use std::rust::thread
+    stock := 0
+    thread::scope(|s| {
+        s.spawn([mut stock] || { stock = 4 })
+    })
+    assert_eq(stock, 4)
+    name := s&quot;☀★&quot;
+    handle := thread::spawn(move || name.len())
+    assert_eq(handle.join().ok(), Some(6))
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L322">Rust</a><pre><code>// 14 Move ownership across threads. The scope waits for its child threads.
+#[test]
+fn threads() {
+    use std::thread;
+    let mut stock = 0;
+    thread::scope(|s| {
+        s.spawn(|| stock = 4);
+    });
+    assert_eq!(stock, 4);
+    let name = &quot;☀★&quot;.to_owned();
+    let handle = thread::spawn(move || name.len());
+    assert_eq!(handle.join().ok(), Some(6));
+}
+</code></pre></div></div></section><section id="parallel"><h2>15 · Parallel collection and reduction</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L336">AirR</a><pre><code>// 15 Parallel collection preserves order. Reduction may regroup terms. Moving across threads requires Send, sharing requires Sync.
+#[test]
+fn parallel() {
+    use std::rayon::*
+    qty := c(3_i64, 1, 2)
+    prices: Vec&lt;i64&gt; := qty.par_iter().map(|n| n.saturating_mul(12)).collect()
+    assert_eq(prices, c(36, 12, 24))
+    max := prices.par_iter().copied().reduce(|| 0, i64::max)
+    assert_eq(max, 36)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L336">Rust</a><pre><code>// 15 Parallel collection preserves order. Reduction may regroup terms. Moving across threads requires Send, sharing requires Sync.
+#[test]
+fn parallel() {
+    use rayon::prelude::*;
+    let qty = vec![3_i64, 1, 2];
+    let prices: Vec&lt;_&gt; = qty.par_iter().map(|n| n.saturating_mul(12)).collect();
+    assert_eq!(prices, vec![36, 12, 24]);
+    let max = prices.par_iter().copied().reduce(|| 0, i64::max);
+    assert_eq!(max, 36);
+}
+</code></pre></div></div></section><section id="async"><h2>16 · Async and await</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L347">AirR</a><pre><code>// 16 The await keyword is reserved. Name the future pending and wait with future.await.
+async fn unit_price() -&gt; Result&lt;i64, SaleError&gt; {
+    Ok(12)
+}
+
+pub async fn checkout(qty: i64)! -&gt; i64 {  // The ! infers recoverable errors.
+    pending := unit_price()
+    price := pending.await?
+    bill(qty, price)?
+}
+
+#[test]
+async fn checkout_total() {
+    // The test runner drives this async test.
+    pending := checkout(8)
+    // Arguments are evaluated when the future is created. Its body runs when awaited.
+    assert_eq(pending.await, Ok(96))
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L347">Rust</a><pre><code>// 16 The await keyword is reserved. Name the future pending and wait with future.await.
+async fn unit_price() -&gt; Result&lt;i64, SaleError&gt; {
+    Ok(12)
+}
+
+pub async fn checkout(qty: i64) -&gt; Result&lt;i64, SaleError&gt; {
+    let pending = unit_price();
+    let price = pending.await?;
+    bill(qty, price)
+}
+
+#[test]
+fn checkout_total() {
+    use std::task::{Context, Poll, Waker};
+    let mut pending = std::pin::pin!(checkout(8));
+    let mut ctx = Context::from_waker(Waker::noop());
+    assert_eq!(pending.as_mut().poll(&amp;mut ctx), Poll::Ready(Ok(96)));
+}
+</code></pre></div></div></section><section id="interop"><h2>17 · Rust interoperability</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L366">AirR</a><pre><code>// 17 Rust interop. Borrowed fields keep their origins and types retain their variance.
+use std::rust::cell::Cell
+use std::rust::marker::PhantomData
+
+pub type Covariant&lt;T&gt; = PhantomData&lt;T&gt;                 // Covariant
+pub type Contravariant&lt;T&gt; = PhantomData&lt;fn(T)&gt;         // Contravariant
+pub type Invariant&lt;T&gt; = PhantomData&lt;Cell&lt;T&gt;&gt;           // Invariant
+
+pub struct Pair&lt;T&gt; {    // Each field tracks its own origin and access permissions.
+    pub left: Ref&lt;T&gt;,
+    pub right: Ref&lt;T&gt;,
+}
+
+pub fn swap_pair&lt;T&gt;(p: Pair&lt;T&gt;) -&gt; Pair&lt;T&gt; {
+    Pair {
+        left: p.right,
+        right: p.left,
+    }
+}
+
+#[test]
+fn bits() {
+    n := 7_u8
+    // SAFETY: count_ones only reads the input byte.
+    ones: i64 := unsafe rust(n) { i64::from(n.count_ones()) }
+    assert_eq(ones, 3)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L366">Rust</a><pre><code>// 17 Type aliases, borrowed fields and variance.
+use std::cell::Cell;
+use std::marker::PhantomData;
+
+pub type Covariant&lt;T&gt; = PhantomData&lt;T&gt;;
+pub type Contravariant&lt;T&gt; = PhantomData&lt;fn(T)&gt;;
+pub type Invariant&lt;T&gt; = PhantomData&lt;Cell&lt;T&gt;&gt;;
+
+pub struct Pair&lt;'a, 'b, T&gt; {
+    pub left: &amp;'a T,
+    pub right: &amp;'b T,
+}
+
+pub fn swap_pair&lt;'a, 'b, T&gt;(p: Pair&lt;'a, 'b, T&gt;) -&gt; Pair&lt;'b, 'a, T&gt; {
+    Pair {
+        left: p.right,
+        right: p.left,
+    }
+}
+
+#[test]
+fn bits() {
+    let n = 7_u8;
+    // count_ones counts the set bits.
+    let ones: i64 = i64::from(n.count_ones());
+    assert_eq!(ones, 3);
+}
+</code></pre></div></div></section><section id="tests"><h2>18 · Conditional compilation and tests</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L394">AirR</a><pre><code>// 18 Conditional compilation, tests and floating-point tolerances. Mark an expected error with #[should_error(OverflowError)].
+#[cfg(test)]
+#[test]
+fn rounding() {
+    x := 0.1_f64 + 0.2
+    assert_abs_diff_eq(x, 0.3, 1e-12)
+    assert_relative_eq(x, 0.3, 1e-12)
+    assert_ulps_eq(x, 0.3, 1)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L394">Rust</a><pre><code>// 18 Conditional compilation, tests and floating-point tolerances.
+#[cfg(test)]
+#[test]
+fn rounding() {
+    let x = 0.1_f64 + 0.2;
+    assert!((x - 0.3).abs() &lt;= 1e-12);
+    assert!((x - 0.3).abs() &lt;= 1e-12 * x.abs().max(0.3));
+    assert!(x.to_bits().abs_diff(0.3_f64.to_bits()) &lt;= 1);
+}
+</code></pre></div></div></section><section id="ownership"><h2>19 · Shared ownership and cleanup</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L404">AirR</a><pre><code>// 19 Heap allocation, shared ownership and cleanup at scope exit.
+#[test]
+fn handles() {
+    use std::rust::sync::{Arc, Mutex}
+    price := Box::new(12)
+    stock := Arc::new(Mutex::new(2))
+    shared := Arc::clone(stock)
+    if let Ok(guard) = shared.lock() {
+        ref value := guard.as_mut()
+        value = 3  // Leaving the scope releases the lock.
+    }
+    assert(stock.lock().is_ok_and(|g| g.as_ref() == 3))
+    unit := price.as_ref()
+    assert_eq(unit, 12)
+}
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L404">Rust</a><pre><code>// 19 Heap allocation, shared ownership and cleanup at scope exit.
+#[test]
+fn handles() {
+    use std::sync::{Arc, Mutex};
+    let price = Box::new(12);
+    let stock = Arc::new(Mutex::new(2));
+    let shared = Arc::clone(&amp;stock);
+    if let Ok(mut guard) = shared.lock() {
+        let value = &amp;mut *guard;
+        *value = 3; // Leaving the scope releases the lock.
+    }
+    assert!(stock.lock().is_ok_and(|g| *g == 3));
+    let unit = *price;
+    assert_eq!(unit, 12);
+}
+</code></pre></div></div></section><section id="tables"><h2>20 · Table queries · draft</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L420">AirR</a><pre><code>// 20 Table queries (draft). Use := to add a column and = to update it. Here .qty names a column and limit names a variable.
+// use data_table
+// #[test]
+// fn sales() {
+//     shops := c(&quot;A&quot;, &quot;B&quot;, &quot;A&quot;)
+//     qty := c(2, 1, 3)
+//     DT := data_frame(shop = shops, qty = qty, price = c(10, 10, 10))
+//     DT[, price = 12]
+//     DT[, revenue := .qty * .price]
+//     limit := 2
+//     // Filter first, then aggregate by shop.
+//     report := DT[
+//         .qty &gt;= limit,
+//         .(total = sum(.revenue)),
+//         by = .shop
+//     ]
+//     assert_eq(report.total[0], 60)
+//     DT[, .by := 1]           // Here .by names a column and by = specifies grouping.
+//     DT[, .by = 0]
+//     set_names(mut report, c(&quot;shop&quot;, &quot;amount&quot;))
+//     assert_eq(report.amount[0], 60)
+// }
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L420">Rust</a><pre><code>// 20 Compute the same table query in Rust using one vector per column.
+// Each array represents one column.
+#[test]
+fn sales() {
+    let shops = [&quot;A&quot;, &quot;B&quot;, &quot;A&quot;];
+    let qty = [2, 1, 3];
+    let mut price = [10, 10, 10];
+    price.fill(12);
+    let revenue = [0, 1, 2].map(|i| qty[i] * price[i]);
+    let limit = 2;
+    let mut totals = std::collections::BTreeMap::new();
+    for i in 0..qty.len() {
+        if qty[i] &gt;= limit {
+            *totals.entry(shops[i]).or_insert(0) += revenue[i];
+        }
+    }
+    assert_eq!(totals[&quot;A&quot;], 60);
+    let mut by = [1; 3];
+    by.fill(0);
+    let amount = totals;
+    assert_eq!(amount[&quot;A&quot;], 60);
+}
+</code></pre></div></div></section><section id="missing"><h2>21 · Missing values · draft</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L443">AirR</a><pre><code>// 21 Missing values (draft). NA marks missing data and NaN is a floating-point value.
+// #[test]
+// fn missing_values() {
+//     values := c(2.0, NA, NaN)
+//     // na_rm skips only NA.
+//     total := sum(values, na_rm = true)
+//     assert(is_nan(total))
+// }
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L443">Rust</a><pre><code>// 21 Use Option for missing data. Some(NaN) still contributes to the sum.
+#[test]
+fn missing_values() {
+    let values = [Some(2.0), None, Some(f64::NAN)];
+    let known = values.into_iter().flatten();
+    let sum: f64 = known.sum();
+    assert!(sum.is_nan());
+}
+</code></pre></div></div></section><section id="tensors"><h2>22 · Tensors, gradients and tiles · draft</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L452">AirR</a><pre><code>// 22 Tensors, automatic differentiation and tiles (draft). Keep buffers alive until device work finishes.
+// use std::gpu::tile::*
+// #[tile]
+// fn square_tile(x, out) {
+//     v := load(x, like = out)
+//     store(out, v * v)
+// }
+//
+// #[test]
+// fn tensors() {
+//     x := tensor([2.0, 3.0])
+//     square := launch(square_tile, x, tile_shape = [4], device = &quot;cuda:0&quot;)
+//     assert_eq(as_vector(to_cpu(square)), c(4.0, 9.0))
+//     gradient := grad(|v| sum(v * v))(x)
+//     assert_eq(as_vector(gradient), c(4.0, 6.0))
+// }
+</code></pre></div>
+      <div><a href="/examples/tour.rs/#L452">Rust</a><pre><code>// 22 Tensors, automatic differentiation and tiles. Check the results on the CPU.
+// Map over each array without changing its shape.
+#[cfg(test)]
+fn square_tile&lt;const N: usize&gt;(x: [f64; N]) -&gt; [f64; N] {
+    let square = |v: f64| v * v;
+    x.map(square)
+}
+
+#[test]
+fn tensors() {
+    let x = [2.0_f64, 3.0];
+    let square = square_tile(x);
+    assert_eq!(square, [4.0, 9.0]);
+    let gradient = x.map(|v| 2.0 * v);
+    assert_eq!(gradient, [4.0, 6.0]);
+}
+</code></pre></div></div></section><section id="exports"><h2>23 · Compile-time assertions and exports · draft</h2>
+      
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L469">AirR</a><pre><code>// 23 Compile-time assertions and exports (draft). pub controls visibility and the ABI attribute controls external linkage.
+const WIDTH: usize = 4
+const assert WIDTH == 4
+
+// #[export(abi = &quot;Rust&quot;)]
+// #[no_alloc]
+// #[pure]
+pub fn clamp_qty(n: i64) -&gt; i64 {
+    n.max(0)
+}</code></pre></div>
+      <div><a href="/examples/tour.rs/#L469">Rust</a><pre><code>// 23 Compile-time checks and exports.
+const WIDTH: usize = 4;
+const _: () = assert!(WIDTH.is_power_of_two());
+
+// Rust callers use the typed interface directly.
+// This function needs no heap allocation.
+// The result depends only on n and the function has no side effects.
+pub fn clamp_qty(n: i64) -&gt; i64 {
+    n.max(0)
+}</code></pre></div></div></section></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# AirR
+
+> A Proof-Directed Systems Programming Language for Heterogeneous Computing. Humans specify. Agents implement. AirR verifies. Rust speed without rewrite.
+
+## Start here
+
+- [Language introduction](https://airr-lang.github.io/intro/)
+- [AirR by example](https://airr-lang.github.io/docs/)
+- [Proof guide](https://airr-lang.github.io/docs/proofs/01-implications/)
+- [Theorem finder](https://airr-lang.github.io/theorems/)
+- [Rust comparison](https://airr-lang.github.io/rust/)
+- [Lean comparison](https://airr-lang.github.io/lean/)
+- [Use cases](https://airr-lang.github.io/use-cases/)
+
+## Public examples
+
+- [Language tour](https://airr-lang.github.io/examples/tour.airr/)
+- [Proof tour](https://airr-lang.github.io/examples/proof/tour.airr/)
+- [Binary search](https://airr-lang.github.io/examples/proof/lower_bound.airr/)
+- [Example index](https://airr-lang.github.io/examples/)
+
+## Optional
+
+- [简体中文介绍](https://airr-lang.github.io/zh/intro/)
+- [Privacy and cookies](https://airr-lang.github.io/privacy/)

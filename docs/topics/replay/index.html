@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Can a verified filter leave someone out? · AirR</title>
+  <meta name="description" content="The rule admits everyone aged 18 or older. Test the boundary both in a mixed group and on its own.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Can a verified filter leave someone out? · AirR">
+  <meta property="og:description" content="The rule admits everyone aged 18 or older. Test the boundary both in a mixed group and on its own.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/replay/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Can a verified filter leave someone out? · AirR">
+  <meta name="twitter:description" content="The rule admits everyone aged 18 or older. Test the boundary both in a mixed group and on its own.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/replay/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Can a verified filter leave someone out? · AirR","url":"https://airr-lang.github.io/docs/topics/replay/","description":"The rule admits everyone aged 18 or older. Test the boundary both in a mixed group and on its own.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#weaken-the-contract">Weaken the contract</a> <a href="#replay-against-the-changed-program">Replay against the changed program</a></aside><article><h1 id="can-a-verified-filter-leave-someone-out">Can a verified filter leave someone out?</h1>
+<p>After <a href="/docs/by-example/05-contracts/">05 · Contracts</a> · <a href="/docs/#setup">Core setup</a>. No external prover is required.</p>
+<p>The rule admits everyone aged 18 or older. Test the boundary both in a mixed group and on its own.</p>
+<p>Each direction of the rule gives AirR a <a href="/docs/glossary/#vc">verification condition (VC)</a>. Save the evidence once, then <a href="/docs/glossary/#replay">replay</a> it to see which change makes it stale.</p>
+<p><code>work/adults.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">adults</span>(<span class="tok-keyword">ref</span> age: Vec&lt;<span class="tok-type">i64</span>&gt;) -&gt; Vec&lt;<span class="tok-type">bool</span>&gt;
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span>.<span class="tok-function">len</span>() == age.<span class="tok-function">len</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-function">forall</span>(i <span class="tok-keyword">in</span> <span class="tok-function">indices</span>(age): <span class="tok-keyword">result</span>[i] -&gt; age[i] &gt;= <span class="tok-number">18</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">forall</span>(i <span class="tok-keyword">in</span> <span class="tok-function">indices</span>(age): age[i] &gt;= <span class="tok-number">18</span> -&gt; <span class="tok-keyword">result</span>[i])
+{
+    age &gt;= <span class="tok-number">18</span>
+}
+
+ids := <span class="tok-function">c</span>(<span class="tok-number">101</span>, <span class="tok-number">103</span>, <span class="tok-number">102</span>)
+age := <span class="tok-function">c</span>(<span class="tok-number">17</span>, <span class="tok-number">47</span>, <span class="tok-number">18</span>)
+<span class="tok-function">print</span>(ids[<span class="tok-function">adults</span>(age)])
+
+one := <span class="tok-function">c</span>(<span class="tok-number">102</span>)
+<span class="tok-function">print</span>(one[<span class="tok-function">adults</span>(<span class="tok-function">c</span>(<span class="tok-number">18</span>))])</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/adults.airr
+airr check --offline --vc=native --vc-report --emit-vc work/adults.json work/adults.airr
+airr check --offline --vc-report --replay-vc work/adults.json work/adults.airr</code></pre></figure><p>The run gives <code>[103, 102]</code> and <code>[102]</code>. The next command records evidence for the verification conditions. The last checks that evidence against the current program. Keep the original JSON for the next steps.</p>
+<h2 id="weaken-the-contract">Weaken the contract</h2>
+<ol>
+<li>Keep the length condition and the clause <code>result[i] -&gt; age[i] &gt;= 18</code>. Remove the converse.</li>
+<li>Change only the function body to <code>age &gt; 18</code>.</li>
+<li>Run the two commands below.</li>
+</ol>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/adults.airr
+airr run --offline work/adults.airr</code></pre></figure><p>The weaker contract passes. The outputs become <code>[103]</code> and <code>[]</code>. Every selected person meets the age requirement, yet ID 102 disappears. An all-false mask would also satisfy the two remaining clauses.</p>
+<p>Restore <code>ensures forall(i in indices(age): age[i] &gt;= 18 -&gt; result[i])</code> and keep the incorrect body. The native check should now fail with <code>VerificationError</code> and <code>cannot prove ensures</code>. A single person aged 18 witnesses the failure.</p>
+<h2 id="replay-against-the-changed-program">Replay against the changed program</h2>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc-report --replay-vc work/adults.json work/adults.airr</code></pre></figure><p>Expect a <code>VC target or proof count mismatch</code>. The old evidence belongs to a different target. Restore the entire original listing and replay it again. When a change is intentional, review the new contract, check it from scratch and write a fresh evidence file.</p>
+<p>See <a href="/docs/topics/lean/#send-one-obligation-to-lean">external proof and replay</a> for a bound proved in Lean.</p>
+<nav><a href="/docs/topics/proof-search/">Find a second way to make 1729</a> <a href="/docs/topics/tensors/">Can the same graph handle a new batch?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

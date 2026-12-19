@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Which positions can change in parallel? · AirR</title>
+  <meta name="description" content="Eight positions share one buffer. The last three belong to another batch. Each of the five active indices should update just one position. How can you prove to yourself that…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Which positions can change in parallel? · AirR">
+  <meta property="og:description" content="Eight positions share one buffer. The last three belong to another batch. Each of the five active indices should update just one position. How can you prove to yourself that…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/parallel/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Which positions can change in parallel? · AirR">
+  <meta name="twitter:description" content="Eight positions share one buffer. The last three belong to another batch. Each of the five active indices should update just one position. How can you prove to yourself that…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/parallel/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Which positions can change in parallel? · AirR","url":"https://airr-lang.github.io/docs/topics/parallel/","description":"Eight positions share one buffer. The last three belong to another batch. Each of the five active indices should update just one position. How can you prove to yourself that…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#move-five-particles-on-the-cpu">Move five particles on the CPU</a> <a href="#compare-a-cuda-launch">Compare a CUDA launch</a> <a href="#keep-results-in-order">Keep results in order</a></aside><article><h1 id="which-positions-can-change-in-parallel">Which positions can change in parallel?</h1>
+<p>After <a href="/docs/by-example/04-errors/">04 · Errors</a> · <a href="/docs/#setup">Core setup</a> for the first exercise. The optional backends below target ARM64 Linux.</p>
+<h2 id="move-five-particles-on-the-cpu">Move five particles on the CPU</h2>
+<p>Eight positions share one buffer. The last three belong to another batch. Each of the five active indices should update just one position. How can you prove to yourself that the last three positions, velocities and masses stayed intact?</p>
+<p><code>work/particles.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::parallel
+
+<span class="tok-keyword">fn</span> <span class="tok-function">integrate</span>(<span class="tok-keyword">mut</span> x, <span class="tok-keyword">ref</span> vx, dt) {
+    i := parallel.<span class="tok-function">index</span>(<span class="tok-number">0</span>)
+    x[i] = x[i] + vx[i] * dt
+}
+
+<span class="tok-keyword">struct</span> Particles {
+    x: Tensor&lt;f32&gt;,
+    vx: Tensor&lt;f32&gt;,
+    mass: Tensor&lt;f32&gt;,
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">particles</span>() -&gt; Particles {
+    <span class="tok-function">Particles</span>(
+        x = <span class="tok-function">tensor</span>([<span class="tok-number">0</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>, <span class="tok-number">4</span>, -<span class="tok-number">1</span>, -<span class="tok-number">2</span>, -<span class="tok-number">3</span>], dtype = f32),
+        vx = <span class="tok-function">tensor</span>([<span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>], dtype = f32),
+        mass = <span class="tok-function">tensor</span>([<span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>, <span class="tok-number">4</span>, <span class="tok-number">5</span>, <span class="tok-number">6</span>, <span class="tok-number">7</span>, <span class="tok-number">8</span>], dtype = f32),
+    )
+}
+
+initial := <span class="tok-function">particles</span>()
+host := <span class="tok-function">particles</span>()
+parallel.<span class="tok-function">launch</span>(integrate, <span class="tok-keyword">mut</span> host$x, host$vx, <span class="tok-number">0.5</span>, dim = <span class="tok-number">5</span>, device = <span class="tok-string">"cpu"</span>)
+<span class="tok-function">assert_eq</span>(host$x, <span class="tok-function">tensor</span>([<span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>, <span class="tok-number">4</span>, <span class="tok-number">5</span>, -<span class="tok-number">1</span>, -<span class="tok-number">2</span>, -<span class="tok-number">3</span>], dtype = f32))
+<span class="tok-function">assert_eq</span>(host$vx, initial$vx)
+<span class="tok-function">assert_eq</span>(host$mass, initial$mass)
+<span class="tok-function">print</span>(host$x)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/particles.airr</code></pre></figure><p>Every active lane adds <code>2 * 0.5</code> to one position. <code>dim = 5</code> limits the launch to indices 0 through 4. Expect <code>[1.0, 2.0, 3.0, 4.0, 5.0, -1.0, -2.0, -3.0]</code>. Separate assertions check the read-only fields.</p>
+<p>Replace only the left-hand <code>x[i]</code> with <code>x[0]</code>. Run <code>airr check --offline work/particles.airr</code>. Five workers would write the same location. The checker uses the <a href="/docs/glossary/#simt">SIMT</a> indexing rule even for this CPU exercise. Expect <code>BackendError</code> with <code>SIMT output subscript must identify one element, warp or block</code>. Restore <code>x[i]</code>.</p>
+<h2 id="compare-a-cuda-launch">Compare a CUDA launch</h2>
+<p>With the <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#cuda">CUDA build and a working device</a>, append this block to the restored file and rerun it. Transfer both inputs once and bring the result back for comparison.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>dev_x := <span class="tok-function">to_device</span>(initial$x, <span class="tok-string">"cuda:0"</span>)
+dev_vx := <span class="tok-function">to_device</span>(initial$vx, <span class="tok-string">"cuda:0"</span>)
+parallel.launch(integrate, <span class="tok-keyword">mut</span> dev_x, dev_vx, <span class="tok-number">0.5</span>, dim = <span class="tok-number">5</span>, device = <span class="tok-string">"cuda:0"</span>)
+assert_eq(<span class="tok-function">to_cpu</span>(dev_x), host$x)
+assert_eq(<span class="tok-function">to_cpu</span>(dev_vx), initial$vx)</code></pre></figure><h2 id="keep-results-in-order">Keep results in order</h2>
+<p>Use the <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#llvm-and-mlir">MLIR build</a> for this independent program. The core backend cannot emit this parallel <code>collect</code>.</p>
+<p><code>work/parallel.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::rayon::*
+xs := <span class="tok-function">c</span>(<span class="tok-number">3</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>)
+it := xs.<span class="tok-function">par_iter</span>().<span class="tok-function">map</span>(|n| n * <span class="tok-number">12</span>)
+<span class="tok-function">print</span>(it.<span class="tok-function">collect</span>())
+<span class="tok-function">print</span>(it.<span class="tok-function">reduce</span>(|| <span class="tok-number">0</span>, |a, b| a + b))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/parallel.airr</code></pre></figure><p>Expect <code>[36, 12, 24, 36]</code> followed by <code>108</code>. The indexed iterator preserves input order on collection. Callbacks can execute in a different order, so a log inside the closure cannot reconstruct it. The reduction can group values differently. Use an associative operation with an identity, here integer addition with zero and small operands. Consider why subtraction would make a poor substitute.</p>
+<p>Continue with <a href="/docs/topics/tensors/">tensor shape and graph reuse</a>.</p>
+<nav><a href="/docs/topics/lean/">How can I use Lean proofs in AirR?</a> <a href="/docs/topics/plugins/">Can an optimizer remove every addition of zero?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>08 · What can the compiler calculate before the order arrives? · AirR</title>
+  <meta name="description" content="Each box holds four items. Shipping is free for at least three boxes. Check the packing rule before running the program, and keep an ordinary calculation available at runtime.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="08 · What can the compiler calculate before the order arrives? · AirR">
+  <meta property="og:description" content="Each box holds four items. Shipping is free for at least three boxes. Check the packing rule before running the program, and keep an ordinary calculation available at runtime.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/08-compile-time/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="08 · What can the compiler calculate before the order arrives? · AirR">
+  <meta name="twitter:description" content="Each box holds four items. Shipping is free for at least three boxes. Check the packing rule before running the program, and keep an ordinary calculation available at runtime.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/08-compile-time/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"08 · What can the compiler calculate before the order arrives? · AirR","url":"https://airr-lang.github.io/docs/by-example/08-compile-time/","description":"Each box holds four items. Shipping is free for at least three boxes. Check the packing rule before running the program, and keep an ordinary calculation available at runtime.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#unroll-the-field-selection">Unroll the field selection</a> <a href="#swap-the-arguments-before-evaluating-them">Swap the arguments before evaluating them</a></aside><article><h1 id="08--what-can-the-compiler-calculate-before-the-order-arrives">08 · What can the compiler calculate before the order arrives?</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/07-cost/">← 07 Cost</a> · <a href="/docs/by-example/09-search/">09 Search →</a></p>
+<p>Each box holds four items. Shipping is free for at least three boxes. Check the packing rule before running the program, and keep an ordinary calculation available at runtime.</p>
+<p><code>work/packing.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">twice</span>(n: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> { n.<span class="tok-function">wrapping_add</span>(n) }
+const WIDTH: <span class="tok-type">i64</span> = <span class="tok-function">twice</span>(<span class="tok-number">2</span>)
+const assert WIDTH * WIDTH == <span class="tok-number">16</span>
+
+const <span class="tok-keyword">fn</span> <span class="tok-function">shipping</span>(boxes: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> {
+    const assert boxes &gt; <span class="tok-number">0</span>
+    const <span class="tok-keyword">if</span> boxes &gt;= <span class="tok-number">3</span> { <span class="tok-number">0</span> } <span class="tok-keyword">else</span> { <span class="tok-number">8</span> }
+}
+
+<span class="tok-function">print</span>(<span class="tok-function">twice</span>(<span class="tok-number">5</span>))
+<span class="tok-function">print</span>(const { <span class="tok-function">shipping</span>(<span class="tok-number">2</span>) })
+<span class="tok-function">print</span>(const { <span class="tok-function">shipping</span>(<span class="tok-number">3</span>) })</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/packing.airr</code></pre></figure><p>The three lines are <code>10</code>, <code>8</code> and <code>0</code>. AirR can evaluate the ordinary pure <code>twice</code> in a constant initializer and call it in a script. An explicit AirR <code>const fn</code> runs at compile time. Rust's <code>const fn</code> can also be called at runtime, so use an ordinary pure function in AirR if you need both uses.</p>
+<p>Set <code>shipping(2)</code> to <code>shipping(0)</code>. Run <code>airr check --offline work/packing.airr</code> and look for <code>AssertionError</code>, <code>const assertion failed</code> and the call site. Restore a positive count. The check fails before any print can execute.</p>
+<h2 id="unroll-the-field-selection">Unroll the field selection</h2>
+<p>The invoice layout is known before either value arrives. Expand the two choices at compile time, leaving the arithmetic to use each runtime argument.</p>
+<p><code>work/fields.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">struct</span> Costs { base: <span class="tok-type">i64</span>, tax: <span class="tok-type">i64</span> }
+
+<span class="tok-keyword">fn</span> <span class="tok-function">total</span>(value: Costs) <span class="tok-keyword">raises</span> OverflowError -&gt; <span class="tok-type">i64</span> {
+    amount := <span class="tok-number">0</span>
+    const <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-number">0</span>..<span class="tok-number">2</span> {
+        const <span class="tok-keyword">if</span> i == <span class="tok-number">0</span> {
+            amount = amount + value$base
+        } <span class="tok-keyword">else</span> {
+            amount = amount + value$tax
+        }
+    }
+    amount
+}
+
+<span class="tok-function">print</span>(<span class="tok-function">total</span>(<span class="tok-function">Costs</span>(base = <span class="tok-number">10</span>, tax = <span class="tok-number">3</span>))?)
+<span class="tok-function">print</span>(<span class="tok-function">total</span>(<span class="tok-function">Costs</span>(base = <span class="tok-number">2</span>, tax = <span class="tok-number">7</span>))?)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/fields.airr
+airr build --offline --emit=rust work/fields.airr -o work/fields.rs</code></pre></figure><p>The results are <code>13</code> and <code>9</code>. In the Rust output find the additions for the two calls. There is no runtime loop over field names. The sum can overflow, which is why the function declares <code>raises OverflowError</code> and the callers use <code>?</code>.</p>
+<p><strong>Current limit.</strong> <code>const for</code> accepts an integer range here. A field-reflection loop such as <code>const for field in reflect.fields(Costs)</code> is a proposed form. This release reports <code>const for expects an integer range</code>. Keep the explicit range and field accesses in runnable code.</p>
+<h2 id="swap-the-arguments-before-evaluating-them">Swap the arguments before evaluating them</h2>
+<p><code>work/digits.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">pack</span>(a, b) { a.<span class="tok-function">wrapping_mul</span>(<span class="tok-number">10</span>).<span class="tok-function">wrapping_add</span>(b) }
+const <span class="tok-keyword">fn</span> <span class="tok-function">reverse</span>(a: syntax::Expr, b: syntax::Expr) -&gt; syntax::Expr {
+    quote { <span class="tok-function">pack</span>(<span class="tok-function">splice</span>(b), <span class="tok-function">splice</span>(a)) }
+}
+arg := <span class="tok-number">3</span>
+<span class="tok-function">print</span>(<span class="tok-function">pack</span>(arg, <span class="tok-number">5</span>))
+<span class="tok-function">print</span>(reverse![arg; <span class="tok-number">5</span>])</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/digits.airr</code></pre></figure><p>Expect <code>35</code> then <code>53</code>. Think of a Rust macro that emits a call with the arguments reversed. <code>quote</code> builds the syntax of the call and <code>splice</code> inserts the caller's expressions. The two-expression template uses a semicolon between arguments. Try a comma in <code>reverse![arg; 5]</code> and the compiler reports <code>no matching expression template</code>. Restore the semicolon.</p>
+<p>Use ordinary functions for value transformations. Reserve templates for changes to the code that will run. For changes to compiler passes, see <a href="/docs/topics/plugins/">native plugins</a>.</p>
+<nav><a href="/docs/by-example/07-cost/">07 · Can an already sorted batch stop after one pass?</a> <a href="/docs/by-example/09-search/">09 · How can a valid index be the wrong answer?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

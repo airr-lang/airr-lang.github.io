@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>03 · Which name changes the original? · AirR</title>
+  <meta name="description" content="Predict the three numbers printed by this function before you run it.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="03 · Which name changes the original? · AirR">
+  <meta property="og:description" content="Predict the three numbers printed by this function before you run it.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/03-borrows/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="03 · Which name changes the original? · AirR">
+  <meta name="twitter:description" content="Predict the three numbers printed by this function before you run it.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/03-borrows/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"03 · Which name changes the original? · AirR","url":"https://airr-lang.github.io/docs/by-example/03-borrows/","description":"Predict the three numbers printed by this function before you run it.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#a-function-can-return-either-source">A function can return either source</a> <a href="#a-view-can-outlive-its-storage">A view can outlive its storage</a></aside><article><h1 id="03--which-name-changes-the-original">03 · Which name changes the original?</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/02-median/">← 02 Median</a> · <a href="/docs/by-example/04-errors/">04 Errors →</a></p>
+<p>Predict the three numbers printed by this function before you run it.</p>
+<p><code>work/borrow.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">set</span>(<span class="tok-keyword">mut</span> qty: <span class="tok-type">i64</span>) { qty = <span class="tok-number">2</span> }
+
+<span class="tok-keyword">fn</span> <span class="tok-function">update</span>() {
+    x := <span class="tok-number">1</span>
+    y := x
+    <span class="tok-keyword">ref</span> r := x
+    <span class="tok-function">set</span>(<span class="tok-keyword">mut</span> r)
+    <span class="tok-function">print</span>((x, y, r))
+}
+<span class="tok-function">update</span>()</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/borrow.airr</code></pre></figure><p>You get <code>(2, 1, 2)</code>. The ordinary binding <code>y := x</code> saves the value 1. The local <code>ref r := x</code> keeps a reference to the location. A store through <code>r</code> changes <code>x</code>. Delete just <code>ref</code> and rerun. You now get <code>(1, 1, 2)</code>.</p>
+<p>Rust uses <code>fn set(qty: &amp;mut i64) { *qty = 2; }</code> and <code>set(&amp;mut x)</code>. AirR marks the write with <code>mut</code> at both the parameter and the call site. Reads and assignments through the reference use ordinary expression syntax.</p>
+<h2 id="a-function-can-return-either-source">A function can return either source</h2>
+<p><code>work/origins.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">pick</span>(<span class="tok-keyword">mut</span> a: <span class="tok-type">i64</span>, <span class="tok-keyword">mut</span> b: <span class="tok-type">i64</span>, first: <span class="tok-type">bool</span>) -&gt; <span class="tok-keyword">ref</span>[a, b] <span class="tok-type">i64</span> {
+    <span class="tok-keyword">if</span> first { a } <span class="tok-keyword">else</span> { b }
+}
+<span class="tok-keyword">fn</span> <span class="tok-function">pair</span>(<span class="tok-keyword">mut</span> a: <span class="tok-type">i64</span>, <span class="tok-keyword">mut</span> b: <span class="tok-type">i64</span>) {
+    a = <span class="tok-number">5</span>
+    b = <span class="tok-number">6</span>
+}
+<span class="tok-keyword">fn</span> <span class="tok-function">update</span>() {
+    x := <span class="tok-number">1</span>
+    y := <span class="tok-number">2</span>
+    z := <span class="tok-number">3</span>
+    <span class="tok-keyword">ref</span> r := <span class="tok-function">pick</span>(<span class="tok-keyword">mut</span> x, <span class="tok-keyword">mut</span> y, <span class="tok-keyword">true</span>)
+    <span class="tok-function">pair</span>(<span class="tok-keyword">mut</span> r, <span class="tok-keyword">mut</span> z)
+    <span class="tok-function">print</span>((x, y, z))
+}
+<span class="tok-function">update</span>()</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/origins.airr</code></pre></figure><p>The result is <code>(5, 2, 6)</code>. Change <code>true</code> to <code>false</code> and it becomes <code>(1, 5, 6)</code>. The return annotation <code>ref[a, b]</code> lists every parameter that may supply the returned location. Both parameters permit writing, so <code>r</code> can be passed to <code>pair</code> for an update.</p>
+<p>Restore <code>true</code>, then try <code>pair(mut r, mut y)</code>. Run <code>airr check --offline work/origins.airr</code>. The diagnostic includes <code>overlapping borrow</code>. At the call site the checker accounts for both possible sources even when you know which branch will run. Use the independent <code>z</code> again, or make the two updates in separate calls.</p>
+<h2 id="a-view-can-outlive-its-storage">A view can outlive its storage</h2>
+<p><code>work/slice.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code>#[panic]
+<span class="tok-keyword">fn</span> <span class="tok-function">demo</span>() {
+    xs := <span class="tok-function">c</span>(<span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>)
+    <span class="tok-keyword">ref</span> part := xs[<span class="tok-number">0</span>..<span class="tok-number">2</span>]
+    part[<span class="tok-number">0</span>] = <span class="tok-number">9</span>
+    <span class="tok-function">print</span>(xs)
+    <span class="tok-function">print</span>(part[<span class="tok-number">0</span>])
+    xs.<span class="tok-function">push</span>(<span class="tok-number">4</span>)
+}
+<span class="tok-function">demo</span>()</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/slice.airr</code></pre></figure><p>The range <code>0..2</code> includes positions 0 and 1. You see <code>[9, 2, 3]</code> and <code>9</code>. Now move <code>xs.push(4)</code> above <code>print(part[0])</code>. Run <code>airr check --offline work/slice.airr</code>.</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>BorrowError  ...  borrowed vector element may have been invalidated</code></pre></figure><p>Growing the vector may move the backing storage. Finish reading the slice before the push, or borrow a new slice afterwards. To keep an independent snapshot, take <code>part.to_vec()</code> before the push. The next chapter explains why this example declares <code>#[panic]</code>.</p>
+<nav><a href="/docs/by-example/02-median/">02 · What is the median after filtering?</a> <a href="/docs/by-example/04-errors/">04 · Skip a bad order or stop the batch?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

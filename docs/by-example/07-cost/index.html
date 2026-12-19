@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>07 · Can an already sorted batch stop after one pass? · AirR</title>
+  <meta name="description" content="The original sort shrinks the prefix by one slot even if an entire pass made no swaps. What fact would justify stopping immediately?">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="07 · Can an already sorted batch stop after one pass? · AirR">
+  <meta property="og:description" content="The original sort shrinks the prefix by one slot even if an entire pass made no swaps. What fact would justify stopping immediately?">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/07-cost/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="07 · Can an already sorted batch stop after one pass? · AirR">
+  <meta name="twitter:description" content="The original sort shrinks the prefix by one slot even if an entire pass made no swaps. What fact would justify stopping immediately?">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/07-cost/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"07 · Can an already sorted batch stop after one pass? · AirR","url":"https://airr-lang.github.io/docs/by-example/07-cost/","description":"The original sort shrinks the prefix by one slot even if an entire pass made no swaps. What fact would justify stopping immediately?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#return-a-fact-about-the-pass">Return a fact about the pass</a> <a href="#compare-the-bounds">Compare the bounds</a> <a href="#measure-the-sorted-case">Measure the sorted case</a> <a href="#where-does-the-zero-allocation-claim-begin">Where does the zero-allocation claim begin?</a></aside><article><h1 id="07--can-an-already-sorted-batch-stop-after-one-pass">07 · Can an already sorted batch stop after one pass?</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/06-sort/">← 06 Stable sort</a> · <a href="/docs/by-example/08-compile-time/">08 Compile time →</a></p>
+<p>The <a href="/docs/by-example/06-sort/">original sort</a> shrinks the prefix by one slot even if an entire pass made no swaps. What fact would justify stopping immediately?</p>
+<h2 id="return-a-fact-about-the-pass">Return a fact about the pass</h2>
+<p>Save the following complete version separately. Keep the same <a href="/docs/glossary/#totalpreorder"><code>TotalPreorder</code></a> comparison. Compare the three places that mention <code>!changed</code> and <code>!result</code>.</p>
+<p><code>work/counted.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::cmp::TotalPreorder
+<span class="tok-keyword">use</span> std::<span class="tok-keyword">proof</span>::seq::{is_sorted, max_at_end, settled}
+<span class="tok-keyword">use</span> std::<span class="tok-keyword">proof</span>::order::{extend_max, extend_settled}
+
+<span class="tok-keyword">fn</span> bubble_pass&lt;U: TotalPreorder&gt;(implicit n: <span class="tok-type">Nat</span>, <span class="tok-keyword">mut</span> xs: Slice&lt;U&gt;(n), end: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">bool</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= end &amp;&amp; end &lt;= n
+    <span class="tok-keyword">requires</span> <span class="tok-function">settled</span>(xs, end)
+    <span class="tok-keyword">ensures</span> xs.<span class="tok-function">len</span>() == <span class="tok-function">old</span>(xs).<span class="tok-function">len</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-function">StablePermutation</span>(<span class="tok-function">old</span>(xs), xs)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">settled</span>(xs, end)
+    <span class="tok-keyword">ensures</span> !<span class="tok-keyword">result</span> -&gt; <span class="tok-function">is_sorted</span>(xs)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">max_at_end</span>(xs[<span class="tok-number">0</span>..end])
+    <span class="tok-keyword">ensures</span> <span class="tok-function">forall</span>(k <span class="tok-keyword">in</span> end..n: xs[k] == <span class="tok-function">old</span>(xs)[k])
+{
+    changed := <span class="tok-keyword">false</span>
+    <span class="tok-keyword">if</span> end &gt; <span class="tok-number">0</span> {
+        right := <span class="tok-number">1</span>
+        <span class="tok-keyword">while</span> right &lt; end
+            <span class="tok-keyword">invariant</span> <span class="tok-number">1</span> &lt;= right &amp;&amp; right &lt;= end
+            <span class="tok-keyword">invariant</span> <span class="tok-function">Permutation</span>(<span class="tok-function">old</span>(xs), xs)
+            <span class="tok-keyword">invariant</span> <span class="tok-function">settled</span>(xs, end)
+            <span class="tok-keyword">invariant</span> !changed -&gt; <span class="tok-function">is_sorted</span>(xs[<span class="tok-number">0</span>..right])
+            <span class="tok-keyword">invariant</span> <span class="tok-function">max_at_end</span>(xs[<span class="tok-number">0</span>..right])
+            <span class="tok-keyword">invariant</span> <span class="tok-function">forall</span>(k <span class="tok-keyword">in</span> end..n: xs[k] == <span class="tok-function">old</span>(xs)[k])
+            <span class="tok-keyword">decreases</span> end - right
+        {
+            <span class="tok-keyword">if</span> !xs[right - <span class="tok-number">1</span>].<span class="tok-function">le</span>(xs[right]) {
+                xs.<span class="tok-function">swap</span>(right - <span class="tok-number">1</span>, right)
+                changed = <span class="tok-keyword">true</span>
+                <span class="tok-keyword">proof</span> { swapped: <span class="tok-function">max_at_end</span>(xs[<span class="tok-number">0</span>..right + <span class="tok-number">1</span>]) := <span class="tok-keyword">by</span> { <span class="tok-function">auto</span>() } }
+            } <span class="tok-keyword">else</span> {
+                <span class="tok-keyword">proof</span> { extended: <span class="tok-function">max_at_end</span>(xs[<span class="tok-number">0</span>..right + <span class="tok-number">1</span>]) := <span class="tok-keyword">by</span> { <span class="tok-keyword">apply</span>(extend_max) } }
+            }
+            right = right + <span class="tok-number">1</span>
+        }
+    }
+    changed
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> bubble_sort&lt;T: TotalPreorder&gt;(<span class="tok-keyword">mut</span> xs: Vec&lt;T&gt;)
+    <span class="tok-keyword">ensures</span> xs.<span class="tok-function">len</span>() == <span class="tok-function">old</span>(xs).<span class="tok-function">len</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-function">StablePermutation</span>(<span class="tok-function">old</span>(xs), xs)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">is_sorted</span>(xs)
+    resources {
+        n := xs.<span class="tok-function">len</span>()
+        comparisons &lt;= n * (n - <span class="tok-number">1</span>) / <span class="tok-number">2</span>
+        swaps &lt;= n * (n - <span class="tok-number">1</span>) / <span class="tok-number">2</span>
+    }
+{
+    end := xs.<span class="tok-function">len</span>()
+    changed := <span class="tok-keyword">true</span>
+    <span class="tok-keyword">while</span> changed &amp;&amp; end &gt; <span class="tok-number">1</span>
+        <span class="tok-keyword">invariant</span> <span class="tok-number">0</span> &lt;= end &amp;&amp; end &lt;= xs.<span class="tok-function">len</span>()
+        <span class="tok-keyword">invariant</span> <span class="tok-function">Permutation</span>(<span class="tok-function">old</span>(xs), xs)
+        <span class="tok-keyword">invariant</span> <span class="tok-function">settled</span>(xs, end)
+        <span class="tok-keyword">invariant</span> !changed -&gt; <span class="tok-function">is_sorted</span>(xs)
+        <span class="tok-keyword">decreases</span> end
+    {
+        changed = <span class="tok-function">bubble_pass</span>(<span class="tok-keyword">mut</span> xs, end)
+        end = end - <span class="tok-number">1</span>
+        <span class="tok-keyword">proof</span> { next: <span class="tok-function">settled</span>(xs, end) := <span class="tok-keyword">by</span> { <span class="tok-keyword">apply</span>(extend_settled) } }
+    }
+    <span class="tok-keyword">proof</span> { done: <span class="tok-function">is_sorted</span>(xs) := <span class="tok-keyword">by</span> { <span class="tok-function">auto</span>() } }
+}
+
+<span class="tok-keyword">struct</span> Order { price: <span class="tok-type">i64</span>, label: <span class="tok-type">String</span> }
+
+<span class="tok-keyword">impl</span> TotalPreorder <span class="tok-keyword">for</span> Order {
+    <span class="tok-keyword">fn</span> <span class="tok-function">le</span>(<span class="tok-keyword">ref</span> self, <span class="tok-keyword">ref</span> other: Order) -&gt; <span class="tok-type">bool</span> { self$price &lt;= other$price }
+    <span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">total</span>(a: Self, b: Self) <span class="tok-keyword">by</span> { <span class="tok-function">auto</span>() }
+    <span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">transitive</span>(a: Self, b: Self, c: Self) <span class="tok-keyword">by</span> { <span class="tok-function">auto</span>() }
+}
+
+xs := <span class="tok-function">c</span>(<span class="tok-function">Order</span>(price=<span class="tok-number">20</span>, label=<span class="tok-string">"A"</span>), <span class="tok-function">Order</span>(price=<span class="tok-number">10</span>, label=<span class="tok-string">"B"</span>),
+        <span class="tok-function">Order</span>(price=<span class="tok-number">20</span>, label=<span class="tok-string">"C"</span>), <span class="tok-function">Order</span>(price=<span class="tok-number">10</span>, label=<span class="tok-string">"D"</span>))
+<span class="tok-function">bubble_sort</span>(<span class="tok-keyword">mut</span> xs)
+<span class="tok-function">print</span>((xs[<span class="tok-number">0</span>]$price, xs[<span class="tok-number">1</span>]$price, xs[<span class="tok-number">2</span>]$price, xs[<span class="tok-number">3</span>]$price))
+<span class="tok-function">print</span>((xs[<span class="tok-number">0</span>]$label, xs[<span class="tok-number">1</span>]$label, xs[<span class="tok-number">2</span>]$label, xs[<span class="tok-number">3</span>]$label))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/counted.airr
+airr run --offline work/counted.airr</code></pre></figure><p>The input still gives prices <code>(10, 10, 20, 20)</code> and labels <code>(&quot;B&quot;, &quot;D&quot;, &quot;A&quot;, &quot;C&quot;)</code>. The proof covers other inputs too.</p>
+<ol>
+<li>The inner flag starts false. While it stays false, each observed pair is ordered. The checked prefix is therefore sorted.</li>
+<li>On return, the prefix covers the active region. The previous suffix is settled. Together these establish <code>!result -&gt; is_sorted(xs)</code>.</li>
+<li>The outer loop can now stop on either <code>!changed</code> or <code>end &lt;= 1</code>. In Rust the control flow would be a mutable flag and a <code>while changed &amp;&amp; end &gt; 1</code> loop. The invariant records why leaving the loop is safe.</li>
+</ol>
+<h2 id="compare-the-bounds">Compare the bounds</h2>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/sort.airr
+airr check --offline --vc=native --vc-report work/counted.airr</code></pre></figure><p>Look for <code>VC resources function=bubble_sort</code>. For the original, the report uses <code>comparisons = n * (n - 1) / 2</code>. Every pass of width <code>w</code> compares <code>w - 1</code> neighboring pairs. For early exit the report uses <code>&lt;=</code>. Some passes may never start.</p>
+<p>Change only the comparison clause in <code>resources</code> to <code>comparisons &lt;= n</code>. Expect <code>VerificationError</code> with <code>at n=4 the verified bound is 6 &gt; 4</code>. Four values in descending order need three comparisons, then two, then one. Restore the triangular bound. The report counts comparisons and swaps. Measure elapsed time separately.</p>
+<h2 id="measure-the-sorted-case">Measure the sorted case</h2>
+<p>Copy the two programs to <code>work/measure-sort.airr</code> and <code>work/measure-counted.airr</code>. In each copy replace everything from <code>struct Order</code> to the end with</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>xs := (<span class="tok-number">0</span>..<span class="tok-number">1000</span>).collect()
+bubble_sort(<span class="tok-keyword">mut</span> xs)
+print(xs[<span class="tok-number">999</span>])</code></pre></figure><p>Export each to a fresh Cargo directory.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --vc=native --emit=cargo work/measure-sort.airr -o work/sort-cargo
+airr build --offline --vc=native --emit=cargo work/measure-counted.airr -o work/counted-cargo</code></pre></figure><p>In each exported <code>src/main.rs</code>, instrument the generated program after verification. Adding a side effect to <code>le</code> itself would change what you asked the checker to verify.</p>
+<table>
+<thead>
+<tr>
+<th>Location in <code>fn program</code></th>
+<th>Rust line to insert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At the start of the body</td>
+<td><code>let mut calls = 0u64;</code></td>
+</tr>
+<tr>
+<td>Immediately before the one boolean assignment containing <code>&lt;=</code></td>
+<td><code>calls += 1;</code></td>
+</tr>
+<tr>
+<td>Immediately before <code>return Ok(());</code></td>
+<td><code>eprintln!(&quot;{calls}&quot;);</code></td>
+</tr>
+</tbody>
+</table>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cargo run --quiet --manifest-path work/sort-cargo/Cargo.toml
+cargo run --quiet --manifest-path work/counted-cargo/Cargo.toml</code></pre></figure><p>Both print the last value <code>999</code> on stdout. The counts on stderr are <code>499500</code> and <code>999</code> respectively. These observations describe this sorted input only.</p>
+<h2 id="where-does-the-zero-allocation-claim-begin">Where does the zero-allocation claim begin?</h2>
+<p>In a fresh copy of <code>work/counted.airr</code> named <code>work/storage.airr</code>, insert these wrappers after the <code>impl</code> block.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-meta">#[no_alloc]</span>
+<span class="tok-keyword">fn</span> <span class="tok-function">sort_ints</span>(<span class="tok-keyword">mut</span> xs: <span class="tok-type">Vec</span>&lt;<span class="tok-type">i64</span>&gt;) { <span class="tok-function">bubble_sort</span>(<span class="tok-keyword">mut</span> xs) }
+
+<span class="tok-keyword">fn</span> <span class="tok-function">sort_orders</span>(<span class="tok-keyword">mut</span> xs: <span class="tok-type">Vec</span>&lt;<span class="tok-type">Order</span>&gt;)
+    resources { heap_allocations == <span class="tok-number">0</span> }
+{
+    <span class="tok-function">bubble_sort</span>(<span class="tok-keyword">mut</span> xs)
+}</code></pre></figure><p>Replace the final top-level <code>bubble_sort(mut xs)</code> with <code>sort_orders(mut xs)</code>. Add <code>xs0 := c(2, 1, 0)</code> and <code>sort_ints(mut xs0)</code> on separate lines before the order input.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --vc=native --resource-report --emit=rust work/storage.airr -o work/storage.rs</code></pre></figure><p>Check the two <code>host_effects</code> lines for <code>scope=all_paths heap_allocations=0</code>. Each wrapper receives an existing vector and uses a concrete comparison. These claims exclude constructing the vector, creating labels and printing results. A generic comparator can have different storage requirements, so keep the promises on the concrete wrappers.</p>
+<nav><a href="/docs/by-example/06-sort/">06 · Why did two equal-price orders trade places?</a> <a href="/docs/by-example/08-compile-time/">08 · What can the compiler calculate before the order arrives?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Reuse proofs and tactics from airr_math · AirR</title>
+  <meta name="description" content="Start with the core build and a fresh work directory. The airr_math package works offline with no Lean installation or Mathlib project. Its proofs and tactics pass the strict…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Reuse proofs and tactics from airr_math · AirR">
+  <meta property="og:description" content="Start with the core build and a fresh work directory. The airr_math package works offline with no Lean installation or Mathlib project. Its proofs and tactics pass the strict…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/airr-math/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Reuse proofs and tactics from airr_math · AirR">
+  <meta name="twitter:description" content="Start with the core build and a fresh work directory. The airr_math package works offline with no Lean installation or Mathlib project. Its proofs and tactics pass the strict…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/airr-math/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Reuse proofs and tactics from airr_math · AirR","url":"https://airr-lang.github.io/docs/topics/airr-math/","description":"Start with the core build and a fresh work directory. The airr_math package works offline with no Lean installation or Mathlib project. Its proofs and tactics pass the strict…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#combine-rewriting-and-search">Combine rewriting and search</a> <a href="#simplify-with-a-list-of-equalities">Simplify with a list of equalities</a> <a href="#combine-bounds-and-expand-a-square">Combine bounds and expand a square</a> <a href="#choose-weights-and-normalize-polynomials">Choose weights and normalize polynomials</a> <a href="#reuse-power-and-sum-laws">Reuse power and sum laws</a> <a href="#split-a-range-sum">Split a range sum</a> <a href="#distribute-a-factor-over-a-range-sum">Distribute a factor over a range sum</a> <a href="#cast-natural-numbers-into-another-type">Cast natural numbers into another type</a> <a href="#keep-exponents-natural">Keep exponents natural</a> <a href="#advance-the-index-by-two">Advance the index by two</a> <a href="#compute-exact-fractions">Compute exact fractions</a> <a href="#lift-a-natural-power-to-integers">Lift a natural power to integers</a> <a href="#expand-a-square-over-integers">Expand a square over integers</a> <a href="#split-a-power-of-an-arbitrary-integer">Split a power of an arbitrary integer</a> <a href="#prove-the-fraction-sum">Prove the fraction sum</a> <a href="#bound-a-power-with-a-negative-base">Bound a power with a negative base</a> <a href="#chain-two-inclusions">Chain two inclusions</a> <a href="#carry-a-window-bound-with-the-index">Carry a window bound with the index</a> <a href="#bound-an-insertion-position">Bound an insertion position</a> <a href="#divide-natural-numbers">Divide natural numbers</a> <a href="#compute-a-greatest-common-divisor">Compute a greatest common divisor</a> <a href="#find-the-block-containing-an-index">Find the block containing an index</a> <a href="#combine-congruences">Combine congruences</a> <a href="#when-does-narrowing-preserve-a-value">When does narrowing preserve a value?</a> <a href="#which-duplicate-did-the-search-find">Which duplicate did the search find?</a> <a href="#compose-two-extracts">Compose two extracts</a> <a href="#rearrange-a-list-with-repeated-elements">Rearrange a list with repeated elements</a> <a href="#count-comparisons-in-a-full-bubble-sort">Count comparisons in a full bubble sort</a> <a href="#find-a-lean-declaration">Find a Lean declaration</a></aside><article><h1 id="reuse-proofs-and-tactics-from-airr_math">Reuse proofs and tactics from airr_math</h1>
+<p>Start with the <a href="/docs/#setup">core build</a> and a fresh <code>work</code> directory.
+The <code>airr_math</code> package works offline with no Lean installation or Mathlib project.
+Its proofs and <a href="/docs/glossary/#tactic">tactics</a> pass the strict axiom policy.
+The optional <code>airr_math_with_lean</code> package provides <a href="#expand-a-square-over-integers">integer and fraction proofs</a>,
+<a href="#divide-natural-numbers">division</a>, <a href="#combine-congruences">congruences</a>
+and <a href="/docs/proofs/30-real-powers/#reuse-the-proof-from-airr_math_with_lean">real numbers</a>.</p>
+<p><code>work/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "bounds"
+version = "0.1.0"
+
+[dependencies]
+airr_math = { path = "../airr_math" }
+
+[proof]
+axioms = "airr-strict"</code></pre></figure><p>Lean declaration names use <code>::</code> in AirR. For example, import <code>Nat.lt_add_right</code>
+with <code>use airr_math::Nat::lt_add_right</code>. Import the theorem directly so the
+built-in type <code>Nat</code> stays in scope. In <code>lt_add_right(k, inside)</code>, AirR infers
+the two endpoints from <code>inside: i &lt; n</code>. Use <code>lt_add_left(k, inside)</code> for
+the bound <code>i &lt; k + n</code>.</p>
+<p>To migrate <code>lt_add_right(i, n, k, inside)</code>, drop the first two arguments.
+The older names <code>nat::lt_add_right_of_lt</code> and <code>nat::lt_add_left_of_lt</code>
+still take all four arguments.</p>
+<p>An index in the first <code>n</code> entries stays valid if you append <code>k</code> entries.
+When the new length is an arbitrary <code>end</code>, you need a bound relating it to <code>n</code>.</p>
+<p><code>work/bounds.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::lt_add_right
+<span class="tok-keyword">use</span> airr_math::tactic::{apply_then_trivial, solve_by_elim, trivial}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">append</span>(i: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> inside: i &lt; n
+    <span class="tok-keyword">ensures</span> i &lt; n + k
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">lt_add_right</span>(k, inside)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">read</span>(i: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>, end: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> inside: i &lt; n
+    <span class="tok-keyword">requires</span> fits: n &lt;= end
+    <span class="tok-keyword">ensures</span> i &lt; end &amp;&amp; i &lt; n
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-function">solve_by_elim</span>(<span class="tok-type">Nat</span>::lt_trans, <span class="tok-type">Nat</span>::lt_of_lt_of_le)
+    <span class="tok-function">trivial</span>()
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">pair</span>(P: <span class="tok-type">Prop</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> p: P
+    <span class="tok-keyword">ensures</span> P &amp;&amp; n == n
+<span class="tok-keyword">by</span> { <span class="tok-function">apply_then_trivial</span>(And::<span class="tok-keyword">intro</span>) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/bounds.airr</code></pre></figure><p>In <code>read</code>, the first rule needs <code>n &lt; end</code>. The bound permits equality.
+<code>solve_by_elim</code> restores the goal and tries the second rule, which accepts <code>n &lt;= end</code>.
+The second goal <code>i &lt; n</code> remains for <code>trivial()</code>. Remove <code>fits</code> to see both
+original goals after the search fails.</p>
+<p><code>trivial()</code> closes one goal using a local hypothesis or reflexivity.
+<code>apply_then_trivial</code> runs it on just the subgoals the rule creates.
+In <code>pair</code>, the two proofs are <code>p</code> and reflexivity.</p>
+<h2 id="combine-rewriting-and-search">Combine rewriting and search</h2>
+<p><code>rw(same)</code> changes the right side of the conjunction into a reflexive
+equality. The left side needs both implications.</p>
+<p><code>work/chain.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::tactic::solve_by_elim
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">chain</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>, R: <span class="tok-type">Prop</span>, x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> p: P
+    <span class="tok-keyword">requires</span> pq: P -&gt; Q
+    <span class="tok-keyword">requires</span> qr: Q -&gt; R
+    <span class="tok-keyword">requires</span> same: x == y
+    <span class="tok-keyword">ensures</span> R &amp;&amp; x + <span class="tok-number">1</span> == y + <span class="tok-number">1</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(same)
+    <span class="tok-function">solve_by_elim</span>(And::<span class="tok-keyword">intro</span>, pq, qr)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/chain.airr</code></pre></figure><p><code>solve_by_elim</code> tries local evidence and reflexivity first. It then searches
+the listed rules in order, starting with shorter proofs. The search allows
+up to four rule applications in a proof and 64 attempts in total. The
+checker also enforces its own work limits. When calling the tactic from
+another AirR <code>const fn</code>, pass the rules as one <code>Vec&lt;Expr&gt;</code>.</p>
+<h2 id="simplify-with-a-list-of-equalities">Simplify with a list of equalities</h2>
+<p>In <code>chain</code>, the first rule looks for <code>y</code>. It only finds one on the second
+pass, after <code>xy</code> has changed <code>x</code> into <code>y</code>. Each pass also evaluates constant
+expressions. Use <code>.symm()</code> to reverse an equality.</p>
+<p><code>work/simplify.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::tactic::{simp_rw, norm_num}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">chain</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, z: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> xy: x == y
+    <span class="tok-keyword">requires</span> yz: y == z
+    <span class="tok-keyword">ensures</span> x + <span class="tok-number">7</span> == z + (<span class="tok-number">3</span> + <span class="tok-number">4</span>)
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_rw</span>(yz, xy) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">reverse</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, z: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> xy: x == y
+    <span class="tok-keyword">requires</span> yz: y == z
+    <span class="tok-keyword">ensures</span> x == z
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_rw</span>(xy.<span class="tok-function">symm</span>(), yz.<span class="tok-function">symm</span>()) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">signed</span>(x: Int)
+    <span class="tok-keyword">requires</span> value: x == -<span class="tok-number">3</span>
+    <span class="tok-keyword">ensures</span> x * <span class="tok-number">4</span> + <span class="tok-number">7</span> == -<span class="tok-number">5</span>
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_rw</span>(value) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">power</span>() <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-number">8</span>) == <span class="tok-number">256</span> <span class="tok-keyword">by</span> { <span class="tok-function">norm_num</span>() }
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">debit</span>() <span class="tok-keyword">ensures</span> -<span class="tok-number">2</span> * <span class="tok-number">4</span> + <span class="tok-number">7</span> == -<span class="tok-number">1</span> <span class="tok-keyword">by</span> { <span class="tok-function">norm_num</span>() }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/simplify.airr</code></pre></figure><p><code>simp_rw</code> can leave a simpler goal for the next step. It restores the
+original goal on a cycle or when it reaches 16 passes or 64 rule attempts.
+Try <code>simp_rw(xy, xy.symm())</code> in <code>reverse</code> to see the cycle diagnostic.</p>
+<p>Use <code>norm_num()</code> when computation alone should close an equality. It handles
+natural number addition, multiplication and powers, and integer addition
+and multiplication with signed literals. The checker verifies the result.
+Changing <code>-1</code> to <code>1</code> in <code>debit</code> makes the tactic fail.</p>
+<h2 id="combine-bounds-and-expand-a-square">Combine bounds and expand a square</h2>
+<p>Suppose two operations cost 3 and 2 units each. Bounds on their counts
+give a bound on total cost. A strict improvement in the first count
+only guarantees a strict saving if the first operation costs something.</p>
+<p><code>work/weights.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{weighted_sum_le, weighted_sum_lt, add_sq, pow_two}
+<span class="tok-keyword">use</span> airr_math::tactic::apply_then_trivial
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">cost</span>(i: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>, j: <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> rows: i &lt;= n
+    <span class="tok-keyword">requires</span> cols: j &lt;= k
+    <span class="tok-keyword">ensures</span> <span class="tok-number">3</span> * i + <span class="tok-number">2</span> * j &lt;= <span class="tok-number">3</span> * n + <span class="tok-number">2</span> * k
+<span class="tok-keyword">by</span> { <span class="tok-function">apply_then_trivial</span>(<span class="tok-function">weighted_sum_le</span>(i, n, j, k, <span class="tok-number">3</span>, <span class="tok-number">2</span>)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">below</span>(i: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>, j: <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> rows: i &lt; n
+    <span class="tok-keyword">requires</span> cols: j &lt;= k
+    <span class="tok-keyword">requires</span> positive: <span class="tok-number">0</span> &lt; m
+    <span class="tok-keyword">ensures</span> m * i + <span class="tok-number">2</span> * j &lt; m * n + <span class="tok-number">2</span> * k
+<span class="tok-keyword">by</span> { <span class="tok-function">apply_then_trivial</span>(<span class="tok-function">weighted_sum_lt</span>(i, n, j, k, m, <span class="tok-number">2</span>)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">area</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x + y, <span class="tok-number">2</span>) == x * x + <span class="tok-number">2</span> * (x * y) + y * y
+<span class="tok-keyword">by</span> { <span class="tok-keyword">rw</span>(<span class="tok-function">add_sq</span>(x, y), <span class="tok-function">pow_two</span>(x), <span class="tok-function">pow_two</span>(y)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/weights.airr</code></pre></figure><p>Remove <code>positive</code> in <code>below</code> to see the missing goal <code>0 &lt; m</code>. When <code>m</code>
+is zero, the first count contributes nothing. In <code>area</code>, cutting the
+square into four pieces gives two rectangles of area <code>x * y</code>. Delete
+<code>+ 2 * (x * y)</code> to see the missing area in the remaining goal.</p>
+<h2 id="choose-weights-and-normalize-polynomials">Choose weights and normalize polynomials</h2>
+<p>With fixed costs, <code>linarith()</code> can choose the weights for you. In <code>transit</code>,
+three copies of each of the first two bounds give <code>3 * x + 3 &lt;= 3 * z</code>.
+Two copies of the last bound account for the other operation.</p>
+<p><code>work/automatic.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::tactic::{linarith, ring}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">transit</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, z: <span class="tok-type">Nat</span>, u: <span class="tok-type">Nat</span>, v: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> xy: x &lt; y
+    <span class="tok-keyword">requires</span> yz: y &lt;= z
+    <span class="tok-keyword">requires</span> uv: u &lt;= v
+    <span class="tok-keyword">ensures</span> <span class="tok-number">3</span> * x + <span class="tok-number">2</span> * u &lt; <span class="tok-number">3</span> * z + <span class="tok-number">2</span> * v
+<span class="tok-keyword">by</span> { <span class="tok-function">linarith</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">cancel</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> h: x + k &lt;= y + k
+    <span class="tok-keyword">ensures</span> x &lt;= y
+<span class="tok-keyword">by</span> { <span class="tok-function">linarith</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">exchange</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> x * y + x + y == y + x + y * x
+<span class="tok-keyword">by</span> { <span class="tok-function">ring</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">three</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, z: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x + y + z, <span class="tok-number">2</span>) ==
+        x * x + y * y + z * z + <span class="tok-number">2</span> * (x * y + y * z + z * x)
+<span class="tok-keyword">by</span> { <span class="tok-function">ring</span>() }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/automatic.airr</code></pre></figure><p>Both tactics work over <code>Nat</code> with <code>airr-strict</code>. Try weakening <code>xy</code> to
+<code>x &lt;= y</code> or changing the factor <code>2</code> in <code>three</code> to <code>3</code>. Each change leaves a
+goal that the checker refuses to close.</p>
+<ul>
+<li><code>linarith()</code> uses local linear <code>&lt;=</code> and <code>&lt;</code> bounds. It treats <code>a &lt; b</code> as
+<code>a + 1 &lt;= b</code> and allows unused nonnegative terms on the right. It tries
+up to 256 additions of premise rows, with total weight at most 16 per
+combination. It supports up to 16 natural number variables, 12 linear
+premises and coefficients up to a billion on each side. For a variable
+cost such as <code>m * i</code>, use <code>weighted_sum_lt</code> with a proof of <code>0 &lt; m</code>.</li>
+<li><code>ring()</code> groups like terms in a fixed variable order and verifies both
+sides against the same polynomial. It accepts addition, multiplication,
+<code>Nat::succ</code> and <code>Nat::pow</code> with literal exponents from 0 to 8. Coefficients
+must fit in <code>u64</code>. The normal form has a nesting limit of 24.</li>
+</ul>
+<h2 id="reuse-power-and-sum-laws">Reuse power and sum laws</h2>
+<p>Import <a href="/theorems/#/pow_add"><code>pow_add</code></a> once. The type of its first argument selects a
+<a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Group/Monoid.airr">Monoid</a>.
+In <code>split_power</code>, the bound <code>M: Monoid</code> supplies the operations and laws.
+In <code>client</code>, <code>a: Nat</code> selects <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Group/Nat/Defs.airr">Nat.instMonoid</a>.</p>
+<p><code>work/monoid.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::pow_add
+<span class="tok-keyword">use</span> airr_math::Monoid::Monoid
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> split_power&lt;M: Monoid&gt;(a: M, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> M::<span class="tok-function">pow</span>(a, m + n) == M::<span class="tok-function">pow</span>(a, m) * M::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(a, m, n)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">client</span>(a: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m + n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m) * <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/monoid.airr</code></pre></figure><p>Use <code>M::pow(a, n)</code> for a natural exponent. It makes the same call as
+<code>M::npow(n, a)</code>. Both come from <code>NPow</code>. The bound <code>M: Monoid</code> adds the
+power laws. In <code>npow_eq_pow(m + n, a)</code>, AirR selects the instance
+using the base <code>a</code>, even though the exponent comes first. The call
+<code>one_pow(n)</code> uses the only available monoid. With two target types,
+write <code>one_pow(M, n)</code> to select <code>M</code>. In program code, <code>^</code> means bitwise XOR.</p>
+<p><code>work/power-laws.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Monoid::Monoid
+<span class="tok-keyword">use</span> airr_math::{npow_eq_pow, pow_zero, pow_succ, one_pow}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;M: Monoid&gt;(a: M, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> M::<span class="tok-function">npow</span>(m + n, a) == M::<span class="tok-function">pow</span>(a, m + n) &amp;&amp;
+        (M::<span class="tok-function">pow</span>(a, <span class="tok-number">0</span>) == M::<span class="tok-function">pow</span>(<span class="tok-number">1</span>, n) &amp;&amp; M::<span class="tok-function">pow</span>(a, n + <span class="tok-number">1</span>) == M::<span class="tok-function">pow</span>(a, n) * a)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">npow_eq_pow</span>(m + n, a),
+        And::<span class="tok-keyword">intro</span>(Eq::<span class="tok-function">trans</span>(<span class="tok-function">pow_zero</span>(a), Eq::<span class="tok-function">symm</span>(<span class="tok-function">one_pow</span>(n))), <span class="tok-function">pow_succ</span>(a, n))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/power-laws.airr</code></pre></figure><p>To select an instance explicitly, pass its operations and evidence to
+<a href="/theorems/#/pow_add_of_monoid"><code>pow_add_of_monoid</code></a>. As in Lean, <code>npow</code> takes the exponent first, so
+<code>|k| |x| Nat::pow(x, k)</code> reverses the arguments. If you supply the five
+laws by hand, group the two identity laws together as the evidence for
+<code>MulOneClass</code>. The library's <code>instMonoid</code> already does this.</p>
+<p><code>work/monoid-explicit.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::pow_add_of_monoid
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::instMonoid
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">client</span>(a: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m + n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m) * <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add_of_monoid</span>(<span class="tok-type">Nat</span>, <span class="tok-number">1</span>, |x| |y| x * y, |k| |x| <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x, k),
+        instMonoid, a, m, n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/monoid-explicit.airr</code></pre></figure><p>Change the unit to <code>0</code> and check again. The proof of <code>1 * x == x</code> cannot
+justify <code>0 * x == x</code>. Restore <code>1</code> before continuing. A local
+<code>instance s: Monoid&lt;Nat&gt;</code> takes precedence over the module instance.
+Two matching locals require an explicit choice.</p>
+<p>The same call works for a <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Ring/Defs.airr">Semiring</a>.
+AirR takes the multiplicative operations and the five Monoid laws from
+the bound on <code>R</code>. You can also use <code>CommMonoid</code> or <code>CommSemiring</code>.</p>
+<p><code>work/semiring.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::{Semiring, pow_add}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;(a: R, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(a, m + n) == R::<span class="tok-function">pow</span>(a, m) * R::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/semiring.airr</code></pre></figure><p>A direct local <code>Monoid</code> has priority. For a local <code>Semiring</code> and a separate
+<code>CommMonoid</code> on the same type, <a href="/theorems/#/pow_add"><code>pow_add</code></a> selects the <code>Semiring</code>. To choose
+the other instance <code>c</code>, pass <code>c::one()</code>, <code>c::mul</code>, <code>c::npow</code> and
+<code>c::toMonoid</code> to <a href="/theorems/#/pow_add_of_monoid"><code>pow_add_of_monoid</code></a>.</p>
+<p>In a proof with <code>R: Semiring</code>, <code>x * y</code> and <code>x + y</code> call <code>R::mul(x, y)</code>
+and <code>R::add(x, y)</code>. The exponents in <code>m + n</code> are still natural numbers.
+Multiplication uses the same instance as <a href="/theorems/#/pow_add"><code>pow_add</code></a>. If two instances
+tie, name the operation explicitly, for example <code>c::mul(x, y)</code>.</p>
+<p>The numeral in each argument takes its type from the operation. In
+<code>R::pow(x, 0) + 0 == 1</code>, the exponent is a <code>Nat</code>. The second zero and the
+one are <code>R::zero()</code> and <code>R::one()</code>. The argument of <code>R::add_zero</code> also
+has type <code>R</code>.</p>
+<p><code>work/zero-power.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Semiring
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;(x: R)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(x, <span class="tok-number">0</span>) + <span class="tok-number">0</span> == <span class="tok-number">1</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(R::<span class="tok-function">npow_zero</span>(x), R::<span class="tok-function">add_zero</span>(<span class="tok-number">1</span>))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/zero-power.airr</code></pre></figure><p>Use <a href="/theorems/#/pow_one"><code>pow_one</code></a> and <a href="/theorems/#/pow_two"><code>pow_two</code></a> with the same instance selection as <a href="/theorems/#/pow_add"><code>pow_add</code></a>.</p>
+<p><code>work/small-powers.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::{Semiring, pow_one, pow_two}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> first&lt;R: Semiring&gt;(a: R)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(a, <span class="tok-number">1</span>) == a
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_one</span>(a)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;(a: R)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(a, <span class="tok-number">2</span>) == a * a
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_two</span>(a)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/small-powers.airr</code></pre></figure><p>Here <code>2</code> is a natural exponent. As a semiring element it stands for
+<a href="#keep-exponents-natural"><code>R::natCast(2)</code></a>.</p>
+<p>Use <code>pow_mul(a, m, n)</code> to turn a product of exponents into two
+successive powers. First raise the base to <code>m</code>, then raise the result
+to <code>n</code>. The argument order is the same for generic and natural bases.</p>
+<p><code>work/nested-powers.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::pow_mul
+<span class="tok-keyword">use</span> airr_math::Monoid::Monoid
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> nested&lt;M: Monoid&gt;(a: M, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> M::<span class="tok-function">pow</span>(a, m * n) == M::<span class="tok-function">pow</span>(M::<span class="tok-function">pow</span>(a, m), n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_mul</span>(a, m, n)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">client</span>(a: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m * n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m), n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_mul</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/nested-powers.airr</code></pre></figure><p>After the first rewrite below, the base for <a href="/theorems/#/pow_two"><code>pow_two</code></a> is the result
+of <code>R::pow(x, m)</code>. AirR uses its return type to find the monoid.</p>
+<p><code>work/square-power.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::{Semiring, pow_mul, pow_two}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;(x: R, m: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(x, m * <span class="tok-number">2</span>) == R::<span class="tok-function">pow</span>(x, m) * R::<span class="tok-function">pow</span>(x, m)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-function">pow_mul</span>(x, m, <span class="tok-number">2</span>), <span class="tok-function">pow_two</span>(R::<span class="tok-function">pow</span>(x, m)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/square-power.airr</code></pre></figure><p>For a natural base you can also import <code>airr_math::Nat::pow_mul</code> to
+use the <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Nat/Lemmas.airr">direct induction proof</a>.</p>
+<p>Use both distributive laws to expand a product. Keep the factors in order
+because a semiring need not have commutative multiplication.</p>
+<p><code>work/expand-product.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Semiring
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;(a: R, b: R, c: R, d: R)
+    <span class="tok-keyword">ensures</span> (a + b) * (c + d) == (a * c + a * d) + (b * c + b * d)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(R::<span class="tok-function">right_distrib</span>(a, b, c + d),
+        R::<span class="tok-function">left_distrib</span>(a, c, d), R::<span class="tok-function">left_distrib</span>(b, c, d))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/expand-product.airr</code></pre></figure><p>The original explicit forms of <code>airr_math::pow_add</code> and <a href="/theorems/#/pow_mul"><code>pow_mul</code></a> take a type,
+a unit, multiplication and powers, followed by the values and the laws they need.
+For example, <a href="/theorems/#/pow_mul"><code>pow_mul</code></a> uses associativity and a right unit. To split a
+power of a product, <a href="/theorems/#/Commute::mul_pow"><code>Commute::mul_pow</code></a> also needs a left unit and a
+proof that the two factors commute.</p>
+<p>Pass a binary operation as two nested closures, such as <code>|a| |b| a * b</code>.
+Pass a universally quantified law by name. For example, <a href="/theorems/#/Nat::mul_one"><code>Nat::mul_one</code></a>
+supplies <code>x * 1 == x</code> for every <code>x</code> that the proof uses.</p>
+<p><code>work/algebra.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Monoid::pow_mul
+<span class="tok-keyword">use</span> airr_math::Commute::mul_pow
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::mul_assoc
+<span class="tok-keyword">use</span> airr_math::Finset::mul_sum
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">power_of_power</span>(x: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x, m * n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x, m), n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">pow_mul</span>(<span class="tok-type">Nat</span>, <span class="tok-number">1</span>, |a| |b| a * b, |a| |k| <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, k),
+        x, m, <span class="tok-type">Nat</span>::mul_one, mul_assoc, <span class="tok-type">Nat</span>::pow_zero, <span class="tok-type">Nat</span>::pow_succ, n))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">product_power</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x * y, n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(x, n) * <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(y, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">mul_pow</span>(<span class="tok-type">Nat</span>, <span class="tok-number">1</span>, |a| |b| a * b, |a| |k| <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, k),
+        x, y, <span class="tok-type">Nat</span>::one_mul, <span class="tok-type">Nat</span>::mul_one, mul_assoc, <span class="tok-type">Nat</span>::pow_zero, <span class="tok-type">Nat</span>::pow_succ,
+        <span class="tok-type">Nat</span>::<span class="tok-function">mul_comm</span>(x, y), n))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">cost</span>(sum: <span class="tok-keyword">fn</span>(<span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span>, <span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span>, price: <span class="tok-type">Nat</span>, units: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> empty: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(g, <span class="tok-number">0</span>) == <span class="tok-number">0</span>
+    <span class="tok-keyword">requires</span> push: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(g, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) == <span class="tok-function">sum</span>(g, k) + <span class="tok-function">g</span>(k)
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(|i| price * <span class="tok-function">units</span>(i), n) == price * <span class="tok-function">sum</span>(units, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">mul_sum</span>(<span class="tok-type">Nat</span>, <span class="tok-number">0</span>, |a| |b| a + b, |a| |b| a * b,
+        sum, price, units, empty, push, <span class="tok-type">Nat</span>::<span class="tok-function">mul_zero</span>(price), <span class="tok-type">Nat</span>::<span class="tok-function">mul_add</span>(price), n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/algebra.airr</code></pre></figure><p>In <code>cost</code>, <code>sum(g, n)</code> covers indices from 0 up to but excluding <code>n</code>.
+At a fixed price you can add up the units before multiplying. Change
+<code>units(i)</code> to <code>units(Nat::succ(i))</code> on the left to see the off-by-one error.</p>
+<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Group/Finset/Defs.airr">sum proofs</a> use <a href="/theorems/#/map_sum"><code>map_sum</code></a>
+for any map that preserves zero and addition. Multiplying on the left
+gives <code>mul_sum</code>. Multiplying on the right gives <code>sum_mul</code>.
+Neither step needs commutative multiplication.
+For a fixed charge <code>c</code> per item, <a href="/theorems/#/Finset::sum_const"><code>Finset::sum_const</code></a> gives <code>c * of_nat(n)</code>.
+Both the constant and mapped sum proofs use <code>sum_range_unique</code>. Two
+prefixes agree if they start at zero and add the same term at each step.</p>
+<h2 id="split-a-range-sum">Split a range sum</h2>
+<p>Use <code>Finset::sum_range_add(f, n, m)</code> to split a sum after <code>n</code> terms.
+The second part has length <code>m</code> and starts at <code>f(n)</code>. For example, splitting
+five terms after two gives <code>f(0) + f(1)</code> and <code>f(2) + f(3) + f(4)</code>.</p>
+<p><code>work/split-range.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::AddCommMonoid
+<span class="tok-keyword">use</span> airr_math::Finset::sum_range_add
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;M: AddCommMonoid&gt;(
+    f: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; M, n: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, sum: <span class="tok-keyword">fn</span>(<span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; M, <span class="tok-type">Nat</span>) -&gt; M
+)
+    <span class="tok-keyword">requires</span> empty: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; M| <span class="tok-function">sum</span>(g, <span class="tok-number">0</span>) == <span class="tok-number">0</span>
+    <span class="tok-keyword">requires</span> push: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; M, k: <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(g, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) == <span class="tok-function">sum</span>(g, k) + <span class="tok-function">g</span>(k)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">sum</span>(f, n + m) == <span class="tok-function">sum</span>(f, n) + <span class="tok-function">sum</span>(|i| <span class="tok-function">f</span>(n + i), m)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">sum_range_add</span>(f, n, m, sum, empty, push)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/split-range.airr</code></pre></figure><p>The first three arguments match Lean's <code>Finset.sum_range_add f n m</code>.
+AirR represents a prefix by the operation <code>sum</code> and the proofs <code>empty</code> and
+<code>push</code>. Passing these three arguments specializes the result to that
+operation. You can also write <code>sum_range_add(f, n, m)(sum, empty, push)</code>.
+The result type of <code>f</code> selects the <code>AddCommMonoid</code> instance.
+For <code>f: fn(Nat) -&gt; Nat</code>, the library supplies <a href="/theorems/#/Nat::instAddCommMonoid"><code>Nat::instAddCommMonoid</code></a>.</p>
+<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Group/Finset/Basic.airr">explicit form</a>
+also works for noncommutative addition. It takes
+<code>zero</code>, <code>add</code>, a right identity law and associativity along with the prefix
+operation and its equations.</p>
+<h2 id="distribute-a-factor-over-a-range-sum">Distribute a factor over a range sum</h2>
+<p>Use <code>mul_sum</code> to move a left factor inside the sum and <code>sum_mul</code> to move
+a right factor inside. Here the length <code>n</code> represents Lean's
+<code>Finset.range n</code>. The two calls keep each factor on its original side.
+Neither a multiplicative identity nor associativity of multiplication is
+required.</p>
+<p><code>work/range-factors.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::NonUnitalNonAssocSemiring
+<span class="tok-keyword">use</span> airr_math::Finset::{mul_sum, sum_mul}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: NonUnitalNonAssocSemiring&gt;(
+    n: <span class="tok-type">Nat</span>, f: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; R, a: R, sum: <span class="tok-keyword">fn</span>(<span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; R, <span class="tok-type">Nat</span>) -&gt; R
+)
+    <span class="tok-keyword">requires</span> empty: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; R| <span class="tok-function">sum</span>(g, <span class="tok-number">0</span>) == <span class="tok-number">0</span>
+    <span class="tok-keyword">requires</span> push: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; R, k: <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(g, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) == <span class="tok-function">sum</span>(g, k) + <span class="tok-function">g</span>(k)
+    <span class="tok-keyword">ensures</span> a * <span class="tok-function">sum</span>(f, n) == <span class="tok-function">sum</span>(|i| a * <span class="tok-function">f</span>(i), n) &amp;&amp;
+        <span class="tok-function">sum</span>(f, n) * a == <span class="tok-function">sum</span>(|i| <span class="tok-function">f</span>(i) * a, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">mul_sum</span>(n, f, a, sum, empty, push),
+        <span class="tok-function">sum_mul</span>(n, f, a, sum, empty, push)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/range-factors.airr</code></pre></figure><p>With a natural-valued function, AirR selects
+<a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Ring/Nat.airr"><code>Nat::instNonUnitalNonAssocSemiring</code></a>.
+To take a left factor back out, use
+<code>Eq::symm(mul_sum(n, f, a, sum, empty, push))</code>.
+The earlier explicit call in <code>cost</code> still takes the factor out.</p>
+<h2 id="cast-natural-numbers-into-another-type">Cast natural numbers into another type</h2>
+<p>Use <code>R::natCast(n)</code> to turn a natural number into an element of <code>R</code>.
+The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Data/Nat/Cast/Defs.airr">addition lemmas</a>
+need only <code>AddMonoidWithOne</code>. Addition can be noncommutative, and
+<code>R</code> need not have multiplication.</p>
+<p><code>work/cast-add.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::AddMonoidWithOne
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{cast_add, cast_one}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: AddMonoidWithOne&gt;(m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">natCast</span>(m + n + <span class="tok-number">1</span>) == R::<span class="tok-function">natCast</span>(m) + R::<span class="tok-function">natCast</span>(n) + <span class="tok-number">1</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-function">cast_add</span>(m + n, <span class="tok-number">1</span>), <span class="tok-function">cast_add</span>(m, n), <span class="tok-function">cast_one</span>())
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/cast-add.airr</code></pre></figure><p>To move a product through the cast, use
+<a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Data/Nat/Cast/Basic.airr"><code>cast_mul</code></a>.
+<code>NonAssocSemiring</code> supplies distributivity and the laws for zero and
+one. The proof works even when multiplication is nonassociative.</p>
+<p><code>work/cast-product.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::NonAssocSemiring
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{cast_add_one, cast_one_add, cast_mul}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: NonAssocSemiring&gt;(m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">natCast</span>((m + <span class="tok-number">1</span>) * (<span class="tok-number">1</span> + n)) == (R::<span class="tok-function">natCast</span>(m) + <span class="tok-number">1</span>) * (<span class="tok-number">1</span> + R::<span class="tok-function">natCast</span>(n))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-function">cast_mul</span>(m + <span class="tok-number">1</span>, <span class="tok-number">1</span> + n), <span class="tok-function">cast_add_one</span>(m), <span class="tok-function">cast_one_add</span>(n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/cast-product.airr</code></pre></figure><p>Here <code>m</code> and <code>n</code> are natural numbers, so neither identifies the target
+type. AirR infers it when only one local type provides the required
+operations and laws. When two types qualify, put the type first.
+This works for calls with no value arguments too.</p>
+<p><code>work/cast-target.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::{Semiring, AddMonoidWithOne}
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{cast_one, cast_add}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring, S: AddMonoidWithOne&gt;(m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">natCast</span>(m + n) == R::<span class="tok-function">natCast</span>(m) + R::<span class="tok-function">natCast</span>(n) &amp;&amp; S::<span class="tok-function">natCast</span>(<span class="tok-number">1</span>) == <span class="tok-number">1</span>
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">cast_add</span>(R, m, n), <span class="tok-function">cast_one</span>(S))) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/cast-target.airr</code></pre></figure><h3 id="keep-exponents-natural">Keep exponents natural</h3>
+<p>Numerals from <code>2</code> upwards use <code>natCast</code> when the expected type is a
+generic type. In <code>R::pow(2, 2)</code>, the first <code>2</code> means <code>R::natCast(2)</code>
+and the second is a natural exponent. Without a target type, a numeral
+defaults to <code>Nat</code>. The constants <code>0</code> and <code>1</code> use <code>zero</code> and <code>one</code> separately.</p>
+<p>The following equalities need only <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Cast.airr"><code>NatCast</code></a>.
+There are no arithmetic laws to prove for this instance.</p>
+<p><code>work/cast-numerals.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::NatCast
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{cast_two, cast_three, cast_four}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: NatCast&gt;()
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">natCast</span>(<span class="tok-number">2</span>) == <span class="tok-number">2</span> &amp;&amp; (R::<span class="tok-function">natCast</span>(<span class="tok-number">3</span>) == <span class="tok-number">3</span> &amp;&amp; R::<span class="tok-function">natCast</span>(<span class="tok-number">4</span>) == <span class="tok-number">4</span>)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">cast_two</span>(), And::<span class="tok-keyword">intro</span>(<span class="tok-function">cast_three</span>(), <span class="tok-function">cast_four</span>()))) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/cast-numerals.airr</code></pre></figure><p>To square <code>2</code> in a semiring, unfold the power twice. The second
+argument of <code>npow_succ</code> is the base, even at exponent zero.</p>
+<p><code>work/square-two.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Semiring
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;()
+    <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-number">2</span>) == R::<span class="tok-function">natCast</span>(<span class="tok-number">2</span>) * <span class="tok-number">2</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(R::<span class="tok-function">npow_succ</span>(<span class="tok-number">1</span>, <span class="tok-number">2</span>), R::<span class="tok-function">npow_succ</span>(<span class="tok-number">0</span>, <span class="tok-number">2</span>), R::<span class="tok-function">npow_zero</span>(<span class="tok-number">2</span>), R::<span class="tok-function">one_mul</span>(<span class="tok-number">2</span>))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/square-two.airr</code></pre></figure><h2 id="advance-the-index-by-two">Advance the index by two</h2>
+<p>Suppose a sequence repeats every two entries. A bound on its first
+two entries covers the whole sequence. Each step preserves the bound
+for one parity, starting at index 0 for even indices and 1 for odd ones.</p>
+<p><code>work/alternating.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::twoStepInduction
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">alternating</span>(f: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span>, bound: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> first: <span class="tok-function">f</span>(<span class="tok-number">0</span>) &lt;= bound
+    <span class="tok-keyword">requires</span> second: <span class="tok-function">f</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">0</span>)) &lt;= bound
+    <span class="tok-keyword">requires</span> period: forall |k: <span class="tok-type">Nat</span>| <span class="tok-function">f</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k))) == <span class="tok-function">f</span>(k)
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>| <span class="tok-function">f</span>(n) &lt;= bound
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(twoStepInduction, |i| <span class="tok-function">f</span>(i) &lt;= bound, first, second)
+    <span class="tok-keyword">intro</span>(k)
+    <span class="tok-keyword">intro</span>(ih)
+    <span class="tok-keyword">intro</span>(next_bound)
+    <span class="tok-keyword">rw</span>(<span class="tok-function">period</span>(k))
+    <span class="tok-keyword">exact</span>(ih)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/alternating.airr</code></pre></figure><p><code>twoStepInduction</code> supplies bounds at both <code>k</code> and <code>k + 1</code>. Periodicity
+lets this proof use just the first one, <code>ih</code>.</p>
+<p>Remove <code>, second</code> from the <code>apply</code> call. The first open goal becomes
+<code>f(Nat::succ(0)) &lt;= bound</code>. Only the second initial bound covers it.</p>
+<h2 id="compute-exact-fractions">Compute exact fractions</h2>
+<p><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Rat/Basic.airr">Rat</a> stores two arbitrary-precision integers.
+Use <code>Rat::ratio(n, d)</code> for <code>i64</code> inputs and <code>Rat::normalize(n, d)</code> for <code>BigInt</code>
+inputs. Omitting the second argument of <code>ratio</code> makes an integer.
+<code>Rat::ofInt(n)</code> embeds a <code>BigInt</code> with denominator one. The accessors
+<code>num()</code> and <code>den()</code> return copies so the fraction stays in lowest terms.</p>
+<p><code>work/fractions.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Rat
+<span class="tok-keyword">use</span> std::cmp::Ordering
+
+third := Rat::<span class="tok-function">ratio</span>(<span class="tok-number">1</span>, <span class="tok-number">3</span>)
+sixth := Rat::<span class="tok-function">ratio</span>(<span class="tok-number">1</span>, <span class="tok-number">6</span>)
+half := third.<span class="tok-function">add</span>(sixth)
+<span class="tok-function">assert_eq</span>(half, Rat::<span class="tok-function">ratio</span>(<span class="tok-number">1</span>, <span class="tok-number">2</span>))
+<span class="tok-function">assert_eq</span>(half.<span class="tok-function">sub</span>(third), sixth)
+<span class="tok-function">assert_eq</span>(half.<span class="tok-function">mul</span>(third), sixth)
+<span class="tok-function">assert_eq</span>(half.<span class="tok-function">div</span>(sixth), Rat::<span class="tok-function">ratio</span>(<span class="tok-number">3</span>))
+<span class="tok-function">assert_eq</span>(half.<span class="tok-function">cmp</span>(sixth), Ordering::Greater)
+<span class="tok-function">print</span>(half.<span class="tok-function">num</span>())
+<span class="tok-function">print</span>(half.<span class="tok-function">den</span>())</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/fractions.airr</code></pre></figure><p>The program prints <code>1</code> and <code>2</code>. The sum starts as 9/18. The constructor
+divides both entries by their greatest common divisor, keeps the denominator
+positive and stores zero as 0/1. A zero denominator or division by a zero
+fraction raises <code>DivisionByZeroError</code>. No floating-point conversion is involved.</p>
+<h2 id="lift-a-natural-power-to-integers">Lift a natural power to integers</h2>
+<p>When the base comes from a natural number, prove the identity in <code>Nat</code>
+and move the result through <code>Int::ofNat</code>. This works in the strict project.
+The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Int/Lemmas.airr">cast lemmas</a> and
+<a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Int/Pow.airr"><code>natCast_pow</code></a> use definitional
+equality. The report for <code>lifted</code> lists no axioms.</p>
+<p><code>work/lifted.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Int::{natCast_mul, natCast_pow}
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::pow_add
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">lifted</span>(a: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> Int::<span class="tok-function">pow</span>(Int::<span class="tok-function">ofNat</span>(a), m + n)
+        == Int::<span class="tok-function">pow</span>(Int::<span class="tok-function">ofNat</span>(a), m) * Int::<span class="tok-function">pow</span>(Int::<span class="tok-function">ofNat</span>(a), n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-function">natCast_pow</span>(a, m + n).<span class="tok-function">symm</span>(), <span class="tok-function">pow_add</span>(a, m, n),
+        <span class="tok-function">natCast_mul</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m), <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, n)),
+        <span class="tok-function">natCast_pow</span>(a, m), <span class="tok-function">natCast_pow</span>(a, n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/lifted.airr</code></pre></figure><h2 id="expand-a-square-over-integers">Expand a square over integers</h2>
+<p>The <a href="/docs/proofs/07-divisibility/">integer multiplication proofs</a> need no axioms.
+The extension also contains classical results such as <code>Classical::choose_spec</code>.
+AirR checks the imported package under the root project's policy, so use a
+separate project with <code>lean-compatible</code> for the extension. Both projects
+work offline without installing Lean.</p>
+<p><code>work/int/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "squares"
+version = "0.1.0"
+
+[dependencies]
+airr_math = { path = "../../airr_math" }
+airr_math_with_lean = { path = "../../airr_math_with_lean" }
+
+[proof]
+axioms = "lean-compatible"</code></pre></figure><p><code>work/int/square.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math_with_lean::Int::{add_mul, add_sq}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">distribute</span>(x: Int, y: Int, z: Int)
+    <span class="tok-keyword">ensures</span> (x + y) * z == x * z + y * z
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">add_mul</span>(x, y, z)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">square</span>(x: Int, y: Int)
+    <span class="tok-keyword">ensures</span> (x + y) * (x + y) == (x * x + x * y) + (x * y + y * y)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">add_sq</span>(x, y)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/square.airr</code></pre></figure><p>The report for <code>square</code> lists <code>&quot;used&quot;:[]</code>. The two copies of
+<code>x * y</code> are the cross terms, even if a side is negative.</p>
+<p>The same sum law works for a debit of two units per item. The empty
+sum costs zero by computation. Distributing the charge uses
+<code>Int::mul_add</code>. Both cost proofs pass the strict check.</p>
+<p><code>work/int/fees.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Finset::mul_sum
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">empty_cost</span>() <span class="tok-keyword">ensures</span> -<span class="tok-number">2</span> * <span class="tok-number">0</span> == <span class="tok-number">0</span> <span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">signed_cost</span>(sum: <span class="tok-keyword">fn</span>(<span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; Int, <span class="tok-type">Nat</span>) -&gt; Int, units: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; Int)
+    <span class="tok-keyword">requires</span> empty: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; Int| <span class="tok-function">sum</span>(g, <span class="tok-number">0</span>) == <span class="tok-number">0</span>
+    <span class="tok-keyword">requires</span> push: forall |g: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; Int, k: <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(g, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) == <span class="tok-function">sum</span>(g, k) + <span class="tok-function">g</span>(k)
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>| <span class="tok-function">sum</span>(|i| -<span class="tok-number">2</span> * <span class="tok-function">units</span>(i), n) == -<span class="tok-number">2</span> * <span class="tok-function">sum</span>(units, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">mul_sum</span>(Int, <span class="tok-number">0</span>, |a| |b| a + b, |a| |b| a * b,
+        sum, -<span class="tok-number">2</span>, units, empty, push, <span class="tok-function">empty_cost</span>(), Int::<span class="tok-function">mul_add</span>(-<span class="tok-number">2</span>), n))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/fees.airr</code></pre></figure><h2 id="split-a-power-of-an-arbitrary-integer">Split a power of an arbitrary integer</h2>
+<p>Use the <a href="#expand-a-square-over-integers">integer project</a> and import
+<a href="https://github.com/airr-lang/airr/blob/main/airr_math_with_lean/src/Mathlib/Algebra/Group/Int/Defs.airr"><code>instMonoid</code></a>
+in the caller. The same <a href="/theorems/#/pow_add"><code>pow_add</code></a> now accepts negative bases too. Both
+exponents still have type <code>Nat</code>.</p>
+<p><code>work/int/monoid.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::pow_add
+<span class="tok-keyword">use</span> airr_math_with_lean::Int::instMonoid
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">client</span>(a: Int, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> Int::<span class="tok-function">pow</span>(a, m + n) == Int::<span class="tok-function">pow</span>(a, m) * Int::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/monoid.airr</code></pre></figure><p>Importing the instance under an alias also works. A local
+<code>instance s: Monoid&lt;Int&gt;</code> takes priority. The integer instance and its
+multiplication and power lemmas use no axioms.
+For the <a href="https://github.com/airr-lang/airr/blob/main/airr_math_with_lean/src/Init/Data/Int/Pow.airr">direct induction proof</a>,
+replace both imports with <code>use airr_math_with_lean::Int::pow_add</code>.</p>
+<h2 id="prove-the-fraction-sum">Prove the fraction sum</h2>
+<p>Use the <a href="#expand-a-square-over-integers">integer project</a> for
+<a href="https://github.com/airr-lang/airr/blob/main/airr_math_with_lean/src/Init/Data/Rat/Lemmas.airr">fraction proofs</a>. They reason about
+integer numerators and denominators. For nonzero denominators, <code>n/d = a/b</code>
+exactly when <code>n*b == a*d</code>. Here <code>reduce</code> checks that the numerator and
+denominator both have the factor 9.</p>
+<p><code>work/int/half.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math_with_lean::Init::Data::Rat::Lemmas::reduce
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">sum_num</span>() <span class="tok-keyword">ensures</span> Int::<span class="tok-function">ofNat</span>(<span class="tok-number">1</span>) * <span class="tok-number">6</span> + <span class="tok-number">3</span> * <span class="tok-number">1</span> == <span class="tok-number">1</span> * <span class="tok-number">9</span> <span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">sum_den</span>() <span class="tok-keyword">ensures</span> Int::<span class="tok-function">ofNat</span>(<span class="tok-number">3</span>) * <span class="tok-number">6</span> == <span class="tok-number">2</span> * <span class="tok-number">9</span> <span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">third_add_sixth</span>()
+    <span class="tok-keyword">ensures</span> (Int::<span class="tok-function">ofNat</span>(<span class="tok-number">1</span>) * <span class="tok-number">6</span> + <span class="tok-number">3</span> * <span class="tok-number">1</span>) * <span class="tok-number">2</span> == <span class="tok-number">1</span> * (<span class="tok-number">3</span> * <span class="tok-number">6</span>)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">reduce</span>(<span class="tok-number">1</span> * <span class="tok-number">6</span> + <span class="tok-number">3</span> * <span class="tok-number">1</span>, <span class="tok-number">3</span> * <span class="tok-number">6</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">9</span>, <span class="tok-function">sum_num</span>(), <span class="tok-function">sum_den</span>()))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/half.airr</code></pre></figure><p>Try changing the factor passed to <code>reduce</code> from 9 to 3. The first
+equality no longer applies. To prove that the result is in lowest terms,
+<code>lowest_terms</code> also asks for a positive factor at least as large as every
+common divisor. These proofs work on <code>Int</code> pairs. A separate Lean test
+translates the <code>BigInt</code> operations in <code>Rat::normalize</code> and <code>common_factor</code>.
+For a nonzero input denominator it proves that the remainder decreases,
+the final denominator is positive and the reduced pair has the same value.</p>
+<p>For comparisons, <code>le_congr</code> requires
+positive denominators. For division by <code>p/q</code>, use <code>den_ne_zero</code> to check
+the new denominator <code>b*p</code> before using the cross-product identity.</p>
+<h2 id="bound-a-power-with-a-negative-base">Bound a power with a negative base</h2>
+<p>Bernoulli's inequality gives <code>1 + n*x &lt;= (1+x)ⁿ</code> for <code>-2 &lt;= x</code>.
+Use the <a href="#expand-a-square-over-integers">integer project</a> above. At the
+endpoint <code>x = -2</code>, the base is −1. Its powers alternate between 1 and −1.</p>
+<p><code>work/int/bound.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math_with_lean::Int::one_add_mul_le_pow
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">boundary</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-number">1</span> + Int::<span class="tok-function">ofNat</span>(n) * (-<span class="tok-number">2</span>) &lt;= Int::<span class="tok-function">pow</span>(<span class="tok-number">1</span> + (-<span class="tok-number">2</span>), n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">one_add_mul_le_pow</span>(-<span class="tok-number">2</span>, Int::<span class="tok-function">le_refl</span>(-<span class="tok-number">2</span>), n)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">lower_bound</span>(x: Int, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> above: -<span class="tok-number">2</span> &lt; x
+    <span class="tok-keyword">ensures</span> <span class="tok-number">1</span> + Int::<span class="tok-function">ofNat</span>(n) * x &lt;= Int::<span class="tok-function">pow</span>(<span class="tok-number">1</span> + x, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">one_add_mul_le_pow</span>(x, Int::<span class="tok-function">le_of_lt</span>(above), n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/bound.airr</code></pre></figure><p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Order/Ring/Pow.airr">generic proof</a> uses
+<a href="#advance-the-index-by-two">two-step induction</a> to multiply the induction
+hypothesis by a square. The report lists no axioms for either the generic
+proof or its integer specialization. Dropping the bound entirely would fail at <code>x = -4</code>, <code>n = 3</code>,
+where the claim becomes −11 ≤ −27.</p>
+<h2 id="chain-two-inclusions">Chain two inclusions</h2>
+<p>The <a href="/docs/proofs/04-sets/">set operations</a> give a short route from the
+intersection to the union. Choose the intermediate set A. The two goals are
+<code>A ∩ B ⊆ A</code> and <code>A ⊆ A ∪ B</code>. Applying any function to both sets preserves
+the inclusion, even when two inputs can have the same output.</p>
+<p><code>work/sets.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Set::{Subset, inter_subset_left, subset_union_left, image_mono}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> shared&lt;U: <span class="tok-type">Type</span>&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(<span class="tok-function">inter</span>(A, B), <span class="tok-function">union</span>(A, B))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Subset::trans, U, <span class="tok-function">inter</span>(A, B), A, <span class="tok-function">union</span>(A, B))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">inter_subset_left</span>(U, A, B))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">subset_union_left</span>(U, A, B))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> map_shared&lt;U: <span class="tok-type">Type</span>, V: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(U) -&gt; V, A: Set&lt;U&gt;, B: Set&lt;U&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(<span class="tok-function">image</span>(f, <span class="tok-function">inter</span>(A, B)), <span class="tok-function">image</span>(f, <span class="tok-function">union</span>(A, B)))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">image_mono</span>(U, V, f, <span class="tok-function">inter</span>(A, B), <span class="tok-function">union</span>(A, B), <span class="tok-function">shared</span>(U, A, B)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/sets.airr</code></pre></figure><p>Reverse the first inclusion in <code>shared</code>. An element on only one list
+belongs to the union and fails the intersection test. Restore the original goal.</p>
+<h2 id="carry-a-window-bound-with-the-index">Carry a window bound with the index</h2>
+<p>With a <code>Nat</code> bound <code>n</code>, <code>Subtype&lt;initial(n)&gt;</code> pairs a natural
+number <code>i.val</code> with a proof <code>i.property</code> that <code>i.val &lt; n</code>. For <code>n == 0</code>
+there are no such values.
+For a predicate <code>P</code> that uses only the value, <code>lookup</code> and <code>read</code> use the
+initial segment. If the predicate also takes the bound as evidence,
+use <code>Fin(n)</code>. Both types accept expressions such as <code>n + 1</code> or <code>2 * (n + 1)</code>
+as bounds. Construct an index with <code>Fin::mk(k, hk)</code> given <code>hk: k &lt; n</code>.
+The fields are <code>i.val</code> and <code>i.isLt</code>. The lemma <code>i.is_lt</code> supplies the proof
+that <code>i.val &lt; n</code>. In <code>p(i.val, i.is_lt)</code>, the proof must refer to that index.
+AirR infers both <code>n</code> and <code>p</code> in the calls below.</p>
+<p><code>work/indices.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{window_index_of_remaining, lt_remaining_iff, div_lt_self}
+<span class="tok-keyword">use</span> airr_math::Set::{forall_lt_iff_initial, exists_lt_iff_initial}
+<span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{forall_lt_iff_fin, exists_lt_iff_fin}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">translate</span>(n: <span class="tok-type">Nat</span>, start: <span class="tok-type">Nat</span>, rest: <span class="tok-type">Nat</span>, count: <span class="tok-type">Nat</span>, i: Subtype&lt;<span class="tok-function">initial</span>(count)&gt;)
+    <span class="tok-keyword">requires</span> split: n == start + rest
+    <span class="tok-keyword">requires</span> fits: count &lt;= rest
+    <span class="tok-keyword">ensures</span> start + i.val &lt; n
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">window_index_of_remaining</span>(start, rest, count, i.val, n, split, fits, i.property))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">lookup</span>(n: <span class="tok-type">Nat</span>, P: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> hit: exists |k: <span class="tok-type">Nat</span>| k &lt; n &amp;&amp; <span class="tok-function">P</span>(k)
+    <span class="tok-keyword">ensures</span> exists |i: Subtype&lt;<span class="tok-function">initial</span>(n)&gt;| <span class="tok-function">P</span>(i.val)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(Iff::<span class="tok-function">mp</span>(<span class="tok-function">exists_lt_iff_initial</span>(n, P), hit))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">read</span>(n: <span class="tok-type">Nat</span>, P: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Prop</span>, k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> all: forall |i: Subtype&lt;<span class="tok-function">initial</span>(n)&gt;| <span class="tok-function">P</span>(i.val)
+    <span class="tok-keyword">requires</span> inside: k &lt; n
+    <span class="tok-keyword">ensures</span> <span class="tok-function">P</span>(k)
+<span class="tok-keyword">by</span> {
+    each: forall |j: <span class="tok-type">Nat</span>| j &lt; n -&gt; <span class="tok-function">P</span>(j) := Iff::<span class="tok-function">mpr</span>(<span class="tok-function">forall_lt_iff_initial</span>(n, P), all)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">each</span>(k, inside))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">pack_index</span>(n: <span class="tok-type">Nat</span>, p: <span class="tok-keyword">fn</span>(k: <span class="tok-type">Nat</span>, hk: k &lt; n) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> hit: exists |k: <span class="tok-type">Nat</span>, hk: k &lt; n| <span class="tok-function">p</span>(k, hk)
+    <span class="tok-keyword">ensures</span> exists |i: <span class="tok-function">Fin</span>(n)| <span class="tok-function">p</span>(i.val, i.is_lt)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(Iff::<span class="tok-function">mp</span>(exists_lt_iff_fin, hit)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">read_index</span>(n: <span class="tok-type">Nat</span>, p: <span class="tok-keyword">fn</span>(k: <span class="tok-type">Nat</span>, hk: k &lt; n) -&gt; <span class="tok-type">Prop</span>, j: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> all: forall |i: <span class="tok-function">Fin</span>(n)| <span class="tok-function">p</span>(i.val, i.is_lt)
+    <span class="tok-keyword">requires</span> bound: j &lt; n
+    <span class="tok-keyword">ensures</span> <span class="tok-function">p</span>(j, bound)
+<span class="tok-keyword">by</span> {
+    each: forall |k: <span class="tok-type">Nat</span>, hk: k &lt; n| <span class="tok-function">p</span>(k, hk) := Iff::<span class="tok-function">mpr</span>(forall_lt_iff_fin, all)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">each</span>(j, bound))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">pivot</span>(lo: <span class="tok-type">Nat</span>, hi: <span class="tok-type">Nat</span>, len: <span class="tok-type">Nat</span>, d: <span class="tok-type">Nat</span>, q: <span class="tok-type">Nat</span>, r: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> size: hi == lo + len
+    <span class="tok-keyword">requires</span> nonempty: <span class="tok-number">0</span> &lt; len
+    <span class="tok-keyword">requires</span> divisor: <span class="tok-number">1</span> &lt; d
+    <span class="tok-keyword">requires</span> split: len == d * q + r
+    <span class="tok-keyword">ensures</span> lo + q &lt; hi
+<span class="tok-keyword">by</span> {
+    smaller: q &lt; len := <span class="tok-function">div_lt_self</span>(len, d, q, r, nonempty, divisor, split)
+    <span class="tok-keyword">exact</span>(Iff::<span class="tok-function">mp</span>(<span class="tok-function">lt_remaining_iff</span>(lo, len, q, hi, size), smaller))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/indices.airr</code></pre></figure><p>In <code>translate</code>, <code>rest</code> is the length after skipping <code>start</code> elements.
+<code>exists_remaining(start, n, bound)</code> supplies this split given <code>bound: start &lt;= n</code>.
+In <code>pivot</code>, take <code>d = 2</code> for a binary search. A positive length gives
+<code>q &lt; len</code>, so the pivot stays below the exclusive upper bound.</p>
+<p>The <a href="/docs/by-example/05-contracts/#how-much-of-the-slice-is-left">window contracts</a>
+use <code>usize</code> subtraction and check that it cannot underflow. In executable
+code, <a href="/docs/by-example/09-search/">binary search</a> uses <code>Fin(n)</code>
+for a match and <code>Fin(n + 1)</code> for an insertion point. An insertion at <code>n</code>
+is valid even though the slice has no element at <code>n</code>.</p>
+<h2 id="bound-an-insertion-position">Bound an insertion position</h2>
+<p>For a slice of length <code>n</code>, <a href="/theorems/#/Fin::is_le"><code>Fin::is_le</code></a> proves that an insertion position
+is at most <code>n</code>. If a larger slice has length <code>m</code> with <code>n + 1 &lt;= m</code>,
+<a href="/theorems/#/Fin::val_lt_of_le"><code>Fin::val_lt_of_le</code></a> proves that the same position indexes an element in it.
+The last position exists even for an empty slice.</p>
+<p><code>work/insertion.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Fin::{is_le, val_lt_of_le}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">insertion</span>(n: <span class="tok-type">Nat</span>, i: <span class="tok-function">Fin</span>(n + <span class="tok-number">1</span>), m: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> h: n + <span class="tok-number">1</span> &lt;= m
+    <span class="tok-keyword">ensures</span> i.val &lt;= n &amp;&amp; i.val &lt; m
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(i.<span class="tok-function">is_le</span>(), i.<span class="tok-function">val_lt_of_le</span>(h))) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">end_position</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> exists |i: <span class="tok-function">Fin</span>(n + <span class="tok-number">1</span>)| i.val == n
+<span class="tok-keyword">by</span> {
+    h: n &lt; n + <span class="tok-number">1</span> := <span class="tok-type">Nat</span>::<span class="tok-function">lt_of_succ_le</span>(<span class="tok-type">Nat</span>::<span class="tok-function">le_refl</span>(n + <span class="tok-number">1</span>))
+    <span class="tok-keyword">exact</span>(Exists::<span class="tok-keyword">intro</span>(Fin::<span class="tok-function">mk</span>(n, h), Eq::<span class="tok-function">refl</span>(n)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/insertion.airr</code></pre></figure><p>Try changing the first conclusion to <code>i.val &lt; n</code>. The proof fails because
+<code>end_position</code> gives a witness with value <code>n</code>.</p>
+<h2 id="divide-natural-numbers">Divide natural numbers</h2>
+<p>For <code>Nat</code>, <code>/</code> gives the quotient and <code>%</code> gives the remainder. Both work in
+strict proofs. At zero the quotient is zero and the remainder is the input.
+For example, <code>17 % 0 == 17</code> holds even though <code>17 &lt; 0</code> is false. This explains
+the nonzero premise of <code>mod_eq_iff_lt</code>.</p>
+<p><code>work/remainders.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">examples</span>()
+    <span class="tok-keyword">ensures</span> (<span class="tok-number">17</span> / <span class="tok-number">5</span> == <span class="tok-number">3</span> &amp;&amp; <span class="tok-number">17</span> % <span class="tok-number">5</span> == <span class="tok-number">2</span>) &amp;&amp; (<span class="tok-number">17</span> / <span class="tok-number">0</span> == <span class="tok-number">0</span> &amp;&amp; <span class="tok-number">17</span> % <span class="tok-number">0</span> == <span class="tok-number">17</span>)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-function">simp_only</span>()
+    <span class="tok-function">simp_only</span>()
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-function">simp_only</span>()
+    <span class="tok-function">simp_only</span>()
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">in_range</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> pos: <span class="tok-number">0</span> &lt; b
+    <span class="tok-keyword">ensures</span> a % b &lt; b
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mod_lt</span>(a, pos)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">gcd_step</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> nz: !(b == <span class="tok-number">0</span>)
+    <span class="tok-keyword">ensures</span> a % b &lt; b
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mod_lt</span>(a, <span class="tok-type">Nat</span>::<span class="tok-function">pos_of_ne_zero</span>(nz))) }</code></pre></figure><p>Use the <a href="#expand-a-square-over-integers">extension project</a> for the next
+three theorems. They use <a href="/theorems/#/Nat::div_add_mod"><code>Nat::div_add_mod</code></a> to connect <code>a / b</code> and <code>a % b</code>
+to a split of <code>a</code>. All three proofs use no axioms. AirR infers the numbers
+from the goal and the premises.</p>
+<p><code>work/int/division.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math_with_lean::<span class="tok-type">Nat</span>::{div_lt_self, div_mod_unique, mod_eq_iff_lt}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">shrink</span>(n: <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> pos: <span class="tok-number">0</span> &lt; n
+    <span class="tok-keyword">requires</span> step: <span class="tok-number">1</span> &lt; k
+    <span class="tok-keyword">ensures</span> n / k &lt; n
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">div_lt_self</span>(pos, step)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">identify</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>, d: <span class="tok-type">Nat</span>, c: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> pos: <span class="tok-number">0</span> &lt; b
+    <span class="tok-keyword">ensures</span> (a / b == d &amp;&amp; a % b == c) &lt;-&gt; (c + b * d == a &amp;&amp; c &lt; b)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">div_mod_unique</span>(pos)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">fits</span>(m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> nonzero: !(n == <span class="tok-number">0</span>)
+    <span class="tok-keyword">ensures</span> m % n == m &lt;-&gt; m &lt; n
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">mod_eq_iff_lt</span>(nonzero)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/remainders.airr
+airr check --offline --proof-report work/int/division.airr</code></pre></figure><p>The bound <code>c &lt; b</code> makes the answer unique. With divisor 5, both <code>5 * 3 + 0</code>
+and <code>5 * 2 + 5</code> give 15, but only 0 is a valid remainder. If you already
+have a split and the bound, the strict package provides the same theorem
+names with explicit quotient and remainder arguments.</p>
+<h2 id="compute-a-greatest-common-divisor">Compute a greatest common divisor</h2>
+<p>Import <code>gcd</code> to use the same argument order as Lean's <code>Nat.gcd</code>.
+Both the function and <code>gcd_zero_left</code> work in the strict package.</p>
+<p><code>work/gcd.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{gcd, gcd_zero_left}
+<span class="tok-keyword">use</span> std::<span class="tok-keyword">proof</span>::rfl
+
+const assert <span class="tok-function">gcd</span>(<span class="tok-number">0</span>, <span class="tok-number">0</span>) == <span class="tok-number">0</span>
+const assert <span class="tok-function">gcd</span>(<span class="tok-number">17</span>, <span class="tok-number">0</span>) == <span class="tok-number">17</span>
+const assert <span class="tok-function">gcd</span>(<span class="tok-number">48</span>, <span class="tok-number">18</span>) == <span class="tok-number">6</span>
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">boundary</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">gcd</span>(<span class="tok-number">0</span>, n) == n
+{ <span class="tok-function">gcd_zero_left</span>(n) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">sample</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-function">gcd</span>(<span class="tok-number">48</span>, <span class="tok-number">18</span>) == <span class="tok-number">6</span>
+<span class="tok-keyword">by</span> { <span class="tok-function">rfl</span>() }</code></pre></figure><p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Nat/Gcd.airr">definition</a> uses <code>decreases m</code>.
+If <code>m == 0</code>, it returns <code>n</code>. Otherwise the call <code>gcd(n % m, m)</code> has a smaller
+first argument because <code>0 &lt; m</code>. AirR uses the same bound as <code>gcd_step</code> above
+and checks it when the function is declared. A call such as <code>gcd(m, m)</code>
+fails that check even if no one calls the function.</p>
+<p>For a function with two <code>Nat</code> inputs and a <code>Nat</code> result, either input can be
+the measure. Test it against zero and put the recursive call last in the
+nonzero branch. AirR currently accepts zero or a remainder modulo the
+measured parameter as its next value.</p>
+<h2 id="find-the-block-containing-an-index">Find the block containing an index</h2>
+<p>With width 4, index 11 is in block 2, at offset 3. Index 12 starts block 3.
+<code>exists_div_mod</code> supplies the block q and the offset r together with
+<code>i == width * q + r</code> and <code>r &lt; width</code>. Use them to bound the index.</p>
+<p><code>work/block.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{exists_div_mod, div_mod_bounds, div_mod_unique, block_index}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">locate</span>(i: <span class="tok-type">Nat</span>, width: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> pos: <span class="tok-number">0</span> &lt; width
+    <span class="tok-keyword">ensures</span> exists |q: <span class="tok-type">Nat</span>| width * q &lt;= i &amp;&amp; i &lt; width * <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(q)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">exists_div_mod</span>(i, width, pos))
+    <span class="tok-keyword">intro</span>(q)
+    <span class="tok-keyword">intro</span>(rest)
+    <span class="tok-keyword">apply</span>(Exists::elim, rest)
+    <span class="tok-keyword">intro</span>(r)
+    <span class="tok-keyword">intro</span>(pair)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, q)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(<span class="tok-function">div_mod_bounds</span>(i, width, q, r, pos, And::<span class="tok-function">right</span>(pair), And::<span class="tok-function">left</span>(pair))))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">same_slot</span>(width: <span class="tok-type">Nat</span>, q: <span class="tok-type">Nat</span>, r: <span class="tok-type">Nat</span>, p: <span class="tok-type">Nat</span>, s: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> left: r &lt; width
+    <span class="tok-keyword">requires</span> right: s &lt; width
+    <span class="tok-keyword">requires</span> same: width * q + r == width * p + s
+    <span class="tok-keyword">ensures</span> q == p &amp;&amp; r == s
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">div_mod_unique</span>(width, q, r, p, s, left, right, same))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">read_lane</span>(q: <span class="tok-type">Nat</span>, r: <span class="tok-type">Nat</span>, width: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> lane: r &lt; width
+    <span class="tok-keyword">requires</span> fits: width * <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(q) &lt;= n
+    <span class="tok-keyword">ensures</span> width * q + r &lt; n
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">block_index</span>(q, r, width, n, lane, fits))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/block.airr</code></pre></figure><p><code>locate</code> needs a positive width. <code>same_slot</code> needs both lanes to be inside
+their blocks. Otherwise lane <code>width</code> aliases lane zero of the next block.
+For machine integers, see <a href="/docs/by-example/05-contracts/#how-many-pages-fit">pages and block starts</a>.
+To use <code>read_lane</code>, the entire block must fit
+in the slice. Changing <code>r &lt; width</code> to <code>r &lt;= width</code> would allow the first
+position past the block. The checker rejects that change.</p>
+<p>For congruences, <code>mod_eq_add</code> and <code>mod_eq_mul</code> use witnesses of the form
+<code>a + d * p == b + d * q</code>. For example, <code>13 + 4 * 0 == 1 + 4 * 3</code> shows that
+13 and 1 occupy the same lane. The lemmas combine two such equalities for
+the same width <code>d</code>. Both witnesses stay in the natural numbers.</p>
+<h2 id="combine-congruences">Combine congruences</h2>
+<p>Mathlib defines <code>Nat.ModEq n a b</code> by equality of the two remainders.
+In the extension, write that equality directly. <code>ModEq::add</code> and
+<code>ModEq::mul</code> infer the common modulus and all four operands. At modulus
+zero, the premise reduces to equality of the inputs.</p>
+<p><code>work/int/congruences.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math_with_lean::<span class="tok-type">Nat</span>::{ModEq, modEq_zero_iff}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">combine</span>(n: <span class="tok-type">Nat</span>, a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>, c: <span class="tok-type">Nat</span>, d: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> left: a % n == b % n
+    <span class="tok-keyword">requires</span> right: c % n == d % n
+    <span class="tok-keyword">ensures</span> (a + c) % n == (b + d) % n &amp;&amp; (a * c) % n == (b * d) % n
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(ModEq::<span class="tok-function">add</span>(left, right), ModEq::<span class="tok-function">mul</span>(left, right)))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">at_zero</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> a % <span class="tok-number">0</span> == b % <span class="tok-number">0</span> &lt;-&gt; a == b
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">modEq_zero_iff</span>()) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/congruences.airr</code></pre></figure><h2 id="when-does-narrowing-preserve-a-value">When does narrowing preserve a value?</h2>
+<p>Split 257 into <code>256 * 1 + 1</code>. Keeping only the low byte gives 1.
+For any natural number <code>x</code>, the low byte equals <code>x</code> exactly when <code>x &lt; 256</code>.
+For a product the same strict bound lets us drop the remainder operation.</p>
+<p><code>work/casts.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::{mod_eq_iff_lt, div_mod_of_lt, add_mod_of_carry, narrow_twice}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">byte_fits</span>(x: <span class="tok-type">Nat</span>, hi: <span class="tok-type">Nat</span>, lo: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> split: x == <span class="tok-number">256</span> * hi + lo
+    <span class="tok-keyword">requires</span> inside: lo &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">ensures</span> lo == x &lt;-&gt; x &lt; <span class="tok-number">256</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">mod_eq_iff_lt</span>(x, <span class="tok-number">256</span>, hi, lo, inside, split))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">product_fits</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, d: <span class="tok-type">Nat</span>, q: <span class="tok-type">Nat</span>, r: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> fits: x * y &lt; d
+    <span class="tok-keyword">requires</span> split: x * y == d * q + r
+    <span class="tok-keyword">requires</span> inside: r &lt; d
+    <span class="tok-keyword">ensures</span> r == x * y
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(<span class="tok-function">div_mod_of_lt</span>(x * y, d, q, r, fits, inside, split)))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">add_bytes</span>(x: <span class="tok-type">Nat</span>, y: <span class="tok-type">Nat</span>, q: <span class="tok-type">Nat</span>, r: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> left: x &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">requires</span> right: y &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">requires</span> carry: <span class="tok-number">256</span> &lt;= x + y
+    <span class="tok-keyword">requires</span> split: x + y == <span class="tok-number">256</span> * q + r
+    <span class="tok-keyword">requires</span> inside: r &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">ensures</span> q == <span class="tok-number">1</span> &amp;&amp; x + y == <span class="tok-number">256</span> + r
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">add_mod_of_carry</span>(x, y, <span class="tok-number">256</span>, q, r, left, right, carry, inside, split))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">low_byte_twice</span>(x: <span class="tok-type">Nat</span>, hi: <span class="tok-type">Nat</span>, mid: <span class="tok-type">Nat</span>, q: <span class="tok-type">Nat</span>, lo: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> first: x == (<span class="tok-number">256</span> * <span class="tok-number">256</span>) * hi + mid
+    <span class="tok-keyword">requires</span> second: mid == <span class="tok-number">256</span> * q + lo
+    <span class="tok-keyword">requires</span> inside: lo &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">ensures</span> x == <span class="tok-number">256</span> * (<span class="tok-number">256</span> * hi + q) + lo &amp;&amp; lo &lt; <span class="tok-number">256</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">narrow_twice</span>(x, <span class="tok-number">256</span>, <span class="tok-number">256</span> * <span class="tok-number">256</span>, <span class="tok-number">256</span>, hi, mid, q, lo,
+                       Eq::<span class="tok-function">refl</span>(<span class="tok-number">256</span> * <span class="tok-number">256</span>), first, second, inside))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/casts.airr</code></pre></figure><p>Two bytes sum to at most 510, so a carry subtracts exactly one block of
+256. A product can span many blocks. The last proof shows why keeping
+16 bits and then eight gives the same low byte as keeping eight directly.
+The <a href="/docs/by-example/05-contracts/#what-happens-at-255">machine integer example</a>
+checks the actual cast and three overflow policies.</p>
+<h2 id="which-duplicate-did-the-search-find">Which duplicate did the search find?</h2>
+<p>Two successful searches agree if both exclude every earlier match. A match
+alone does not identify a unique position. Take <code>P(k)</code> to mean that index <code>k</code>
+is in bounds and its key equals the target.</p>
+<p><code>work/sequence.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::<span class="tok-type">Nat</span>::first_match_unique
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">same_hit</span>(P: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Prop</span>, i: <span class="tok-type">Nat</span>, j: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> found: <span class="tok-function">P</span>(i)
+    <span class="tok-keyword">requires</span> again: <span class="tok-function">P</span>(j)
+    <span class="tok-keyword">requires</span> left: forall |k: <span class="tok-type">Nat</span>| k &lt; i -&gt; !<span class="tok-function">P</span>(k)
+    <span class="tok-keyword">requires</span> right: forall |k: <span class="tok-type">Nat</span>| k &lt; j -&gt; !<span class="tok-function">P</span>(k)
+    <span class="tok-keyword">ensures</span> i == j
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">first_match_unique</span>(P,i,j,found,again,left,right)) }</code></pre></figure><p>Use <code>List::IsPrefix::trans</code> for prefixes and <a href="/theorems/#/Monotone::comp"><code>Monotone::comp</code></a> for two
+order-preserving maps.</p>
+<h2 id="compose-two-extracts">Compose two extracts</h2>
+<p>Lean's <code>Array.extract</code> clips the stop to the length of the array.
+Taking <code>[i, j)</code> and then <code>[k, l)</code> gives the same array as taking
+<code>[i + k, min(i + l, j))</code> once. For example, on <code>[10, 20, 30, 40, 50]</code>,
+taking <code>[1, 4)</code> and then <code>[1, 9)</code> gives <code>[30, 40]</code>. Dropping the minimum
+would incorrectly include <code>50</code>.</p>
+<p><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Array/Extract.airr"><code>Array::extract_extract</code></a>
+proves the formula for any array representation with a read operation
+that returns a distinguished value outside the array. Supply the operations,
+the two rules for reading an extract, equality by reads and the rule
+<code>a &lt; min(b, c) &lt;-&gt; a &lt; b &amp;&amp; a &lt; c</code>. The start and stop indices are inferred.</p>
+<p>An AirR slice requires both ends to be in bounds and in order.
+Use <code>extract_extract_bounds</code> to check two slices without subtracting
+the outer start. An empty slice at the end is valid.</p>
+<p><code>work/extract.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Array::extract_extract_bounds
+
+<span class="tok-comment"># The outer slice ends at j. The inner slice ends at l relative to i.</span>
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">checked_end</span>(i: <span class="tok-type">Nat</span>, j: <span class="tok-type">Nat</span>, k: <span class="tok-type">Nat</span>, l: <span class="tok-type">Nat</span>, size: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> outer: j &lt;= size
+    <span class="tok-keyword">requires</span> ordered: k &lt;= l
+    <span class="tok-keyword">requires</span> fits: i + l &lt;= j
+    <span class="tok-keyword">ensures</span> exists |m: <span class="tok-type">Nat</span>| j == i + m &amp;&amp; (j &lt;= size &amp;&amp; (k &lt;= l &amp;&amp; l &lt;= m))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::mpr, <span class="tok-function">extract_extract_bounds</span>(i, j, k, l, size))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(outer, And::<span class="tok-keyword">intro</span>(ordered, fits)))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">empty_at_end</span>(i: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> exists |len: <span class="tok-type">Nat</span>| i + m == i + len &amp;&amp; (i + m &lt;= i + m &amp;&amp; (m &lt;= m &amp;&amp; m &lt;= len))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">checked_end</span>(i, i + m, m, m, i + m, <span class="tok-type">Nat</span>::<span class="tok-function">le_refl</span>(i + m),
+        <span class="tok-type">Nat</span>::<span class="tok-function">le_refl</span>(m), <span class="tok-type">Nat</span>::<span class="tok-function">le_refl</span>(i + m)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/extract.airr</code></pre></figure><p>If you already have two offset equations and explicit lengths, use
+<code>Array::extract_extract_bounded</code>. It is also available under its original
+alias <code>airr_math::sequence::slice_of_slice</code>.</p>
+<h2 id="rearrange-a-list-with-repeated-elements">Rearrange a list with repeated elements</h2>
+<p><code>List::Perm(xs, ys)</code> records how one list can be rearranged into the other.
+In <code>reorder</code>, reverse the first proof so that the middle list is <code>ys</code> in both
+steps. AirR infers the three lists. The element type <code>A: Type(_)</code> can live
+in any type universe. The proof needs no equality test on elements.</p>
+<p><code>work/permutation.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::List::Perm::{refl, rfl, symm, trans}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> reorder&lt;A: <span class="tok-type">Type</span>(_)&gt;(xs: List&lt;A&gt;, ys: List&lt;A&gt;, zs: List&lt;A&gt;)
+    <span class="tok-keyword">requires</span> h: List::<span class="tok-function">Perm</span>(ys, xs)
+    <span class="tok-keyword">requires</span> k: List::<span class="tok-function">Perm</span>(ys, zs)
+    <span class="tok-keyword">ensures</span> List::<span class="tok-function">Perm</span>(xs, zs)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(<span class="tok-function">symm</span>(h), k)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">keep</span>(xs: List&lt;<span class="tok-type">Nat</span>&gt;)
+    <span class="tok-keyword">ensures</span> List::<span class="tok-function">Perm</span>(xs, xs)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(<span class="tok-function">refl</span>(xs), rfl)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> twice&lt;A: <span class="tok-type">Type</span>&gt;(x: A, y: A, tail: List&lt;A&gt;)
+    <span class="tok-keyword">ensures</span> List::<span class="tok-function">Perm</span>(
+        List::<span class="tok-function">cons</span>(x, List::<span class="tok-function">cons</span>(x, List::<span class="tok-function">cons</span>(y, tail))),
+        List::<span class="tok-function">cons</span>(y, List::<span class="tok-function">cons</span>(x, List::<span class="tok-function">cons</span>(x, tail))))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(List::Perm::<span class="tok-function">trans</span>(List::Perm::<span class="tok-function">cons</span>(x, List::Perm::<span class="tok-function">swap</span>(y, x, tail)),
+        List::Perm::<span class="tok-function">swap</span>(y, x, List::<span class="tok-function">cons</span>(x, tail))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/permutation.airr</code></pre></figure><ul>
+<li><code>refl(xs)</code> names the list. <code>rfl</code> infers it from the goal.</li>
+<li><code>List::Perm::nil</code> relates two empty lists. Write <code>List::nil(Nat)</code> to specify
+the element type when both lists are empty.</li>
+<li><code>List::Perm::cons(x, h)</code> adds the same head to both lists in <code>h</code>.</li>
+<li><code>List::Perm::swap(y, x, tail)</code> moves <code>y</code> ahead of <code>x</code>. In <code>twice</code> two swaps
+move it past both copies of <code>x</code>.</li>
+<li><code>List::Perm::trans(h, k)</code> joins two steps. The imported <code>trans</code> forwards
+its arguments to this constructor.</li>
+</ul>
+<p>Try <code>trans(h, k)</code> in <code>reorder</code>. The first step ends at <code>xs</code> and the next
+starts at <code>ys</code>, so the proof fails.</p>
+<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/List/Perm.airr">symmetry proof</a> uses
+<code>induction(h)</code> with branches <code>nil</code>, <code>cons</code>, <code>swap</code> and <code>trans</code>. In the last
+branch the two induction hypotheses must be used in reverse order.
+Use <code>cases(h)</code> to get the same fields without the induction hypotheses.
+Both commands currently require two distinct list variables as the indices
+of <code>List::Perm</code>. The element type can be <code>Nat</code>, <code>Int</code> or a type parameter.</p>
+<p>For occurrence counts, use <code>airr_math::List::Perm::{count_symm, count_trans}</code>.
+The aliases <code>airr_math::sequence::{perm_count_symm, perm_count_trans}</code> still work.
+Count whole records when checking a permutation. Distinct records can share a key.</p>
+<h2 id="count-comparisons-in-a-full-bubble-sort">Count comparisons in a full bubble sort</h2>
+<p>A prefix sum <code>s(n)</code> starts at zero and adds <code>f(k)</code> when the length grows
+from k to k + 1. Its indices run from 0 through n − 1. The lemma
+<code>sum_range_succ</code> connects this convention to the <a href="/docs/proofs/15-induction/">inclusive sum</a>
+by proving <code>s(Nat::succ(n)) == Nat::sum_from_zero(f, n)</code>.</p>
+<p>In a <a href="/docs/by-example/06-sort/">bubble sort</a> that runs every pass, adding
+one item to a list of length k adds k comparisons. For five items the
+passes use 4 + 3 + 2 + 1 comparisons. The library proves the count for
+all lengths using the identity <code>2 * comparisons(n) + n == n * n</code>.</p>
+<p><code>work/cost.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::sum::{comparisons, twice_comparisons}
+
+const assert <span class="tok-function">comparisons</span>(<span class="tok-number">0</span>) == <span class="tok-number">0</span>
+const assert <span class="tok-function">comparisons</span>(<span class="tok-number">1</span>) == <span class="tok-number">0</span>
+const assert <span class="tok-function">comparisons</span>(<span class="tok-number">5</span>) == <span class="tok-number">10</span>
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">full_passes</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-number">2</span> * <span class="tok-function">comparisons</span>(n) + n == n * n
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">twice_comparisons</span>(n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/cost.airr</code></pre></figure><p>Changing the count in the goal to <code>comparisons(Nat::succ(n))</code> includes
+one extra pass. The checker rejects that endpoint. If the sort stops early,
+the formula gives an upper bound.</p>
+<h2 id="find-a-lean-declaration">Find a Lean declaration</h2>
+<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/lib.airr">package root</a> exports short names.
+To find the implementation, follow the defining Lean module under
+<code>airr_math/src</code> and change the extension to <code>.airr</code>. Only ported modules
+have implementations. Proof reports use the full defining path, even
+when you import a shorter name.</p>
+<table>
+<thead>
+<tr>
+<th>Lean declaration</th>
+<th>AirR import after <code>airr_math::</code></th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Nat.pow_add</code></td>
+<td><a href="/theorems/#/Nat::pow_add"><code>Nat::pow_add</code></a></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Nat/Lemmas.airr">Init.Data.Nat.Lemmas</a></td>
+</tr>
+<tr>
+<td><a href="/theorems/#/pow_add"><code>pow_add</code></a></td>
+<td><a href="/theorems/#/pow_add"><code>pow_add</code></a></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Group/Monoid.airr">Mathlib.Algebra.Group.Monoid</a></td>
+</tr>
+<tr>
+<td><code>Function.Injective.comp</code></td>
+<td><a href="/theorems/#/Function::Injective::comp"><code>Function::Injective::comp</code></a></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Function.airr">Init.Data.Function</a></td>
+</tr>
+<tr>
+<td><code>Set.Subset.trans</code></td>
+<td><code>Set::Subset::trans</code></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Data/Set/Basic.airr">Mathlib.Data.Set.Basic</a></td>
+</tr>
+<tr>
+<td><code>Nat.forall_lt_iff_fin</code>, <code>Nat.exists_lt_iff_fin</code></td>
+<td><code>Nat::{forall_lt_iff_fin, exists_lt_iff_fin}</code></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Data/Fin/Basic.airr">Mathlib.Data.Fin.Basic</a></td>
+</tr>
+<tr>
+<td><code>Nat.ModEq.add</code></td>
+<td><code>Nat::ModEq::add</code></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Data/Nat/ModEq.airr">Mathlib.Data.Nat.ModEq</a></td>
+</tr>
+<tr>
+<td><code>Finset.mul_sum</code></td>
+<td><a href="/theorems/#/Finset::mul_sum"><code>Finset::mul_sum</code></a></td>
+<td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Ring/Finset.airr">Mathlib.Algebra.BigOperators.Ring.Finset</a></td>
+</tr>
+</tbody>
+</table>
+<p>Earlier imports such as <code>nat::lt_add_right_of_lt</code>, <a href="/theorems/#/function::injective_comp"><code>function::injective_comp</code></a>
+and <code>rat::Rat</code> still work. Check the signature before porting a proof.
+For example, <code>Nat::ModEq::add</code> takes explicit witnesses for equal residues,
+and <a href="/theorems/#/Finset::mul_sum"><code>Finset::mul_sum</code></a> takes a sum over a range and its recurrence laws.</p>
+<p>For a predicate <code>P: fn(Nat) -&gt; Prop</code> over <code>Subtype&lt;initial(n)&gt;</code>, replace
+<code>Nat::forall_lt_iff_fin(n, P)</code> with <code>Set::forall_lt_iff_initial(n, P)</code> and
+<code>Nat::exists_lt_iff_fin(n, P)</code> with <code>Set::exists_lt_iff_initial(n, P)</code>.
+The <a href="#carry-a-window-bound-with-the-index">finite index examples</a> show
+both forms.</p>
+<p>If you previously enabled <code>int-algebra</code>, use the <a href="#expand-a-square-over-integers">extension package</a>
+for <code>Int</code> and <code>rat::laws</code>. The real specialization of <a href="/theorems/#/pow_add"><code>pow_add</code></a> moved to
+<code>airr_math_with_lean::Real::pow_add</code>. The name <code>airr_math::pow_add</code> now
+selects the monoid law.</p>
+<nav><a href="/docs/topics/data/">Which shop earned the most?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

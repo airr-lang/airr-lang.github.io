@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>32 · Take a constant outside a finite sum · AirR</title>
+  <meta name="description" content="Exercise 6.3.7b of Daniel J. Velleman's How To Prove It with Lean (license) asks whether scaling every entry gives the same answer as scaling their sum. Prove this for any real…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="32 · Take a constant outside a finite sum · AirR">
+  <meta property="og:description" content="Exercise 6.3.7b of Daniel J. Velleman's How To Prove It with Lean (license) asks whether scaling every entry gives the same answer as scaling their sum. Prove this for any real…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/32-real-sums/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="32 · Take a constant outside a finite sum · AirR">
+  <meta name="twitter:description" content="Exercise 6.3.7b of Daniel J. Velleman's How To Prove It with Lean (license) asks whether scaling every entry gives the same answer as scaling their sum. Prove this for any real…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/32-real-sums/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"32 · Take a constant outside a finite sum · AirR","url":"https://airr-lang.github.io/docs/proofs/32-real-sums/","description":"Exercise 6.3.7b of Daniel J. Velleman's How To Prove It with Lean (license) asks whether scaling every entry gives the same answer as scaling their sum. Prove this for any real…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1 id="take-a-constant-outside-a-finite-sum">32 · Take a constant outside a finite sum</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#nat-and-real">Glossary</a> · Review <a href="/docs/proofs/14-function-witnesses/">function witnesses</a> and <a href="/docs/proofs/29-real-numbers/">real arithmetic</a>. <a href="/docs/proofs/29-real-numbers/#import-mathlib">Import Mathlib</a> for checks. Goal queries require the <a href="/docs/proofs/29-real-numbers/#query-a-real-goal">offline package</a>.</p>
+<p>Exercise 6.3.7b of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">license</a>) asks whether scaling every entry gives the same answer as scaling their sum. Prove this for any real constant c and any sequence f of real numbers.</p>
+<p>The term <code>Real::sum_from_zero(f, n)</code> adds <strong>n + 1 terms</strong>, starting at f(0) and ending at f(n). At n = 0 there is one term. At the next index, separate the last entry. The hypothesis handles the earlier entries. Distributivity combines the two products.</p>
+<p><code>work/realsum.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> mathlib::Real
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Exercise_6_3_7b</span>(f: <span class="tok-keyword">fn</span>(<span class="tok-type">Nat</span>) -&gt; Real, c: Real)
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>|
+        Real::<span class="tok-function">sum_from_zero</span>(|i| c * <span class="tok-function">f</span>(i), n) == c * Real::<span class="tok-function">sum_from_zero</span>(f, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">rw</span>(Real::<span class="tok-function">sum_from_zero_base</span>(|i| c * <span class="tok-function">f</span>(i)), Real::<span class="tok-function">sum_from_zero_base</span>(f))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">rw</span>(Real::<span class="tok-function">sum_from_zero_step</span>(|i| c * <span class="tok-function">f</span>(i), k), ih)
+            <span class="tok-keyword">rw</span>(Real::<span class="tok-function">sum_from_zero_step</span>(f, k),
+                Real::<span class="tok-function">mul_add</span>(c, Real::<span class="tok-function">sum_from_zero</span>(f, k), <span class="tok-function">f</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k))))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/realsum.airr
+airr query goal work/realsum.airr:13:13 --json</code></pre></figure><p>At line 13 the upper index is <code>Nat::succ(k)</code>. The local <code>ih</code> stops at k. In the query, <code>#0</code> is the generated name for the input i in <code>|i| c * f(i)</code>. The checker uses <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+<p>Try changing the last argument to <code>Real::mul_add</code> from <code>f(Nat::succ(k))</code> to <code>f(k)</code>. The rewrite fails because the newly added term has index k + 1. Restore the original argument.</p>
+<nav><a href="/docs/proofs/31-bernoulli/">31 · Prove Bernoulli's inequality</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

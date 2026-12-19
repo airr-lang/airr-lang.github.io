@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>AirR use cases · AirR</title>
+  <meta name="description" content="Pick a question. Each exercise gives you a file to check, a result to explain and a change that should make a proof fail. You can start on any page.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="AirR use cases · AirR">
+  <meta property="og:description" content="Pick a question. Each exercise gives you a file to check, a result to explain and a change that should make a proof fail. You can start on any page.">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="AirR use cases · AirR">
+  <meta name="twitter:description" content="Pick a question. Each exercise gives you a file to check, a result to explain and a change that should make a proof fail. You can start on any page.">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"AirR use cases · AirR","url":"https://airr-lang.github.io/use-cases/","description":"Pick a question. Each exercise gives you a file to check, a result to explain and a change that should make a proof fail. You can start on any page.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#setup">Setup</a> <a href="#reading-airr">Reading AirR</a> <a href="#read-the-evidence">Read the evidence</a></aside><article><h1 id="airr-use-cases">AirR use cases</h1>
+<p>Pick a question. Each exercise gives you a file to check, a result to explain and a change that should make a proof fail. You can start on any page.</p>
+<p>New to AirR? Start with <a href="/use-cases/math/">making ten</a>. Write the rule, let a coding agent fill in the function body, then ask AirR to check every starting count. Next, try <a href="/use-cases/biology/">the bird survey</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Question</th>
+<th>What AirR checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/use-cases/math/">Math education</a></td>
+<td>How many more make ten? How much <a href="/use-cases/math/#share-candy">candy</a> does each child get? Is 1900 a <a href="/use-cases/math/#find-leap-years">leap year</a>?</td>
+<td>The missing count, the largest equal share and the rule for century years</td>
+</tr>
+<tr>
+<td><a href="/use-cases/cryptography/">Cryptography</a></td>
+<td>Why do two different records give the same digest?</td>
+<td>Both field lengths survive packing into a header</td>
+</tr>
+<tr>
+<td><a href="/use-cases/economics/">Economics</a></td>
+<td>Can bread get dearer while a price index stays flat?</td>
+<td>The contribution of each price and the largest affordable milk price</td>
+</tr>
+<tr>
+<td><a href="/use-cases/physics/">Physics</a></td>
+<td>Why does a simulated ball fall too far?</td>
+<td>The error after any supported number of steps</td>
+</tr>
+<tr>
+<td><a href="/use-cases/chemistry/">Chemistry</a></td>
+<td>How can we recognize every balanced version of an equation?</td>
+<td>Conservation in both directions and the smallest positive coefficients</td>
+</tr>
+<tr>
+<td><a href="/use-cases/biology/">Biology</a></td>
+<td>Did the observer see no birds or stay home?</td>
+<td>Which records contribute to the total and the visit count</td>
+</tr>
+<tr>
+<td><a href="/use-cases/web/">Web development</a></td>
+<td>Can a booking form sell the last seat?</td>
+<td>Accepted quantities reduce inventory exactly and rejected ones leave it alone</td>
+</tr>
+<tr>
+<td><a href="/use-cases/database/">Database development</a></td>
+<td>Which rows belong to a duplicate index key?</td>
+<td>Two searches partition every sorted input, including empty indexes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="setup">Setup</h2>
+<p>Follow the <a href="/docs/#setup">core setup</a> and create an empty <code>work/</code> directory in the checkout. Run commands from the checkout root. Save the AirR listing under the filename shown above it. The examples use the CPU and bundled libraries. The <code>--offline</code> flag assumes Cargo dependencies are cached. For a missing package, run once without that flag while online.</p>
+<h2 id="reading-airr">Reading AirR</h2>
+<p>Start with one call, such as <code>reserve(3, 2)</code> on the <a href="/use-cases/web/">booking page</a>. Three seats are available and a visitor wants two. Follow the call through the function.</p>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fn reserve(left: i64, qty: i64) -&gt; i64</code></td>
+<td>The function takes two signed 64-bit integers and returns one. Here <code>left</code> is 3 and <code>qty</code> is 2.</td>
+</tr>
+<tr>
+<td><code>requires left &gt;= 0</code></td>
+<td>The caller must supply a nonnegative seat count. Three qualifies.</td>
+</tr>
+<tr>
+<td><code>ensures 0 &lt;= result &amp;&amp; result &lt;= left</code></td>
+<td>The function promises a return value between zero and the starting count. Both comparisons must hold.</td>
+</tr>
+<tr>
+<td><code>left - qty</code></td>
+<td>The last expression in the chosen branch supplies the value. Here it gives 1.</td>
+</tr>
+<tr>
+<td><code>remaining := reserve(3, 2)</code></td>
+<td>Give that value the name <code>remaining</code>. Later, <code>=</code> updates a name and <code>==</code> tests equality.</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>requires</code> and <code>ensures</code> lines together form a <strong>contract</strong>. Try a deliberately lazy solution in your head. Returning 3 would satisfy the range above. Which other promise on the booking page forces the answer to be 1?</p>
+<p>In the listings, <code>//</code> starts a comment. A line such as <code>use std::python::html</code> brings a library module into the file. The <code>::</code> separators let you follow the path from the standard library, <code>std</code>, to the module you want.</p>
+<h2 id="read-the-evidence">Read the evidence</h2>
+<p>See the <a href="/docs/glossary/">glossary</a> for <a href="/docs/glossary/#vc">verification conditions</a> and <a href="/docs/glossary/#z3">Z3</a>.</p>
+<ul>
+<li><strong>Run.</strong> <code>airr run</code> shows what happens on the printed examples.</li>
+<li><strong>Check a contract.</strong> <code>requires</code> gives the assumptions for a call. <code>ensures</code> states what the function owes every caller who meets them. With <code>--vc=native</code> an unresolved obligation fails the check. Look for <code>trusted_z3=0</code> in the report.</li>
+<li><strong>Try the edit.</strong> Rerun the check after changing just the indicated expression. A failed check means the checker could not establish the claim. Use the example or the remaining goal to understand why, then restore the file.</li>
+</ul>
+<p>For a longer introduction, follow <a href="/docs/">AirR by Example</a>. To save and recheck evidence for a contract, try <a href="/docs/topics/replay/">proof replay</a>.</p>
+<nav><a href="/use-cases/biology/">Biology · Did the observer see no birds or stay home?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

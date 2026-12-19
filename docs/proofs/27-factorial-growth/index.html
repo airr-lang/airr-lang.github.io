@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>27 · Compare factorials with any fixed base · AirR</title>
+  <meta name="description" content="For a fixed natural number k, how far must we go before n! is at least kⁿ? Exercises 6.3.13a and 6.3.13b in Daniel J. Velleman's How To Prove It with Lean (book license) give a…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="27 · Compare factorials with any fixed base · AirR">
+  <meta property="og:description" content="For a fixed natural number k, how far must we go before n! is at least kⁿ? Exercises 6.3.13a and 6.3.13b in Daniel J. Velleman's How To Prove It with Lean (book license) give a…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/27-factorial-growth/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="27 · Compare factorials with any fixed base · AirR">
+  <meta name="twitter:description" content="For a fixed natural number k, how far must we go before n! is at least kⁿ? Exercises 6.3.13a and 6.3.13b in Daniel J. Velleman's How To Prove It with Lean (book license) give a…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/27-factorial-growth/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"27 · Compare factorials with any fixed base · AirR","url":"https://airr-lang.github.io/docs/proofs/27-factorial-growth/","description":"For a fixed natural number k, how far must we go before n! is at least kⁿ? Exercises 6.3.13a and 6.3.13b in Daniel J. Velleman's How To Prove It with Lean (book license) give a…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#get-to-the-starting-point">Get to the starting point</a> <a href="#continue-from-there">Continue from there</a></aside><article><h1 id="compare-factorials-with-any-fixed-base">27 · Compare factorials with any fixed base</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#induction">Glossary</a> · Keep <code>work/factorial.airr</code> and <code>work/exponents.airr</code> from the last two pages. The check runs offline. Use the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a> for queries.</p>
+<p>For a fixed natural number k, how far must we go before n! is at least kⁿ? Exercises 6.3.13a and 6.3.13b in Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) give a sufficient starting point, <strong>2k²</strong>. It need not be the earliest one. For k = 2 this gives 8, though <a href="/docs/proofs/25-factorial/">the previous bound</a> already works at 4.</p>
+<h2 id="get-to-the-starting-point">Get to the starting point</h2>
+<ol>
+<li>Prove <code>fact_pos</code>. The factorial starts at 1. Multiplying by a positive natural number cannot decrease it.</li>
+<li>Start the factorial at k² and take n steps. Each new factor is at least k². By induction, (k² + n)! is at least k²ⁿ. This also covers k = 0.</li>
+<li>Put n = k² in this result. The factorial is now taken at k² + k², exactly the starting point for part b.</li>
+</ol>
+<h2 id="continue-from-there">Continue from there</h2>
+<p>The lemma <code>afterStart</code> works from any index m where k ≤ m and kᵐ ≤ m!. Induct on the distance d from m. On the next step the power gains a factor k and the factorial gains the factor m + d + 1, which is at least k.</p>
+<p>In part b, <code>Nat::exists_eq_add_of_le(lower)</code> turns the given lower bound into a distance d. Once we supply d and the bound <code>reachStart(k)</code>, only the comparison at the starting point remains.</p>
+<p><code>work/growth.part</code></p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-function">proof </span><span class="tok-keyword">fn</span><span class="tok-function"> </span>factZero()
+    ensures fact(<span class="tok-number">0</span>) == <span class="tok-number">1</span>
+{ Eq::refl(<span class="tok-number">1</span>) }
+
+proof <span class="tok-keyword">fn</span> fact_pos()
+    ensures forall |n: Nat| <span class="tok-number">1</span> &lt;= <span class="tok-function">fact</span>(n)
+<span class="tok-type">by</span> {
+    intro(n)
+    induction(n) {
+        zero =&gt; {
+            <span class="tok-function">rw</span>(factZero)
+            exact(Nat::le_refl(<span class="tok-number">1</span>))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-function">rw</span>(<span class="tok-function">factSucc</span>(k))
+            exact(Nat::le_trans(ih, Nat::le_mul_of_pos_left(<span class="tok-function">fact</span>(k), Nat::zero_lt_succ(k))))
+        },
+    }
+}
+
+<span class="tok-function">proof </span><span class="tok-keyword">fn</span><span class="tok-function"> </span>Exercise_6_3_13a(k: Nat)
+    ensures forall |n: Nat| Nat::pow(k, <span class="tok-number">2</span> * n) &lt;= <span class="tok-function">fact</span>(Nat::pow(k, <span class="tok-number">2</span>) + n)
+<span class="tok-type">by</span> {
+    intro(n)
+    induction(n) {
+        zero =&gt; {
+            <span class="tok-function">rw</span>(Nat::mul_zero(<span class="tok-number">2</span>), Nat::pow_zero(k), Nat::add_zero(Nat::pow(k, <span class="tok-number">2</span>)))
+            exact(<span class="tok-function">fact_pos</span>(Nat::pow(k, <span class="tok-number">2</span>)))
+        },
+        <span class="tok-function">succ</span>(t, ih) =&gt; {
+            <span class="tok-function">rw</span>(Nat::mul_succ(<span class="tok-number">2</span>, t), <span class="tok-function">addExponents</span>(k, <span class="tok-number">2</span> * t, <span class="tok-number">2</span>))
+            rw(Nat::add_succ(Nat::pow(k, <span class="tok-number">2</span>), t), <span class="tok-function">factSucc</span>(Nat::pow(k, <span class="tok-number">2</span>) + t))
+            rw(Nat::mul_comm(Nat::succ(Nat::pow(k, <span class="tok-number">2</span>) + t), <span class="tok-function">fact</span>(Nat::pow(k, <span class="tok-number">2</span>) + t)))
+            exact(Nat::mul_le_mul(ih, Nat::le_succ_of_le(Nat::le_add_right(Nat::pow(k, <span class="tok-number">2</span>), t))))
+        },
+    }
+}
+
+<span class="tok-function">proof </span><span class="tok-keyword">fn</span><span class="tok-function"> </span>factDouble(m: Nat)
+    ensures fact(<span class="tok-number">2</span> * m) == <span class="tok-function">fact</span>(m + m)
+<span class="tok-type">by</span> { rw(Nat::two_mul(m)) }
+
+proof <span class="tok-keyword">fn</span> reachStart(k: Nat)
+    ensures k &lt;= <span class="tok-number">2</span> * Nat::pow(k, <span class="tok-number">2</span>)
+<span class="tok-type">by</span> {
+    rw(Nat::two_mul(Nat::pow(k, <span class="tok-number">2</span>)), Nat::pow_two(k))
+    exact(Nat::le_trans(Nat::le_mul_self(k), Nat::le_add_right(k * k, k * k)))
+}
+
+proof <span class="tok-keyword">fn</span> afterStart(k: Nat, m: Nat, d: Nat)
+    requires enough: k &lt;= m
+    requires base: Nat::pow(k, m) &lt;= <span class="tok-function">fact</span>(m)
+    ensures Nat::pow(k, m + d) &lt;= <span class="tok-function">fact</span>(m + d)
+<span class="tok-type">by</span> {
+    induction(d) {
+        <span class="tok-function">zero</span> =&gt; {
+            rw(Nat::add_zero(m))
+            exact(base)
+        },
+        <span class="tok-function">succ</span>(t, ih) =&gt; {
+            <span class="tok-function">rw</span>(Nat::add_succ(m, t), <span class="tok-function">factSucc</span>(m + t), Nat::pow_succ(k, m + t))
+            rw(Nat::mul_comm(Nat::succ(m + t), <span class="tok-function">fact</span>(m + t)))
+            exact(Nat::mul_le_mul(ih, Nat::le_succ_of_le(Nat::le_trans(enough, Nat::le_add_right(m, t)))))
+        },
+    }
+}
+
+<span class="tok-function">proof </span><span class="tok-keyword">fn</span><span class="tok-function"> </span>Exercise_6_3_13b(k: Nat)
+    ensures forall |n: Nat| <span class="tok-number">2</span> * Nat::pow(k, <span class="tok-number">2</span>) &lt;= n -&gt; Nat::pow(k, n) &lt;= <span class="tok-function">fact</span>(n)
+<span class="tok-type">by</span> {
+    intro(n)
+    intro(lower)
+    apply(Exists::elim, Nat::exists_eq_add_of_le(lower))
+    intro(d)
+    intro(same)
+    rw(same)
+    apply(afterStart, k, <span class="tok-number">2</span> * Nat::pow(k, <span class="tok-number">2</span>), d, <span class="tok-function">reachStart</span>(k))
+    rw(<span class="tok-function">factDouble</span>(Nat::pow(k, <span class="tok-number">2</span>)))
+    exact(<span class="tok-function">Exercise_6_3_13a</span>(k, Nat::pow(k, <span class="tok-number">2</span>)))
+}</code></pre></figure><p>End each file with a newline. Combine all three files in the order shown.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cat work/factorial.airr work/exponents.airr work/growth.part &gt; work/growth.airr
+airr check --offline --proof-axioms=airr-strict --proof-report work/growth.airr
+airr query goal work/growth.airr:130:13 --json
+airr query goal work/growth.airr:175:5 --json</code></pre></figure><p>At line 130 the induction hypothesis compares the first factors. Compare the second factors with <a href="/theorems/#/Nat::le_succ_of_le"><code>Nat::le_succ_of_le</code></a>. At line 175, look for <code>fact((Nat::pow(k, 2) + Nat::pow(k, 2)))</code> on the right. Try passing k as the last argument to <code>Exercise_6_3_13a</code>. This would only advance k steps. Restore <code>Nat::pow(k, 2)</code>.</p>
+<p>All seven new proofs have empty axiom lists.</p>
+<p>Next, <a href="/docs/proofs/28-odd-squares/">sum the squares of the first odd numbers</a>.</p>
+<nav><a href="/docs/proofs/26-squaring/">26 · Square the previous value</a> <a href="/docs/proofs/28-odd-squares/">28 · Sum the squares of odd numbers</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

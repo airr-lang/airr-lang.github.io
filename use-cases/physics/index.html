@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Physics · Why does a falling object travel too far in a simulation? · AirR</title>
+  <meta name="description" content="Drop a ball from rest. Take downward as positive and use constant acceleration of 10 m/s². After one second the ball should have fallen 5 metres. A simulation updates the speed…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Physics · Why does a falling object travel too far in a simulation? · AirR">
+  <meta property="og:description" content="Drop a ball from rest. Take downward as positive and use constant acceleration of 10 m/s². After one second the ball should have fallen 5 metres. A simulation updates the speed…">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/physics/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Physics · Why does a falling object travel too far in a simulation? · AirR">
+  <meta name="twitter:description" content="Drop a ball from rest. Take downward as positive and use constant acceleration of 10 m/s². After one second the ball should have fallen 5 metres. A simulation updates the speed…">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/physics/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Physics · Why does a falling object travel too far in a simulation? · AirR","url":"https://airr-lang.github.io/use-cases/physics/","description":"Drop a ball from rest. Take downward as positive and use constant acceleration of 10 m/s². After one second the ball should have fallen 5 metres. A simulation updates the speed…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#which-speed-represents-a-step">Which speed represents a step?</a> <a href="#what-should-stay-true-as-we-add-steps">What should stay true as we add steps?</a> <a href="#why-does-halving-the-step-halve-the-error">Why does halving the step halve the error?</a> <a href="#what-breaks-the-invariant">What breaks the invariant?</a></aside><article><h1 id="physics--why-does-a-falling-object-travel-too-far-in-a-simulation">Physics · Why does a falling object travel too far in a simulation?</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<p>Drop a ball from rest. Take downward as positive and use constant acceleration of 10 m/s². After one second the ball should have fallen 5 metres. A simulation updates the speed first, then uses that speed for the entire step. With two steps it reports 7.5 metres. Where did the extra 2.5 metres come from?</p>
+<h2 id="which-speed-represents-a-step">Which speed represents a step?</h2>
+<p>In the first half-second the speed rises from 0 to 5 m/s. With constant acceleration the mean speed is halfway between them, 2.5 m/s. That gives a distance of 1.25 m. Using the end speed for the whole half-second gives 2.5 m.</p>
+<p>To keep the proof in integers, let <code>h</code> be the step length in seconds. Count speed in units of <code>h</code> m/s and distance in units of <code>h²</code> metres. For a half-second step, one speed unit is 0.5 m/s and one distance unit is 0.25 m. The two distances above become 5 and 10 units. In these units every step starts at some speed <code>v</code>, ends at <code>v + 10</code> and has mean speed <code>v + 5</code>.</p>
+<h2 id="what-should-stay-true-as-we-add-steps">What should stay true as we add steps?</h2>
+<p><code>right</code> adds the distances obtained using the speed at the right end of each time interval. <code>mid</code> uses the mean speed. After <code>i</code> steps we expect a gap of <code>5 * i</code>.</p>
+<p>A loop <strong>invariant</strong> is a fact AirR checks before the first step and after each complete trip through the loop. The <code>decreases n - i</code> line explains why the loop stops. The number of steps left starts at <code>n</code>, falls by one each time and cannot go below zero.</p>
+<p><code>work/physics.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">midpoint</span>(v: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= v &amp;&amp; v &lt;= <span class="tok-number">10000</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">2</span> * <span class="tok-keyword">result</span> == v + (v + <span class="tok-number">10</span>)
+    <span class="tok-keyword">ensures</span> v &lt; <span class="tok-keyword">result</span> &amp;&amp; <span class="tok-keyword">result</span> &lt; v + <span class="tok-number">10</span>
+{
+    v + <span class="tok-number">5</span>
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">excess</span>(n: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= n &amp;&amp; n &lt;= <span class="tok-number">1000</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> == <span class="tok-number">5</span> * n
+{
+    <span class="tok-comment">// := introduces a name. The loop uses = to update it.</span>
+    i := <span class="tok-number">0</span>
+    right := <span class="tok-number">0</span>
+    mid := <span class="tok-number">0</span>
+    <span class="tok-keyword">while</span> i &lt; n
+        <span class="tok-keyword">invariant</span> <span class="tok-number">0</span> &lt;= i &amp;&amp; i &lt;= n
+        <span class="tok-comment">// Even step 1,000 adds only 9,995 units to mid.</span>
+        <span class="tok-keyword">invariant</span> <span class="tok-number">0</span> &lt;= mid &amp;&amp; mid &lt;= <span class="tok-number">10000</span> * i
+        <span class="tok-keyword">invariant</span> right == mid + <span class="tok-number">5</span> * i
+        <span class="tok-keyword">decreases</span> n - i
+    {
+        v := <span class="tok-number">10</span> * i  <span class="tok-comment">// Speed after i completed steps.</span>
+        right = right + (v + <span class="tok-number">10</span>)
+        mid = mid + (v + <span class="tok-number">5</span>)
+        i = i + <span class="tok-number">1</span>
+    }
+    right - mid
+}
+
+<span class="tok-comment">// Both runs last one second. Each uses its own distance unit.</span>
+two := <span class="tok-function">midpoint</span>(<span class="tok-number">0</span>) + <span class="tok-function">midpoint</span>(<span class="tok-number">10</span>)
+four := two + <span class="tok-function">midpoint</span>(<span class="tok-number">20</span>) + <span class="tok-function">midpoint</span>(<span class="tok-number">30</span>)
+<span class="tok-function">print</span>((two, two + <span class="tok-function">excess</span>(<span class="tok-number">2</span>)))
+<span class="tok-function">print</span>((four, four + <span class="tok-function">excess</span>(<span class="tok-number">4</span>)))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/physics.airr
+airr run --offline work/physics.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>(20, 30)
+(80, 100)</code></pre></figure><p>Each pair contains the midpoint distance and the distance obtained by always using the end speed. Convert each row with its own step size.</p>
+<table>
+<thead>
+<tr>
+<th>Steps in one second</th>
+<th>Step <code>h</code></th>
+<th>Distance unit</th>
+<th>Midpoint</th>
+<th>End speed</th>
+<th>Excess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1/2 s</td>
+<td>1/4 m</td>
+<td>20/4 = 5 m</td>
+<td>30/4 = 7.5 m</td>
+<td>2.5 m</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1/4 s</td>
+<td>1/16 m</td>
+<td>80/16 = 5 m</td>
+<td>100/16 = 6.25 m</td>
+<td>1.25 m</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-does-halving-the-step-halve-the-error">Why does halving the step halve the error?</h2>
+<p>Both sums start at zero. Each step adds <code>v + 10</code> to one sum and <code>v + 5</code> to the other. The difference grows by exactly 5 regardless of the starting speed. When <code>i</code> reaches <code>n</code>, the invariant gives <code>right - mid == 5 * n</code>.</p>
+<p>For every allowed <code>n</code> the loop proves an excess of <code>5 * n</code> distance units. To cover one second with <code>n &gt; 0</code>, set <code>h = 1/n</code>. Converting back gives <code>5 * n * h² = 5/n</code> metres. Doubling the step count halves this excess.</p>
+<h2 id="what-breaks-the-invariant">What breaks the invariant?</h2>
+<p>Change <code>right + (v + 10)</code> to <code>right + (v + 9)</code>. AirR reports <code>cannot prove invariant preservation</code>. After the first step the gap is 4 and the invariant demands 5. Restore the update.</p>
+<p>The calculation assumes constant acceleration throughout each step. Drag would change the speed curve and the midpoint argument. The integer proof also leaves floating-point rounding outside the model.</p>
+<nav><a href="/use-cases/math/">Math education · From making ten to leap years</a> <a href="/use-cases/web/">Web development · Can a booking form sell the last seat?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>12 · When does a function undo another? · AirR</title>
+  <meta name="description" content="For f: fn(A) -&gt; B and g: fn(B) -&gt; A, there are two round trips.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="12 · When does a function undo another? · AirR">
+  <meta property="og:description" content="For f: fn(A) -&gt; B and g: fn(B) -&gt; A, there are two round trips.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/12-inverses/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="12 · When does a function undo another? · AirR">
+  <meta name="twitter:description" content="For f: fn(A) -&gt; B and g: fn(B) -&gt; A, there are two round trips.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/12-inverses/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"12 · When does a function undo another? · AirR","url":"https://airr-lang.github.io/docs/proofs/12-inverses/","description":"For f: fn(A) -> B and g: fn(B) -> A, there are two round trips.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#find-the-unique-input-of-a-bijection">Find the unique input of a bijection</a> <a href="#read-an-equation-at-a-point">Read an equation at a point</a> <a href="#reverse-a-graph">Reverse a graph</a> <a href="#build-a-closure-by-intersection">Build a closure by intersection</a></aside><article><h1 id="when-does-a-function-undo-another">12 · When does a function undo another?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#bijection">Glossary</a> · Review <a href="/docs/proofs/11-functions/">graphs and function equality</a>. Checks run offline. The optional queries use strict proofs.</p>
+<p>For <code>f: fn(A) -&gt; B</code> and <code>g: fn(B) -&gt; A</code>, there are two round trips.</p>
+<table>
+<thead>
+<tr>
+<th>Equation</th>
+<th>Start with</th>
+<th>What it tells you about f</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>comp(g, f) == Function::id(A)</code></td>
+<td>An input a</td>
+<td>You can recover a from its output, so f is injective</td>
+</tr>
+<tr>
+<td><code>comp(f, g) == Function::id(B)</code></td>
+<td>An output b</td>
+<td>You can produce b from g(b), so f is surjective</td>
+</tr>
+</tbody>
+</table>
+<p>We will prove both claims, connect them to reversing a graph, then construct the smallest set closed under a function. These are selected results from sections 5.3 and 5.4 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap5.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>).</p>
+<h2 id="find-the-unique-input-of-a-bijection">Find the unique input of a bijection</h2>
+<p>A key step in Theorem 5.3.1 is to show that the reversed graph assigns exactly one value to each b. Surjectivity supplies a. Injectivity proves uniqueness.</p>
+<p><code>work/reverseUnique.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> reverseUnique&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B)
+    <span class="tok-keyword">requires</span> injective: forall |u: A, v: A| <span class="tok-function">f</span>(u) == <span class="tok-function">f</span>(v) -&gt; u == v
+    <span class="tok-keyword">requires</span> onto: forall |y: B| exists |x: A| <span class="tok-function">f</span>(x) == y
+    <span class="tok-keyword">ensures</span> forall |b: B| exists |a: A| <span class="tok-function">member</span>((b, a), <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f))) &amp;&amp;
+        forall |c: A| <span class="tok-function">member</span>((b, c), <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f))) -&gt; c == a
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">onto</span>(b))
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(hit)
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(edge)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">injective</span>(c, a, Eq::<span class="tok-function">trans</span>(edge, Eq::<span class="tok-function">symm</span>(hit))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/reverseUnique.airr</code></pre></figure><p>This proves a separate existence and uniqueness claim for each b. The book goes on to package these values into one inverse function. For the next proofs, g is given as a parameter.</p>
+<h2 id="read-an-equation-at-a-point">Read an equation at a point</h2>
+<p>In Theorem 5.3.3(2), the right inverse supplies both a witness and a proof. Use <code>congrFun(undo, b)</code> to evaluate the equation between functions at b.</p>
+<p><code>work/rightInverse.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_3_3_2&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; A)
+    <span class="tok-keyword">requires</span> undo: <span class="tok-function">comp</span>(f, g) == Function::<span class="tok-function">id</span>(B)
+    <span class="tok-keyword">ensures</span> forall |b: B| exists |a: A| <span class="tok-function">f</span>(a) == b
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">g</span>(b))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrFun</span>(undo, b))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/rightInverse.airr
+airr query goal work/rightInverse.airr:7:5 --json</code></pre></figure><p>The remaining goal is <code>f(g(b)) == b</code>. Try <code>exact(undo)</code>. That gives equality of two functions. Restore <a href="/theorems/#/congrFun"><code>congrFun</code></a> to obtain equality of their values.</p>
+<p>For Theorem 5.3.3(1), rewrite a and b backwards to <code>g(f(a))</code> and <code>g(f(b))</code>. The hypothesis <code>same</code> now makes the two sides identical.</p>
+<p><code>work/leftInverse.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_3_3_1&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; A)
+    <span class="tok-keyword">requires</span> undo: <span class="tok-function">comp</span>(g, f) == Function::<span class="tok-function">id</span>(A)
+    <span class="tok-keyword">ensures</span> forall |a: A, b: A| <span class="tok-function">f</span>(a) == <span class="tok-function">f</span>(b) -&gt; a == b
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">rw</span>(<span class="tok-function">congrFun</span>(undo, a).<span class="tok-function">symm</span>(), <span class="tok-function">congrFun</span>(undo, b).<span class="tok-function">symm</span>(), same)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/leftInverse.airr</code></pre></figure><h2 id="reverse-a-graph">Reverse a graph</h2>
+<p>Theorem 5.3.2 starts from a single set equality. In its first part the edge <code>(f(a), a)</code> belongs to the reversed graph because <code>f(a) == f(a)</code>. Moving it into the graph of g gives <code>g(f(a)) == a</code>. The second part moves an edge the other way. Keep the helper and both proofs together.</p>
+<p><code>work/backward.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> moveEdge&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(X: Set&lt;(A, B)&gt;, Y: Set&lt;(A, B)&gt;, p: (A, B))
+    <span class="tok-keyword">requires</span> same: X == Y
+    <span class="tok-keyword">requires</span> hit: <span class="tok-function">member</span>(p, Y)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(p, X)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(same)
+    <span class="tok-keyword">exact</span>(hit)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_3_2_1&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; A)
+    <span class="tok-keyword">requires</span> reverse: <span class="tok-function">graph</span>(g) == <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f))
+    <span class="tok-keyword">ensures</span> <span class="tok-function">comp</span>(g, f) == Function::<span class="tok-function">id</span>(A)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(funext)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">moveEdge</span>(B, A, <span class="tok-function">graph</span>(g), <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f)), (<span class="tok-function">f</span>(a), a), reverse, Eq::<span class="tok-function">refl</span>(<span class="tok-function">f</span>(a))))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_3_2_2&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; A)
+    <span class="tok-keyword">requires</span> reverse: <span class="tok-function">graph</span>(g) == <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f))
+    <span class="tok-keyword">ensures</span> <span class="tok-function">comp</span>(f, g) == Function::<span class="tok-function">id</span>(B)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(funext)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">moveEdge</span>(B, A, <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f)), <span class="tok-function">graph</span>(g), (b, <span class="tok-function">g</span>(b)), Eq::<span class="tok-function">symm</span>(reverse), Eq::<span class="tok-function">refl</span>(<span class="tok-function">g</span>(b))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/backward.airr</code></pre></figure><p>The helper uses no axioms. Each round trip uses <code>funext</code>, so its report lists <code>Quot.sound</code>.</p>
+<p>For the converse, Theorem 5.3.5, pick a pair p of type <code>(B, A)</code>. The forward implication starts with <code>g(p.0) == p.1</code>. Replacing the second coordinate turns the goal into the round trip from B. Use the other round trip for the reverse implication.</p>
+<p><code>work/twoSided.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_3_5&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; A)
+    <span class="tok-keyword">requires</span> left: <span class="tok-function">comp</span>(g, f) == Function::<span class="tok-function">id</span>(A)
+    <span class="tok-keyword">requires</span> right: <span class="tok-function">comp</span>(f, g) == Function::<span class="tok-function">id</span>(B)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">graph</span>(g) == <span class="tok-function">inv</span>(<span class="tok-function">graph</span>(f))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(forward)
+    <span class="tok-keyword">rw</span>(forward.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrFun</span>(right, p.<span class="tok-number">0</span>))
+    <span class="tok-keyword">intro</span>(back)
+    <span class="tok-keyword">rw</span>(back.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrFun</span>(left, p.<span class="tok-number">1</span>))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/twoSided.airr</code></pre></figure><p>Here set extensionality uses both <code>Quot.sound</code> and <code>propext</code>.</p>
+<h2 id="build-a-closure-by-intersection">Build a closure by intersection</h2>
+<p>Suppose B is a set of starting points and we can repeat a step f. Theorem 5.4.5 asks for the smallest set containing B that stays closed under this step. The family <code>closed_supersets(f, B)</code> contains every set D satisfying the two conditions inside the last implication. Take the intersection of that family.</p>
+<p><code>work/closure.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_4_5&lt;A: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; A, B: Set&lt;A&gt;)
+    <span class="tok-keyword">ensures</span> exists |C: Set&lt;A&gt;|
+        (<span class="tok-function">subset</span>(B, C) &amp;&amp; forall |x: A| <span class="tok-function">member</span>(x, C) -&gt; <span class="tok-function">member</span>(<span class="tok-function">f</span>(x), C)) &amp;&amp;
+        forall |D: Set&lt;A&gt;|
+            <span class="tok-function">subset</span>(B, D) &amp;&amp; (forall |y: A| <span class="tok-function">member</span>(y, D) -&gt; <span class="tok-function">member</span>(<span class="tok-function">f</span>(y), D)) -&gt;
+            <span class="tok-function">subset</span>(C, D)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">s_inter</span>(<span class="tok-function">closed_supersets</span>(f, B)))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(start)
+    <span class="tok-keyword">intro</span>(E)
+    <span class="tok-keyword">intro</span>(candidate)
+    includes: <span class="tok-function">subset</span>(B, E) := And::<span class="tok-function">left</span>(candidate)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">includes</span>(a, start))
+
+    <span class="tok-keyword">intro</span>(t)
+    <span class="tok-keyword">intro</span>(common)
+    <span class="tok-keyword">intro</span>(F)
+    <span class="tok-keyword">intro</span>(valid)
+    closed: forall |v: A| <span class="tok-function">member</span>(v, F) -&gt; <span class="tok-function">member</span>(<span class="tok-function">f</span>(v), F) := And::<span class="tok-function">right</span>(valid)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">closed</span>(t, <span class="tok-function">common</span>(F, valid)))
+
+    <span class="tok-keyword">intro</span>(D)
+    <span class="tok-keyword">intro</span>(eligible)
+    <span class="tok-keyword">intro</span>(z)
+    <span class="tok-keyword">intro</span>(every)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">every</span>(D, eligible))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/closure.airr
+airr query goal work/closure.airr:15:5 --json</code></pre></figure><p>The first goal at the query position is <code>member(a, E)</code>. Use the first half of <code>candidate</code> to move from B to E. Next prove closure in each candidate F by applying its closure rule to <code>common(F, valid)</code>. Finally, any point in the intersection belongs to D as soon as we supply <code>eligible</code>.</p>
+<p>Next, <a href="/docs/proofs/13-images/">see what happens to intersections and differences under a function</a>.</p>
+<nav><a href="/docs/proofs/11-functions/">11 · How do functions compose?</a> <a href="/docs/proofs/13-images/">13 · When do images preserve set operations?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

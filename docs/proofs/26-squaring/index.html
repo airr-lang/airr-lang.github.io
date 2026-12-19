@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>26 · Square the previous value · AirR</title>
+  <meta name="description" content="Start at 2. Square the number each time. The first five terms are 2, 4, 16, 256 and 65536. Exercise 6.3.16 of Daniel J. Velleman's How To Prove It with Lean (book license) asks…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="26 · Square the previous value · AirR">
+  <meta property="og:description" content="Start at 2. Square the number each time. The first five terms are 2, 4, 16, 256 and 65536. Exercise 6.3.16 of Daniel J. Velleman's How To Prove It with Lean (book license) asks…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/26-squaring/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="26 · Square the previous value · AirR">
+  <meta name="twitter:description" content="Start at 2. Square the number each time. The first five terms are 2, 4, 16, 256 and 65536. Exercise 6.3.16 of Daniel J. Velleman's How To Prove It with Lean (book license) asks…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/26-squaring/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"26 · Square the previous value · AirR","url":"https://airr-lang.github.io/docs/proofs/26-squaring/","description":"Start at 2. Square the number each time. The first five terms are 2, 4, 16, 256 and 65536. Exercise 6.3.16 of Daniel J. Velleman's How To Prove It with Lean (book license) asks…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#prove-the-exponent-rule">Prove the exponent rule</a> <a href="#apply-it-to-the-sequence">Apply it to the sequence</a></aside><article><h1 id="square-the-previous-value">26 · Square the previous value</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#nat-and-real">Glossary</a> · Review <a href="/docs/proofs/25-factorial/">predecessor recursion</a>. The checks run offline. Use the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a> for the query.</p>
+<p>Start at 2. Square the number each time. The first five terms are 2, 4, 16, 256 and 65536. Exercise 6.3.16 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks for a formula.</p>
+<p>Write the numbers as powers of two. Their exponents are 1, 2, 4, 8 and 16. This suggests that term n is <strong>2 raised to the power 2ⁿ</strong>, counting from n = 0.</p>
+<h2 id="prove-the-exponent-rule">Prove the exponent rule</h2>
+<p>We need the natural number version of the exponent law in Example 6.3.2. The book states the law for <a href="/docs/proofs/30-real-powers/">a real base</a>. Here the base a is a natural number.</p>
+<p>To show that adding exponents multiplies the powers, fix m and induct on n. Raising n by one adds one factor a on each side. Associativity puts the parentheses in the same place.</p>
+<p><code>work/exponents.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">addExponents</span>(a: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>|
+        <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m + n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m) * <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_zero</span>(m), <span class="tok-type">Nat</span>::<span class="tok-function">pow_zero</span>(a), <span class="tok-type">Nat</span>::<span class="tok-function">mul_one</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m)))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_succ</span>(m, k), <span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(a, m + k), ih,
+                <span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(a, k), <span class="tok-type">Nat</span>::<span class="tok-function">mul_assoc</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m), <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, k), a))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/exponents.airr</code></pre></figure><h2 id="apply-it-to-the-sequence">Apply it to the sequence</h2>
+<p>Both recursive calls use the same predecessor k. The loop computes the previous term once and multiplies that value by itself. In the proof, <code>nextSquare</code> exposes the two factors. The induction hypothesis replaces both. Doubling the exponent gives the sum needed by <code>addExponents</code>.</p>
+<p><code>work/squaring.part</code></p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">seq_6_3_16</span>(n: <span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span> {
+    <span class="tok-keyword">match</span> n {
+        Nat::zero =&gt; <span class="tok-number">2</span>,
+        Nat::<span class="tok-type">succ</span>(k) =&gt; <span class="tok-function">seq_6_3_16</span>(k) * <span class="tok-function">seq_6_3_16</span>(k),
+    }
+}
+
+<span class="tok-keyword">const</span> assert <span class="tok-function">seq_6_3_16</span>(<span class="tok-number">4</span>) == <span class="tok-number">65536</span>
+
+proof <span class="tok-keyword">fn</span> firstSquare()
+    ensures seq_6_3_16(<span class="tok-number">0</span>) == <span class="tok-number">2</span>
+{ Eq::refl(<span class="tok-number">2</span>) }
+
+proof <span class="tok-keyword">fn</span> nextSquare(k: Nat)
+    ensures seq_6_3_16(Nat::succ(k)) == <span class="tok-function">seq_6_3_16</span>(k) * <span class="tok-function">seq_6_3_16</span>(k)
+{ Eq::refl(<span class="tok-function">seq_6_3_16</span>(k) * <span class="tok-function">seq_6_3_16</span>(k)) }
+
+proof <span class="tok-keyword">fn</span> Exercise_6_3_16()
+    ensures forall |n: Nat| <span class="tok-function">seq_6_3_16</span>(n) == Nat::pow(<span class="tok-number">2</span>, Nat::pow(<span class="tok-number">2</span>, n))
+<span class="tok-type">by</span> {
+    intro(n)
+    induction(n) {
+        zero =&gt; {
+            <span class="tok-function">rw</span>(firstSquare, Nat::pow_zero(<span class="tok-number">2</span>), Nat::pow_one(<span class="tok-number">2</span>))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-function">rw</span>(<span class="tok-function">nextSquare</span>(k), ih, Nat::pow_succ(<span class="tok-number">2</span>, k), Nat::mul_two(Nat::pow(<span class="tok-number">2</span>, k)))
+            rw(<span class="tok-function">addExponents</span>(<span class="tok-number">2</span>, Nat::pow(<span class="tok-number">2</span>, k), Nat::pow(<span class="tok-number">2</span>, k)))
+        },
+    }
+}</code></pre></figure><p>End both files with a newline before combining them.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cat work/exponents.airr work/squaring.part &gt; work/squares.airr
+airr check --offline --proof-axioms=airr-strict --proof-report work/squares.airr
+airr query goal work/squares.airr:43:13 --json</code></pre></figure><p>At line 43 the left side is a power multiplied by itself. On the right, the exponent is <code>Nat::pow(2, k) + Nat::pow(2, k)</code>. Try replacing the last argument to <code>addExponents</code> with k. The rewrite needs an exact match for both summands. Restore <code>Nat::pow(2, k)</code>.</p>
+<p>Both computation rules, the exponent rule and the final proof pass with empty axiom lists.</p>
+<p>Next, <a href="/docs/proofs/27-factorial-growth/">find where the factorial catches up with any fixed base</a>.</p>
+<nav><a href="/docs/proofs/25-factorial/">25 · Use a recursive function in a proof</a> <a href="/docs/proofs/27-factorial-growth/">27 · Compare factorials with any fixed base</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Math education · From making ten to leap years · AirR</title>
+  <meta name="description" content="Seven of these ten circles are filled. How many are empty?">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Math education · From making ten to leap years · AirR">
+  <meta property="og:description" content="Seven of these ten circles are filled. How many are empty?">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/math/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Math education · From making ten to leap years · AirR">
+  <meta name="twitter:description" content="Seven of these ten circles are filled. How many are empty?">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/math/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Math education · From making ten to leap years · AirR","url":"https://airr-lang.github.io/use-cases/math/","description":"Seven of these ten circles are filled. How many are empty?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#how-many-more-make-ten">How many more make ten?</a> <a href="#you-write-the-rule">You write the rule</a> <a href="#an-agent-can-write-the-calculation">An agent can write the calculation</a> <a href="#airr-checks-the-rule">AirR checks the rule</a> <a href="#what-if-we-always-answer-three">What if we always answer three?</a> <a href="#share-candy">Share candy</a> <a href="#find-leap-years">Find leap years</a></aside><article><h1 id="math-education--from-making-ten-to-leap-years">Math education · From making ten to leap years</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<h2 id="how-many-more-make-ten">How many more make ten?</h2>
+<p>Seven of these ten circles are filled. How many are empty?</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>● ● ● ● ●
+● ● ○ ○ ○</code></pre></figure><p>Subtract to find the answer (<code>10 - 7 = 3</code>). Add to check it (<code>7 + 3 = 10</code>).</p>
+<h3 id="you-write-the-rule">You write the rule</h3>
+<p>You can give a coding agent just these three lines. The first names the function and says it takes an integer (<code>i64</code>) and returns one. The next two lines are its <strong>contract</strong>.</p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">missing</span>(filled: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= filled &amp;&amp; filled &lt;= <span class="tok-number">10</span>
+    <span class="tok-keyword">ensures</span> filled + <span class="tok-keyword">result</span> == <span class="tok-number">10</span></code></pre></figure><ul>
+<li><code>requires</code> says how many circles may already be filled. The count must be at least 0 <strong>and</strong> at most 10. AirR writes “and” as <code>&amp;&amp;</code>.</li>
+<li><code>ensures</code> says how to check the answer (<code>result</code>). The filled circles plus the empty ones must add up to ten. Read <code>==</code> as “equals.”</li>
+</ul>
+<h3 id="an-agent-can-write-the-calculation">An agent can write the calculation</h3>
+<p>The <strong>function body</strong> is the code between braces. Try sending the three lines above with this request.</p>
+<blockquote>
+<p>Write the body of <code>missing</code>. Keep my three lines unchanged. Save the completed function in <code>work/math.airr</code>, add <code>print(missing(7))</code> below it, and run <code>airr check --offline --vc=native --vc-report work/math.airr</code>.</p>
+</blockquote>
+<p>Here is one solution. You can also save it yourself as <code>work/math.airr</code>.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">missing</span>(filled: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+<span class="tok-type">    </span>requires <span class="tok-number">0</span> &lt;= filled &amp;&amp; filled &lt;= <span class="tok-number">10</span>
+    ensures filled + result == <span class="tok-number">10</span>
+{
+    <span class="tok-comment">// For the picture above, this gives 10 - 7.</span>
+    <span class="tok-number">10</span> - filled
+}
+
+print(<span class="tok-function">missing</span>(<span class="tok-number">7</span>))</code></pre></figure><h3 id="airr-checks-the-rule">AirR checks the rule</h3>
+<p>The first command checks the contract for all eleven starting counts, from 0 through 10. The second runs the example.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/math.airr
+airr run --offline work/math.airr</code></pre></figure><p>After the check report, you should see the number of empty circles.</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>3</code></pre></figure><h3 id="what-if-we-always-answer-three">What if we always answer three?</h3>
+<p>Replace <code>10 - filled</code> with <code>3</code>. That still gives the right answer for seven filled circles. Run the first command again.</p>
+<p>AirR reports <code>cannot prove ensures</code>. Look for <code>counterexample</code>, a case where the answer fails. With <code>filled=0</code>, coloring in three circles leaves seven empty.</p>
+<p>Restore <code>10 - filled</code>. Now try <code>print(missing(10))</code>. What should you see if every circle is already filled?</p>
+<h2 id="share-candy">Share candy</h2>
+<p>Five children share 17 candies. Give each child three and you have two left. Could you give everyone one more?</p>
+<p>You can describe a fair share without telling the agent to divide. The number left over is <code>total - kids * result</code>. Two rules pin down the answer.</p>
+<ul>
+<li>You have enough candy for everyone to get their share. The leftover count is at least zero.</li>
+<li>You cannot give everyone one more. Fewer than <code>kids</code> candies remain.</li>
+</ul>
+<p>Give the agent just the lines above the opening brace. In this solution, <code>/</code> divides whole numbers and drops the fractional part. The line <code>each := share(17, 5)</code> names the answer <code>each</code>.</p>
+<p><code>work/candy.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">share</span>(total: <span class="tok-type">i64</span>, kids: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> total &gt;= <span class="tok-number">0</span> &amp;&amp; kids &gt; <span class="tok-number">0</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">0</span> &lt;= total - kids * <span class="tok-keyword">result</span> &amp;&amp; total - kids * <span class="tok-keyword">result</span> &lt; kids
+{
+    total / kids
+}
+
+each := <span class="tok-function">share</span>(<span class="tok-number">17</span>, <span class="tok-number">5</span>)
+<span class="tok-function">print</span>(each)            <span class="tok-comment">// Candies per child.</span>
+<span class="tok-function">print</span>(<span class="tok-number">17</span> - <span class="tok-number">5</span> * each)   <span class="tok-comment">// Candies left in the bag.</span></code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/candy.airr
+airr run --offline work/candy.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>3
+2</code></pre></figure><p><strong>Try a mix-up.</strong> The operator <code>%</code> gives the remainder. Replace <code>total / kids</code> with <code>total % kids</code> and rerun the check. For 17 candies this would give each child two and leave seven in the bag. That's enough for another round. Which rule caught the mistake? Restore <code>total / kids</code>.</p>
+<h2 id="find-leap-years">Find leap years</h2>
+<p>Both 1900 and 2000 divide evenly by four. Only one had a February 29. Which one?</p>
+<p>Use the Gregorian calendar for the years 1900 through 2100. For a year ending in 00, check whether 400 divides it evenly. For any other year, check whether 4 divides it evenly.</p>
+<p>The answer is a <code>bool</code>, either <code>true</code> or <code>false</code>. Read the contract one line at a time.</p>
+<ul>
+<li><code>year % 400 == 0</code> means dividing by 400 leaves no remainder. The symbol <code>!=</code> means “does not equal.”</li>
+<li><code>A implies B</code> means “whenever A holds, B must hold.” In the second promise, <code>!result</code> means the answer must be false.</li>
+<li>In the body, <code>if</code> picks the test for century years and <code>else</code> handles all other years.</li>
+</ul>
+<p><code>work/leap.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">is_leap</span>(year: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">bool</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">1900</span> &lt;= year &amp;&amp; year &lt;= <span class="tok-number">2100</span>
+    <span class="tok-keyword">ensures</span> year % <span class="tok-number">400</span> == <span class="tok-number">0</span> <span class="tok-keyword">implies</span> <span class="tok-keyword">result</span>
+    <span class="tok-keyword">ensures</span> (year % <span class="tok-number">100</span> == <span class="tok-number">0</span> &amp;&amp; year % <span class="tok-number">400</span> != <span class="tok-number">0</span>) <span class="tok-keyword">implies</span> !<span class="tok-keyword">result</span>
+    <span class="tok-keyword">ensures</span> year % <span class="tok-number">100</span> != <span class="tok-number">0</span> <span class="tok-keyword">implies</span> (<span class="tok-keyword">result</span> == (year % <span class="tok-number">4</span> == <span class="tok-number">0</span>))
+{
+    <span class="tok-comment">// Century years have their own test.</span>
+    <span class="tok-keyword">if</span> year % <span class="tok-number">100</span> == <span class="tok-number">0</span> { year % <span class="tok-number">400</span> == <span class="tok-number">0</span> } <span class="tok-keyword">else</span> { year % <span class="tok-number">4</span> == <span class="tok-number">0</span> }
+}
+
+<span class="tok-function">print</span>(<span class="tok-function">is_leap</span>(<span class="tok-number">1900</span>))
+<span class="tok-function">print</span>(<span class="tok-function">is_leap</span>(<span class="tok-number">2000</span>))
+<span class="tok-function">print</span>(<span class="tok-function">is_leap</span>(<span class="tok-number">2024</span>))
+<span class="tok-function">print</span>(<span class="tok-function">is_leap</span>(<span class="tok-number">2025</span>))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/leap.airr
+airr run --offline work/leap.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>false
+true
+true
+false</code></pre></figure><p><strong>Try the four-year shortcut.</strong> Replace the entire <code>if</code> line with <code>year % 4 == 0</code> and check again. The shortcut gets 2000, 2024 and 2025 right. AirR finds the exception at 1900. Restore the original line and predict the answer for 2100.</p>
+<nav><a href="/use-cases/economics/">Economics · Can bread get dearer while a price index stays flat?</a> <a href="/use-cases/physics/">Physics · Why does a falling object travel too far in a simulation?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

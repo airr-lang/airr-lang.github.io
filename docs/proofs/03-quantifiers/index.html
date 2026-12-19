@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>03 · How do I prove something about every ticket? · AirR</title>
+  <meta name="description" content="Suppose the gate accepts no ticket. Can you prove that every ticket fails its check? Can you also work backward from the rule for each ticket to the claim that none gets through?">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="03 · How do I prove something about every ticket? · AirR">
+  <meta property="og:description" content="Suppose the gate accepts no ticket. Can you prove that every ticket fails its check? Can you also work backward from the rule for each ticket to the claim that none gets through?">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/03-quantifiers/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="03 · How do I prove something about every ticket? · AirR">
+  <meta name="twitter:description" content="Suppose the gate accepts no ticket. Can you prove that every ticket fails its check? Can you also work backward from the rule for each ticket to the claim that none gets through?">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/03-quantifiers/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"03 · How do I prove something about every ticket? · AirR","url":"https://airr-lang.github.io/docs/proofs/03-quantifiers/","description":"Suppose the gate accepts no ticket. Can you prove that every ticket fails its check? Can you also work backward from the rule for each ticket to the claim that none gets through?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#use-a-rule-at-one-value">Use a rule at one value</a> <a href="#give-a-witness">Give a witness</a> <a href="#prove-that-nobody-gets-through">Prove that nobody gets through</a> <a href="#carry-a-witness-through-a-rule">Carry a witness through a rule</a> <a href="#refute-a-universal-claim">Refute a universal claim</a> <a href="#let-the-witness-depend-on-the-input">Let the witness depend on the input</a> <a href="#show-that-exactly-one-ticket-passes">Show that exactly one ticket passes</a></aside><article><h1 id="how-do-i-prove-something-about-every-ticket">03 · How do I prove something about every ticket?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#quantifiers">Glossary</a> · Start with <a href="/docs/proofs/01-implications/">implication</a> and <a href="/docs/proofs/02-connectives/">equivalence</a>. All seven proofs run without Lean. The optional goal queries need the <code>query</code> feature.</p>
+<p>Suppose the gate accepts no ticket. Can you prove that <strong>every</strong> ticket fails its check? Can you also work backward from the rule for each ticket to the claim that none gets through?</p>
+<p>This is the first quantifier negation law in Chapter 2 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap2.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>). We'll build the proof from two small operations.</p>
+<h2 id="use-a-rule-at-one-value">Use a rule at one value</h2>
+<p>Let <code>T</code> stand for a type of tickets. A <strong>predicate</strong> <code>P: fn(T) -&gt; Prop</code> gives a statement for each ticket. Read <code>P(a)</code> as “ticket a passes”. The notation <code>forall |x: T| P(x)</code> says every ticket passes. Use that proof like a function.</p>
+<p>The bars introduce a name, just as in an AirR closure. The scope extends to the end of the current expression. In <code>forall |x: T| P(x) -&gt; Q(x)</code> both predicates refer to the same ticket. In <code>(forall |x: T| P(x)) -&gt; R</code> the premise is the entire rule. Write <code>forall |x: T, y: T|</code> to name two tickets in order.</p>
+<p><code>work/specialize.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> specializeAt&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>, a: T)
+    <span class="tok-keyword">requires</span> all: forall |x: T| <span class="tok-function">P</span>(x)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">P</span>(a)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(<span class="tok-function">all</span>(a))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/specialize.airr
+airr query goal work/specialize.airr:5:5 --json</code></pre></figure><p>Look for <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[]</code> in the report. The query shows the goal <code>P(a)</code> and suggests <code>exact(all(a))</code>. The variable <code>x</code> lives only inside the formula. The argument <code>a</code> supplies its value.</p>
+<p>Try <code>all(P)</code>. AirR reports <code>expected T, got fn(T) -&gt; Prop</code>. The rule needs a ticket. Restore <code>all(a)</code>.</p>
+<h2 id="give-a-witness">Give a witness</h2>
+<p>To show that some ticket passes, supply a ticket <strong>and</strong> evidence that this ticket passes. The ticket is called a witness.</p>
+<p><code>work/witness.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> exhibit&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>, a: T)
+    <span class="tok-keyword">requires</span> pa: <span class="tok-function">P</span>(a)
+    <span class="tok-keyword">ensures</span> exists |x: T| <span class="tok-function">P</span>(x)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(pa)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/witness.airr</code></pre></figure><p>Remove <code>exact(pa)</code> and check again. After you select <code>a</code>, the remaining goal is <code>P(a)</code>. Restore the line, or replace both steps with <code>exact(Exists::intro(a, pa))</code>.</p>
+<h2 id="prove-that-nobody-gets-through">Prove that nobody gets through</h2>
+<p>Read the two sides of the equivalence aloud. “There is no ticket that passes” puts the negation outside <code>exists</code>. “Every ticket fails” puts it inside <code>forall</code>.</p>
+<p><code>work/none.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> noneIff&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> !(exists |x: T| <span class="tok-function">P</span>(x)) &lt;-&gt; forall |x: T| !<span class="tok-function">P</span>(x)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(none)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(pa)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">none</span>(Exists::<span class="tok-keyword">intro</span>(a, pa)))
+
+    <span class="tok-keyword">intro</span>(every)
+    <span class="tok-keyword">intro</span>(some)
+    <span class="tok-keyword">apply</span>(Exists::elim, some)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(pb)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">every</span>(b, pb))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/none.airr
+airr query trace work/none.airr</code></pre></figure><p>Read the <code>before</code> and <code>after</code> goals for each step. The first step, <code>apply(Iff::intro)</code>, gives two directions to prove. Watch what happens to the same goal, <code>forall |x: T| !P(x)</code>, in each direction.</p>
+<p><strong>Forward.</strong> Assume <code>none</code>. To prove a universal statement, pick an arbitrary ticket with <code>intro(a)</code>. Assume it passes. Now <code>Exists::intro(a, pa)</code> gives exactly what <code>none</code> rules out.</p>
+<p><strong>Backward.</strong> Assume <code>every</code> and suppose some ticket passes. Use <code>apply(Exists::elim, some)</code> to prove the goal for an arbitrary witness and its evidence. The two introductions name these <code>b</code> and <code>pb</code>. Applying <code>every</code> to both yields <code>False</code>.</p>
+<p>There is a shortcut. Before <code>intro(b)</code>, the goal is exactly the type of <code>every</code>. AirR can check this local evidence even when the quantified goal is outside the scope of first-order lemma search.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr query suggest work/none.airr:13:5
+airr query try work/none.airr:13:5 'exact(every)'</code></pre></figure><p>To keep the shortcut, replace lines 13 through 15 together with <code>exact(every)</code>. The trial stops after that step. Leaving the next two lines in place would refer to a witness you no longer introduce. Run <code>airr check --offline work/none.airr</code> after saving.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intro(a)</code></td>
+<td><code>forall |x: T| !P(x)</code></td>
+<td><code>!P(a)</code></td>
+</tr>
+<tr>
+<td><code>intro(pa)</code></td>
+<td><code>!P(a)</code></td>
+<td><code>False</code></td>
+</tr>
+<tr>
+<td><code>apply(Exists::elim, some)</code></td>
+<td><code>False</code></td>
+<td><code>forall |x: T| !P(x)</code></td>
+</tr>
+<tr>
+<td><code>intro(b)</code></td>
+<td><code>forall |x: T| !P(x)</code></td>
+<td><code>!P(b)</code></td>
+</tr>
+<tr>
+<td><code>intro(pb)</code></td>
+<td><code>!P(b)</code></td>
+<td><code>False</code></td>
+</tr>
+<tr>
+<td><code>exact(every(b, pb))</code></td>
+<td><code>False</code></td>
+<td><code>no goals</code></td>
+</tr>
+</tbody>
+</table>
+<p>Notice the shortcut just after <code>apply(Exists::elim, some)</code>. The goal now matches <code>every</code> exactly. Replace the last three steps with <code>exact(every)</code> and run the trace again. Look for <code>[closed]</code> and <code>after  no goals</code>. You can also replace the last four steps of the original proof with <code>exact(Exists::elim(some, every))</code>.</p>
+<p>Try using <code>a</code> instead of <code>b</code> in the original last line. AirR reports <code>unknown proof declaration a</code>. The first direction has ended, so its arbitrary ticket is out of scope. Restore <code>b</code>.</p>
+<h2 id="carry-a-witness-through-a-rule">Carry a witness through a rule</h2>
+<p>Suppose every ticket that passes also opens the gate. If some ticket passes, show that some ticket opens the gate. Here <code>Q</code> is the second predicate.</p>
+<p><code>work/transfer.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> mapExists&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>, Q: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> step: forall |x: T| <span class="tok-function">P</span>(x) -&gt; <span class="tok-function">Q</span>(x)
+    <span class="tok-keyword">requires</span> some: exists |y: T| <span class="tok-function">P</span>(y)
+    <span class="tok-keyword">ensures</span> exists |z: T| <span class="tok-function">Q</span>(z)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, some)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(pa)
+    qa: <span class="tok-function">Q</span>(a) := <span class="tok-function">step</span>(a, pa)
+    <span class="tok-keyword">exact</span>(Exists::<span class="tok-keyword">intro</span>(a, qa))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/transfer.airr</code></pre></figure><p>The line <code>qa: Q(a) := step(a, pa)</code> applies the rule to the very ticket you obtained from <code>some</code>. The last line packages it with its new evidence. Outside this case you know that a suitable ticket exists. You cannot use the local name <code>a</code> there.</p>
+<h2 id="refute-a-universal-claim">Refute a universal claim</h2>
+<p>One failing ticket refutes “every ticket passes”. Inside the case, <code>all(a)</code> says that this ticket passes and <code>no_pa</code> rules that out.</p>
+<p><code>work/counterexample.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> counterexample&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> bad: exists |x: T| !<span class="tok-function">P</span>(x)
+    <span class="tok-keyword">ensures</span> !(forall |x: T| <span class="tok-function">P</span>(x))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(all)
+    <span class="tok-keyword">apply</span>(Exists::elim, bad)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(no_pa)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">no_pa</span>(<span class="tok-function">all</span>(a)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/counterexample.airr</code></pre></figure><p>This proves one direction of the second negation law. Going from a denial of <code>forall |x: T| P(x)</code> to a witness for <code>!P(x)</code> requires additional reasoning in general. See how to <a href="/docs/proofs/05-classical/#obtain-a-counterexample">obtain a counterexample</a> using proof by contradiction.</p>
+<h2 id="let-the-witness-depend-on-the-input">Let the witness depend on the input</h2>
+<p>For every natural number <code>n</code>, find a number equal to it. The order of the quantifiers lets you see the input before choosing the witness.</p>
+<p><code>work/numbers.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">sameNumber</span>()
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>| exists |m: <span class="tok-type">Nat</span>| m == n
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(k)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, k)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(k))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/numbers.airr</code></pre></figure><p>After <code>intro(k)</code>, choose <code>k</code> itself. The remaining goal is <code>k == k</code>. Try choosing <code>0</code> instead. You now need <code>0 == k</code>, and <code>Eq::refl(k)</code> cannot prove that for an arbitrary <code>k</code>. Put <code>k</code> back.</p>
+<h2 id="show-that-exactly-one-ticket-passes">Show that exactly one ticket passes</h2>
+<p>Suppose at least one ticket passes, and any two that pass must be equal. The last formula in Chapter 2 spells out what “exactly one” means. Find a passing ticket, then prove that every passing ticket equals the one you chose.</p>
+<p><code>work/unique.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> exactlyOne&lt;T: <span class="tok-type">Type</span>&gt;(P: <span class="tok-keyword">fn</span>(T) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> some: exists |x: T| <span class="tok-function">P</span>(x)
+    <span class="tok-keyword">requires</span> agree: forall |x: T, y: T| <span class="tok-function">P</span>(x) -&gt; <span class="tok-function">P</span>(y) -&gt; y == x
+    <span class="tok-keyword">ensures</span> exists |x: T| <span class="tok-function">P</span>(x) &amp;&amp; forall |y: T| <span class="tok-function">P</span>(y) -&gt; y == x
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, some)
+    <span class="tok-keyword">intro</span>(a, pa)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(pa)
+    <span class="tok-keyword">intro</span>(b, pb)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">agree</span>(a, b, pa, pb))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/unique.airr
+airr query goal work/unique.airr:11:5 --json</code></pre></figure><p>Use <code>intro(a, pa)</code> to name the ticket and its evidence in one step. It has the same effect as <code>intro(a)</code> followed by <code>intro(pa)</code>. The names follow the order of the binders in the goal.</p>
+<p>Stop after <code>exact(pa)</code> and keep the closing brace. AirR still asks for <code>forall |y: T| P(y) -&gt; y == a</code>. You have proved existence. For uniqueness, restore the last two steps. Give <code>agree</code> the two tickets first, then the evidence for each in the same order. The result is <code>b == a</code>.</p>
+<p>Next, <a href="/docs/proofs/04-sets/">choose a whole set as a witness</a> or learn how to <a href="/docs/topics/lean/#import-a-theorem-from-lean">import a proof from Lean</a>.</p>
+<nav><a href="/docs/proofs/02-connectives/">02 · How do I prove both directions of an equivalence?</a> <a href="/docs/proofs/04-sets/">04 · How do I prove that every set in a family is a subset of B?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

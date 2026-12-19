@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Is a missing key the same as JSON null? · AirR</title>
+  <meta name="description" content="Compare two ways of representing missing information. Give the note a JSON null value and leave the key missing out altogether.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Is a missing key the same as JSON null? · AirR">
+  <meta property="og:description" content="Compare two ways of representing missing information. Give the note a JSON null value and leave the key missing out altogether.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/json/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Is a missing key the same as JSON null? · AirR">
+  <meta name="twitter:description" content="Compare two ways of representing missing information. Give the note a JSON null value and leave the key missing out altogether.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/json/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Is a missing key the same as JSON null? · AirR","url":"https://airr-lang.github.io/docs/topics/json/","description":"Compare two ways of representing missing information. Give the note a JSON null value and leave the key missing out altogether.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#inspect-one-value">Inspect one value</a> <a href="#read-a-pipe">Read a pipe</a></aside><article><h1 id="is-a-missing-key-the-same-as-json-null">Is a missing key the same as JSON null?</h1>
+<p>After <a href="/docs/by-example/02-median/">02 · Median</a> · <a href="/docs/#setup">Core setup</a>. The modules below ship with AirR. You need no Python installation.</p>
+<p>Compare two ways of representing <a href="/docs/glossary/#missing-values">missing information</a>. Give the note a JSON <code>null</code> value and leave the key <code>missing</code> out altogether.</p>
+<p><code>work/order.json</code></p>
+<figure class="listing"><figcaption>json<span><button data-copy>Copy</button></span></figcaption><pre><code>{"shop":"Café","qty":2,"note":null}</code></pre></figure><p><code>work/json.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::python::prelude::*
+order := json.<span class="tok-function">loads</span>(<span class="tok-function">Path</span>(<span class="tok-string">"work/order.json"</span>).<span class="tok-function">read_text</span>()?)?
+<span class="tok-function">print</span>(order.<span class="tok-function">get</span>(<span class="tok-string">"missing"</span>))
+<span class="tok-function">print</span>(order.<span class="tok-function">get</span>(<span class="tok-string">"note"</span>))
+println!(<span class="tok-string">"{}"</span>, json.<span class="tok-function">dumps</span>(order, indent = <span class="tok-number">2</span>, sort_keys = <span class="tok-keyword">true</span>, ensure_ascii = <span class="tok-keyword">false</span>)?)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/json.airr
+airr build --offline work/json.airr -o work/show
+./work/show</code></pre></figure><p>Both programs print</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>None
+Some(Value(text = "null"))
+{
+  "note": null,
+  "qty": 2,
+  "shop": "Café"
+}</code></pre></figure><p><code>get</code> returns an option. A present key carries a JSON value, even when its text is <code>null</code>. The first <code>?</code> propagates a file read error and the second a parse error. Neither error becomes a missing key. The named arguments sort keys, indent by two spaces and preserve the accented letter. Try <code>ensure_ascii = true</code> and compare the serialized shop name.</p>
+<h2 id="inspect-one-value">Inspect one value</h2>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr repl --no-rc -e 'use std::python::prelude::*' \
+  -e 'order := json.loads(Path("work/order.json").read_text()?)?' \
+  -e 'order.get("note")'</code></pre></figure><p>The REPL shows <code>Some</code> with the text <code>&quot;null&quot;</code>. Remove the <code>note</code> key from the file and run the same command to get <code>None</code>. Restore the input.</p>
+<h2 id="read-a-pipe">Read a pipe</h2>
+<p>In a copy called <code>work/pipe.airr</code>, change only <code>Path(&quot;work/order.json&quot;).read_text()?</code> to <code>sys.stdin().read()?</code>. Run it as a script so standard input is available for the data.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/pipe.airr &lt; work/order.json
+printf '{\n]' | airr run --offline work/pipe.airr</code></pre></figure><p>The first command reproduces the order. The second should fail with <code>ResultError</code>. The AirR location points at the call that propagated the error. The parser's <code>line 2 column 1</code> points at <code>]</code> in the input, where an object key or a closing brace was expected.</p>
+<p>See the <a href="https://github.com/airr-lang/airr/blob/main/std/src/python/mod.airr">Python-style modules</a> and <a href="https://github.com/airr-lang/airr/blob/main/std/src/python/json.airr">JSON implementation</a>.</p>
+<nav><a href="/docs/topics/gradients/">Where should a sharded product add bias?</a> <a href="/docs/topics/kernels/">What happens to an incomplete tile?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

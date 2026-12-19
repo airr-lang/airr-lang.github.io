@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>AirR - A Proof-Directed Systems Programming Language for Heterogeneous Computing</title>
+  <meta name="description" content="Humans specify. Agents implement. AirR verifies. Rust speed without rewrite. Run AirR in WebAssembly, check proofs, and compare code with Rust and Lean.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="AirR - A Proof-Directed Systems Programming Language for Heterogeneous Computing">
+  <meta property="og:description" content="Humans specify. Agents implement. AirR verifies. Rust speed without rewrite. Run AirR in WebAssembly, check proofs, and compare code with Rust and Lean.">
+  <meta property="og:url" content="https://airr-lang.github.io/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="AirR - A Proof-Directed Systems Programming Language for Heterogeneous Computing">
+  <meta name="twitter:description" content="Humans specify. Agents implement. AirR verifies. Rust speed without rewrite. Run AirR in WebAssembly, check proofs, and compare code with Rust and Lean.">
+  <link rel="canonical" href="https://airr-lang.github.io/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/","description":"Humans specify. Agents implement. AirR verifies. Rust speed without rewrite. Run AirR in WebAssembly, check proofs, and compare code with Rust and Lean.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","alternateName":"AirR - A Proof-Directed Systems Programming Language for Heterogeneous Computing"}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>AirR A Proof-Directed Systems Programming Language for Heterogeneous Computing</h1>
+<p><strong>Humans specify. Agents implement. AirR verifies. Rust speed without rewrite.</strong></p>
+<h2><a href="/intro/">Math Proofs and Programming in a New Era — Lean 4 and AirR</a></h2><p>In the math world, people like to say: top-tier mathematicians propose conjectures, first-rate mathematicians prove them, and second-rate mathematicians solve exercises.</p>
+<p><a href="/zh/intro/">简体中文</a></p>
+<h2>Run and check AirR</h2>
+<p>Write code in your browser, verify its contracts with WebAssembly and inspect the generated Rust. This function calculates how many more items will make ten.</p>
+<pre><code>fn missing(filled: i64) -&gt; i64
+    requires 0 &lt;= filled &amp;&amp; filled &lt;= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</code></pre>
+<p><a href="/examples/proof/lower_bound.airr/">Explore binary search with loop invariants</a> or <a href="/docs/proofs/01-implications/">start the proof guide</a>.</p>
+<noscript>Enable JavaScript for the editor and interactive exercises. The guides and examples are available as HTML.</noscript></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

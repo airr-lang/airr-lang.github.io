@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>04 · How do I prove that every set in a family is a subset of B? · AirR</title>
+  <meta name="description" content="Imagine a festival with a guest list for each stage. The festival office has a master list B. If everyone on any stage list appears on the master list, how can we show that…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="04 · How do I prove that every set in a family is a subset of B? · AirR">
+  <meta property="og:description" content="Imagine a festival with a guest list for each stage. The festival office has a master list B. If everyone on any stage list appears on the master list, how can we show that…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/04-sets/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="04 · How do I prove that every set in a family is a subset of B? · AirR">
+  <meta name="twitter:description" content="Imagine a festival with a guest list for each stage. The festival office has a master list B. If everyone on any stage list appears on the master list, how can we show that…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/04-sets/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"04 · How do I prove that every set in a family is a subset of B? · AirR","url":"https://airr-lang.github.io/docs/proofs/04-sets/","description":"Imagine a festival with a guest list for each stage. The festival office has a master list B. If everyone on any stage list appears on the master list, how can we show that…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#use-a-subset-proof">Use a subset proof</a> <a href="#rule-out-one-side-of-a-union">Rule out one side of a union</a> <a href="#choose-a-set-as-the-witness">Choose a set as the witness</a> <a href="#prove-the-converse">Prove the converse</a> <a href="#use-the-intersection-of-a-family">Use the intersection of a family</a> <a href="#use-the-fact-that-two-lists-have-no-common-guest">Use the fact that two lists have no common guest</a> <a href="#move-an-exclusion-through-an-intersection">Move an exclusion through an intersection</a></aside><article><h1 id="how-do-i-prove-that-every-set-in-a-family-is-a-subset-of-b">04 · How do I prove that every set in a family is a subset of B?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#predicate">Glossary</a> · Start with <a href="/docs/proofs/03-quantifiers/">predicates and witnesses</a>. All seven proofs run offline without Lean. The goal queries need the <code>query</code> feature.</p>
+<p>Imagine a festival with a guest list for each stage. The festival office has a master list <code>B</code>. If everyone on any stage list appears on the master list, how can we show that <strong>each stage list</strong> is a subset of <code>B</code>?</p>
+<p>This is Example 3.3.5 in Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap3.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>). We'll first follow one guest through a pair of subset proofs.</p>
+<h2 id="use-a-subset-proof">Use a subset proof</h2>
+<p>Let <code>U</code> be the type of guests. A set of guests has type <code>Set&lt;U&gt;</code>. Here a set describes a membership condition. You can reason about it without enumerating any guests. Read <code>member(x, A)</code> as “guest x is on list A”. The claim <code>subset(A, B)</code> means <code>forall |x: U| member(x, A) -&gt; member(x, B)</code>.</p>
+<p><code>work/chainsets.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> through&lt;U: <span class="tok-type">Type</span>&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
+    <span class="tok-keyword">requires</span> ab: <span class="tok-function">subset</span>(A, B)
+    <span class="tok-keyword">requires</span> bc: <span class="tok-function">subset</span>(B, C)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(A, C)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    in_b: <span class="tok-function">member</span>(x, B) := <span class="tok-function">ab</span>(x, hx)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">bc</span>(x, in_b))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/chainsets.airr</code></pre></figure><p>The two introductions give you an arbitrary guest and evidence that the guest is on list A. Give both arguments to <code>ab</code>. The resulting proof <code>in_b</code> lets you use <code>bc</code> for the same guest. Look for <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[]</code> in the report.</p>
+<h2 id="rule-out-one-side-of-a-union">Rule out one side of a union</h2>
+<p>The meaning of membership tells you which proof step to use.</p>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>What membership proves</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>union(B, C)</code></td>
+<td>The guest is on B or C.</td>
+<td>Use <a href="/theorems/#/Or::elim"><code>Or::elim</code></a> to consider both cases.</td>
+</tr>
+<tr>
+<td><code>inter(B, C)</code></td>
+<td>The guest is on B and C.</td>
+<td>Use <a href="/theorems/#/And::left"><code>And::left</code></a> and <a href="/theorems/#/And::right"><code>And::right</code></a> to retrieve the two proofs.</td>
+</tr>
+<tr>
+<td><code>diff(B, C)</code></td>
+<td>The guest is on B and absent from C.</td>
+<td>Use <a href="/theorems/#/And::right"><code>And::right</code></a> to obtain a proof of <code>!member(x, C)</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>In an earlier example in Chapter 3, everyone on A is on B or C, and nobody on A is on B. Show that everyone on A is on C.</p>
+<p><code>work/union.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> onlyRight&lt;U: <span class="tok-type">Type</span>&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
+    <span class="tok-keyword">requires</span> either: <span class="tok-function">subset</span>(A, <span class="tok-function">union</span>(B, C))
+    <span class="tok-keyword">requires</span> outside: forall |x: U| <span class="tok-function">member</span>(x, A) -&gt; !<span class="tok-function">member</span>(x, B)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(A, C)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(Or::elim, <span class="tok-function">either</span>(x, hx))
+    <span class="tok-keyword">intro</span>(in_b)
+    <span class="tok-keyword">exact</span>(False::<span class="tok-function">elim</span>(<span class="tok-function">outside</span>(x, hx, in_b)))
+    <span class="tok-keyword">intro</span>(in_c)
+    <span class="tok-keyword">exact</span>(in_c)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/union.airr</code></pre></figure><p>In the first case, <code>outside(x, hx, in_b)</code> gives a contradiction. In the second, <code>in_c</code> proves the goal directly.</p>
+<h2 id="choose-a-set-as-the-witness">Choose a set as the witness</h2>
+<p>Write <code>F: Set&lt;Set&lt;U&gt;&gt;</code> for the family of stage lists. An element of <code>F</code> is a whole list. The union <code>s_union(F)</code> contains the guests on at least one of those lists. The power set <code>powerset(B)</code> contains every subset of <code>B</code>.</p>
+<p>Example 3.3.5 asks for <code>⋃₀ F ⊆ B → F ⊆ 𝒫 B</code>. Assume the union fits in B. Pick a list A from F. To prove A belongs to the power set of B, take a guest x on A and show that x is on B.</p>
+<p><code>work/family.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Example_3_3_5&lt;U: <span class="tok-type">Type</span>&gt;(B: Set&lt;U&gt;, F: Set&lt;Set&lt;U&gt;&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(<span class="tok-function">s_union</span>(F), B) -&gt; <span class="tok-function">subset</span>(F, <span class="tok-function">powerset</span>(B))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(h)
+    <span class="tok-keyword">intro</span>(A)
+    <span class="tok-keyword">intro</span>(hA)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(h, x)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, A)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(hA, hx))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/family.airr
+airr query trace work/family.airr</code></pre></figure><p>Read the introductions in pairs after <code>intro(h)</code>. The first pair gives a set <code>A</code> and proof <code>hA</code> that it belongs to <code>F</code>. The second gives a guest <code>x</code> and proof <code>hx</code> that the guest is on <code>A</code>. In the trace, follow the last three steps from <code>member(x, B)</code> to <code>no goals</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Goal after the step</th>
+<th>Why it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apply(h, x)</code></td>
+<td><code>exists |A: Set&lt;U&gt;| member(A, F) &amp;&amp; member(x, A)</code></td>
+<td>To use the bound, show that x belongs to the union.</td>
+</tr>
+<tr>
+<td><code>apply(Exists::intro, A)</code></td>
+<td><code>member(A, F) &amp;&amp; member(x, A)</code></td>
+<td>Choose A as the list that contains x.</td>
+</tr>
+<tr>
+<td><code>exact(And::intro(hA, hx))</code></td>
+<td><code>no goals</code></td>
+<td>Pair the evidence for the list and the guest.</td>
+</tr>
+</tbody>
+</table>
+<p>Try replacing <code>A</code> with <code>x</code> in <code>apply(Exists::intro, A)</code>. AirR reports <code>expected Set&lt;U&gt;, got U</code>. The witness must be a list. Try <code>B</code> instead. Its type fits, but now the last step needs <code>member(B, F)</code>. The master list need not be a stage list. Restore <code>A</code> so that <code>hA</code> proves exactly what you need.</p>
+<h2 id="prove-the-converse">Prove the converse</h2>
+<p>Suppose each stage list is a subset of B. A guest in the union comes with evidence that some list contains them. Open that evidence to find the list.</p>
+<p><code>work/converse.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> cover&lt;U: <span class="tok-type">Type</span>&gt;(B: Set&lt;U&gt;, F: Set&lt;Set&lt;U&gt;&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(F, <span class="tok-function">powerset</span>(B)) -&gt; <span class="tok-function">subset</span>(<span class="tok-function">s_union</span>(F), B)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(h)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(in_union)
+    <span class="tok-keyword">apply</span>(Exists::elim, in_union)
+    <span class="tok-keyword">intro</span>(A)
+    <span class="tok-keyword">intro</span>(pair)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">h</span>(A, And::<span class="tok-function">left</span>(pair), x, And::<span class="tok-function">right</span>(pair)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/converse.airr</code></pre></figure><p>The left part of <code>pair</code> shows that A belongs to F. Applying <code>h</code> to A and that evidence gives a proof of <code>subset(A, B)</code>. The last two arguments use this proof at x.</p>
+<h2 id="use-the-intersection-of-a-family">Use the intersection of a family</h2>
+<p>A guest in <code>s_inter(F)</code> is on <strong>every</strong> stage list. To use that fact, supply a list and evidence that it belongs to F.</p>
+<p><code>work/common.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> common&lt;U: <span class="tok-type">Type</span>&gt;(F: Set&lt;Set&lt;U&gt;&gt;)
+    <span class="tok-keyword">ensures</span> forall |A: Set&lt;U&gt;| <span class="tok-function">member</span>(A, F) -&gt; <span class="tok-function">subset</span>(<span class="tok-function">s_inter</span>(F), A)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(A)
+    <span class="tok-keyword">intro</span>(hA)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">hx</span>(A, hA))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/common.airr</code></pre></figure><p>Notice where <code>A</code> comes from. The statement says “for every list in F”, so the proof also works when F is empty. No step needs to find a list in an empty family.</p>
+<h2 id="use-the-fact-that-two-lists-have-no-common-guest">Use the fact that two lists have no common guest</h2>
+<p>In the book's variation on Example 3.4.1, A is a subset of B and nobody is on both C and D. A guest on A and C must be on B and absent from D. If the guest were on D as well, the guest would witness the very overlap that the premise rules out.</p>
+<p><code>work/intersection.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Like_Example_3_4_1&lt;U: <span class="tok-type">Type</span>&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;, D: Set&lt;U&gt;)
+    <span class="tok-keyword">requires</span> ab: <span class="tok-function">subset</span>(A, B)
+    <span class="tok-keyword">requires</span> separate: !(exists |c: U| <span class="tok-function">member</span>(c, <span class="tok-function">inter</span>(C, D)))
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(<span class="tok-function">inter</span>(A, C), <span class="tok-function">diff</span>(B, D))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(pair)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">ab</span>(x, And::<span class="tok-function">left</span>(pair)))
+    <span class="tok-keyword">intro</span>(in_d)
+    both: <span class="tok-function">member</span>(x, <span class="tok-function">inter</span>(C, D)) := And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">right</span>(pair), in_d)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">separate</span>(Exists::<span class="tok-keyword">intro</span>(x, both)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/intersection.airr</code></pre></figure><p>The last line supplies both the guest and the two membership proofs. Giving <code>separate</code> just <code>both</code> would leave out the witness.</p>
+<h2 id="move-an-exclusion-through-an-intersection">Move an exclusion through an intersection</h2>
+<p>Now try the membership step of Example 3.4.5. Does it matter whether we exclude C from B before or after intersecting with A? For each guest, prove the two membership tests are equivalent.</p>
+<p><code>work/diff.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> exclude&lt;U: <span class="tok-type">Type</span>&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
+    <span class="tok-keyword">ensures</span> forall |x: U| <span class="tok-function">member</span>(x, <span class="tok-function">inter</span>(A, <span class="tok-function">diff</span>(B, C))) &lt;-&gt;
+                             <span class="tok-function">member</span>(x, <span class="tok-function">diff</span>(<span class="tok-function">inter</span>(A, B), C))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(pair)
+    in_a: <span class="tok-function">member</span>(x, A) := And::<span class="tok-function">left</span>(pair)
+    rest: <span class="tok-function">member</span>(x, <span class="tok-function">diff</span>(B, C)) := And::<span class="tok-function">right</span>(pair)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(in_a, And::<span class="tok-function">left</span>(rest)))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(rest))
+
+    <span class="tok-keyword">intro</span>(other)
+    both: <span class="tok-function">member</span>(x, <span class="tok-function">inter</span>(A, B)) := And::<span class="tok-function">left</span>(other)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(both))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">right</span>(both), And::<span class="tok-function">right</span>(other)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/diff.airr</code></pre></figure><p>In the forward direction, separate the proof into <code>in_a</code> and <code>rest</code>. Rebuild the pair of memberships, then retrieve the exclusion from <code>rest</code>. In the reverse direction, split <code>both</code> and pair the evidence for B with the exclusion.</p>
+<p>The book asks for equality of the sets. This proof stops at the equivalence for every guest. Turning that equivalence into equality takes a further step called <a href="/docs/proofs/06-set-equality/#prove-equality-in-example-345">set extensionality</a>.</p>
+<p>Next, <a href="/docs/proofs/05-classical/">use classical logic</a> to finish the two negation laws and recover a missing membership proof.</p>
+<nav><a href="/docs/proofs/03-quantifiers/">03 · How do I prove something about every ticket?</a> <a href="/docs/proofs/05-classical/">05 · When does a proof need classical logic?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>30 · Raise a real number to a natural power · AirR</title>
+  <meta name="description" content="In repeated squaring the base was a natural number. Example 6.3.2 of Daniel J. Velleman's How To Prove It with Lean (license) asks for the exponent law for every real base.…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="30 · Raise a real number to a natural power · AirR">
+  <meta property="og:description" content="In repeated squaring the base was a natural number. Example 6.3.2 of Daniel J. Velleman's How To Prove It with Lean (license) asks for the exponent law for every real base.…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/30-real-powers/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="30 · Raise a real number to a natural power · AirR">
+  <meta name="twitter:description" content="In repeated squaring the base was a natural number. Example 6.3.2 of Daniel J. Velleman's How To Prove It with Lean (license) asks for the exponent law for every real base.…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/30-real-powers/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"30 · Raise a real number to a natural power · AirR","url":"https://airr-lang.github.io/docs/proofs/30-real-powers/","description":"In repeated squaring the base was a natural number. Example 6.3.2 of Daniel J. Velleman's How To Prove It with Lean (license) asks for the exponent law for every real base.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#reuse-the-proof-from-airr_math_with_lean">Reuse the proof from airr_math_with_lean</a> <a href="#use-the-same-power-law-for-real-bases">Use the same power law for real bases</a></aside><article><h1 id="raise-a-real-number-to-a-natural-power">30 · Raise a real number to a natural power</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#nat-and-real">Glossary</a> · Review <a href="/docs/proofs/29-real-numbers/">exact real arithmetic</a> and <a href="/docs/proofs/15-induction/">induction</a>. <a href="/docs/proofs/29-real-numbers/#import-mathlib">Import Mathlib</a> for checks. Goal queries require the <a href="/docs/proofs/29-real-numbers/#query-a-real-goal">offline package</a>.</p>
+<p>In <a href="/docs/proofs/26-squaring/">repeated squaring</a> the base was a natural number. Example 6.3.2 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">license</a>) asks for the exponent law for <strong>every real base</strong>. That includes negative numbers and zero.</p>
+<p>In <code>Real::pow(a, m + n)</code>, a is real and the exponent is natural. Fix a and m. Induct on n. At zero, the right side ends in a factor of one. At the next exponent, pull out one factor a on each side and reassociate the product.</p>
+<p><code>work/realpow.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> mathlib::Real
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Example_6_3_2</span>(a: Real, m: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>|
+        Real::<span class="tok-function">pow</span>(a, m + n) == Real::<span class="tok-function">pow</span>(a, m) * Real::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_zero</span>(m), Real::<span class="tok-function">pow_zero</span>(a), Real::<span class="tok-function">mul_one</span>(Real::<span class="tok-function">pow</span>(a, m)))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_succ</span>(m, k), Real::<span class="tok-function">pow_succ</span>(a, m + k), ih,
+                Real::<span class="tok-function">pow_succ</span>(a, k), Real::<span class="tok-function">mul_assoc</span>(Real::<span class="tok-function">pow</span>(a, m), Real::<span class="tok-function">pow</span>(a, k), a))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/realpow.airr
+airr query goal work/realpow.airr:13:13 --json</code></pre></figure><p>At line 13 the left exponent is <code>m + Nat::succ(k)</code>. The hypothesis <code>ih</code> only knows about <code>m + k</code>. The first rewrite moves the successor outside the sum. The second peels off the last factor. Now <code>ih</code> matches.</p>
+<p>Try changing m to type <code>Real</code>. The exponent still requires a natural number, so the checker rejects the sum. Restore <code>m: Nat</code>. The proof uses the same three axioms as the <a href="/docs/proofs/29-real-numbers/">previous page</a>.</p>
+<h2 id="reuse-the-proof-from-airr_math_with_lean">Reuse the proof from airr_math_with_lean</h2>
+<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math_with_lean/src/Mathlib/Basic/Real/Basic.airr">real number extension</a> specializes the <a href="/docs/topics/airr-math/#reuse-power-and-sum-laws">monoid power law</a> to real multiplication. Add this line under <code>[dependencies]</code> in <code>work/AirR.toml</code>, keeping the existing <code>mathlib</code> entry.</p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>airr_math_with_lean = { path = "../airr_math_with_lean", features = ["real"] }</code></pre></figure><p>Take both exponents equal to k. The last argument of <a href="/theorems/#/pow_add"><code>pow_add</code></a> selects k for the universally quantified n.</p>
+<p><code>work/double.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> mathlib::Real
+<span class="tok-keyword">use</span> airr_math_with_lean::Real::pow_add
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">square_power</span>(x: Real, k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> Real::<span class="tok-function">pow</span>(x, k + k) == Real::<span class="tok-function">pow</span>(x, k) * Real::<span class="tok-function">pow</span>(x, k)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(x, k, k)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/double.airr</code></pre></figure><p>Look for checked reports for <code>square_power</code> and <code>airr_math_with_lean.Mathlib.Basic.Real.Basic.pow_add</code>. The root project chooses the Mathlib source and the axiom policy.</p>
+<h2 id="use-the-same-power-law-for-real-bases">Use the same power law for real bases</h2>
+<p>To share the generic proof with <a href="/docs/topics/airr-math/#split-a-power-of-an-arbitrary-integer">natural and integer bases</a>,
+keep the two dependencies above and add the base package under <code>[dependencies]</code>.</p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>airr_math = { path = "../airr_math" }</code></pre></figure><p><code>work/monoid-real.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> mathlib::Real
+<span class="tok-keyword">use</span> airr_math::pow_add
+<span class="tok-keyword">use</span> airr_math_with_lean::Real::instMonoid
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">client</span>(a: Real, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> Real::<span class="tok-function">pow</span>(a, m + n) == Real::<span class="tok-function">pow</span>(a, m) * Real::<span class="tok-function">pow</span>(a, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/monoid-real.airr</code></pre></figure><p>The import of <code>Real::instMonoid</code> supplies the five real multiplication and
+power laws. The generic proof stays in <code>airr_math</code>. The report for <code>client</code>
+includes <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code> from the real library.</p>
+<p>Next, <a href="/docs/proofs/31-bernoulli/">bound a power by a linear expression</a>.</p>
+<nav><a href="/docs/proofs/29-real-numbers/">29 · Reason about a real number</a> <a href="/docs/proofs/31-bernoulli/">31 · Prove Bernoulli's inequality</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

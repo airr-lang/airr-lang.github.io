@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>09 · When is a minimal element also a least element? · AirR</title>
+  <meta name="description" content="Order a collection of sets by inclusion. In the collection consisting of {1} and {2}, both are minimal. Neither is contained in the other, so there is no least element. Add the…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="09 · When is a minimal element also a least element? · AirR">
+  <meta property="og:description" content="Order a collection of sets by inclusion. In the collection consisting of {1} and {2}, both are minimal. Neither is contained in the other, so there is no least element. Add the…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/09-orders/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="09 · When is a minimal element also a least element? · AirR">
+  <meta name="twitter:description" content="Order a collection of sets by inclusion. In the collection consisting of {1} and {2}, both are minimal. Neither is contained in the other, so there is no least element. Add the…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/09-orders/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"09 · When is a minimal element also a least element? · AirR","url":"https://airr-lang.github.io/docs/proofs/09-orders/","description":"Order a collection of sets by inclusion. In the collection consisting of {1} and {2}, both are minimal. Neither is contained in the other, so there is no least element. Add the…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#recognize-three-kinds-of-relations">Recognize three kinds of relations</a> <a href="#reflexivity">Reflexivity</a> <a href="#symmetry">Symmetry</a> <a href="#transitivity">Transitivity</a> <a href="#prove-that-a-least-element-is-unique">Prove that a least element is unique</a> <a href="#prove-that-the-least-element-is-the-only-minimal-element">Prove that the least element is the only minimal element</a> <a href="#use-comparability-in-a-total-order">Use comparability in a total order</a></aside><article><h1 id="when-is-a-minimal-element-also-a-least-element">09 · When is a minimal element also a least element?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#order">Glossary</a> · Start with <a href="/docs/proofs/08-relations/">relations</a>. All checks run offline. The optional goal query needs the <code>query</code> feature.</p>
+<p>Order a collection of sets by inclusion. In the collection consisting of {1} and {2}, both are minimal. Neither is contained in the other, so there is no least element. Add the empty set and it becomes the least element.</p>
+<p>We will see which order properties explain this difference. The examples follow Theorems 4.3.4 and 4.4.6 in Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap4.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>).</p>
+<h2 id="recognize-three-kinds-of-relations">Recognize three kinds of relations</h2>
+<p>Read <code>R(x, y)</code> as “x is related to y”. Both inputs have the same type. The associated set of ordered pairs is <code>extension(R)</code>.</p>
+<h3 id="reflexivity">Reflexivity</h3>
+<p>A reflexive relation contains the whole diagonal. The right side below expands inclusion of the diagonal into a rule for every pair p. When its two coordinates agree, we can use reflexivity. Conversely, try the rule on <code>(x, x)</code>.</p>
+<p><code>work/reflRel.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_3_4_1&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> (forall |x: A| <span class="tok-function">R</span>(x, x)) &lt;-&gt;
+        forall |p: (A, A)| p.<span class="tok-number">0</span> == p.<span class="tok-number">1</span> -&gt; <span class="tok-function">R</span>(p.<span class="tok-number">0</span>, p.<span class="tok-number">1</span>)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(refl)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">rw</span>(same)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">refl</span>(p.<span class="tok-number">1</span>))
+
+    <span class="tok-keyword">intro</span>(diagonal)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">diagonal</span>((x, x), Eq::<span class="tok-function">refl</span>(x)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/reflRel.airr</code></pre></figure><h3 id="symmetry">Symmetry</h3>
+<p>A symmetric relation agrees with its inverse. For the forward direction, prove set equality by reversing the two coordinates. For the reverse direction, we will need to move an edge between two equal sets. Put the helper and the main proof in the same file.</p>
+<p><code>work/symmRel.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> transfer&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;(A, A)&gt;, T: Set&lt;(A, A)&gt;, p: (A, A))
+    <span class="tok-keyword">requires</span> same: S == T
+    <span class="tok-keyword">requires</span> edge: <span class="tok-function">member</span>(p, S)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(p, T)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(same.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">exact</span>(edge)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_3_4_2&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> (forall |x: A, y: A| <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x)) &lt;-&gt;
+        <span class="tok-function">extension</span>(R) == <span class="tok-function">inv</span>(<span class="tok-function">extension</span>(R))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(symmetric)
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">exact</span>(Iff::<span class="tok-keyword">intro</span>(<span class="tok-function">symmetric</span>(p.<span class="tok-number">0</span>, p.<span class="tok-number">1</span>), <span class="tok-function">symmetric</span>(p.<span class="tok-number">1</span>, p.<span class="tok-number">0</span>)))
+
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(h)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">transfer</span>(A, <span class="tok-function">extension</span>(R), <span class="tok-function">inv</span>(<span class="tok-function">extension</span>(R)), (a, b), same, h))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/symmRel.airr</code></pre></figure><p>The helper takes the type A as its first argument. In the final line, <code>same</code> identifies the two sets, and h provides the edge in the first one. Reading that edge in the inverse gives <code>R(b, a)</code>. The helper needs no axioms. The main proof uses <code>Set::ext</code>, so its report lists <code>Quot.sound</code> and <code>propext</code>.</p>
+<h3 id="transitivity">Transitivity</h3>
+<p>Transitivity lets us replace two consecutive edges by one. In set language, the composite of the relation with itself must be a subset of the original relation.</p>
+<p><code>work/transRel.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_3_4_3&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> (forall |x: A, y: A, z: A|
+        <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &lt;-&gt;
+        <span class="tok-function">subset</span>(<span class="tok-function">comp</span>(<span class="tok-function">extension</span>(R), <span class="tok-function">extension</span>(R)), <span class="tok-function">extension</span>(R))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(trans)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">intro</span>(path)
+    <span class="tok-keyword">apply</span>(Exists::elim, path)
+    <span class="tok-keyword">intro</span>(mid)
+    <span class="tok-keyword">intro</span>(edges)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(p.<span class="tok-number">0</span>, mid, p.<span class="tok-number">1</span>, And::<span class="tok-function">left</span>(edges), And::<span class="tok-function">right</span>(edges)))
+
+    <span class="tok-keyword">intro</span>(shortcut)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(first)
+    <span class="tok-keyword">intro</span>(second)
+    <span class="tok-keyword">apply</span>(shortcut, (a, c))
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, b)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(first, second))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/transRel.airr</code></pre></figure><p>The forward direction opens the intermediate witness. The reverse direction supplies it. We never need to prove that two sets are equal.</p>
+<h2 id="prove-that-a-least-element-is-unique">Prove that a least element is unique</h2>
+<p>For a partial order, read R as “less than or equal to”. The premise <code>order</code> groups three rules as <code>reflexive &amp;&amp; (transitive &amp;&amp; antisymmetric)</code>. A least element belongs to B and is below every member of B.</p>
+<p><code>work/oneLeast.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_4_6_1&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, B: Set&lt;A&gt;, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">requires</span> least: <span class="tok-function">member</span>(b, B) &amp;&amp; forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; <span class="tok-function">R</span>(b, x)
+    <span class="tok-keyword">ensures</span> forall |c: A|
+        <span class="tok-function">member</span>(c, B) &amp;&amp; (forall |y: A| <span class="tok-function">member</span>(y, B) -&gt; <span class="tok-function">R</span>(c, y)) -&gt; b == c
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(other)
+    anti: forall |u: A, v: A|
+        <span class="tok-function">R</span>(u, v) -&gt; <span class="tok-function">R</span>(v, u) -&gt; u == v := And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(order))
+    from_b: forall |t: A| <span class="tok-function">member</span>(t, B) -&gt; <span class="tok-function">R</span>(b, t) := And::<span class="tok-function">right</span>(least)
+    from_c: forall |t: A| <span class="tok-function">member</span>(t, B) -&gt; <span class="tok-function">R</span>(c, t) := And::<span class="tok-function">right</span>(other)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">anti</span>(b, c, <span class="tok-function">from_b</span>(c, And::<span class="tok-function">left</span>(other)), <span class="tok-function">from_c</span>(b, And::<span class="tok-function">left</span>(least))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/oneLeast.airr
+airr query goal work/oneLeast.airr:17:5 --json</code></pre></figure><p>The remaining goal is <code>b == c</code>. Antisymmetry needs both comparisons. Since c belongs to B, <code>from_b</code> gives <code>R(b, c)</code>. Since b belongs to B, <code>from_c</code> gives <code>R(c, b)</code>. Try exchanging the two membership proofs. Each comparison needs evidence about its own second argument.</p>
+<h2 id="prove-that-the-least-element-is-the-only-minimal-element">Prove that the least element is the only minimal element</h2>
+<p>An element is minimal when it belongs to B and no <strong>distinct</strong> member of B is below it. First suppose a is below the least element b. Antisymmetry forces a and b to coincide. Then suppose c is minimal and distinct from b. Now b itself is a witness against minimality of c.</p>
+<p><code>work/minimal.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_4_6_2&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, B: Set&lt;A&gt;, b: A)
+    <span class="tok-keyword">requires</span> order: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)
+    <span class="tok-keyword">requires</span> least: <span class="tok-function">member</span>(b, B) &amp;&amp; forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; <span class="tok-function">R</span>(b, x)
+    <span class="tok-keyword">ensures</span> (<span class="tok-function">member</span>(b, B) &amp;&amp; !(exists |x: A|
+        <span class="tok-function">member</span>(x, B) &amp;&amp; (<span class="tok-function">R</span>(x, b) &amp;&amp; !(x == b)))) &amp;&amp;
+        forall |c: A| <span class="tok-function">member</span>(c, B) &amp;&amp; !(exists |y: A|
+            <span class="tok-function">member</span>(y, B) &amp;&amp; (<span class="tok-function">R</span>(y, c) &amp;&amp; !(y == c))) -&gt; b == c
+<span class="tok-keyword">by</span> {
+    from_b: forall |t: A| <span class="tok-function">member</span>(t, B) -&gt; <span class="tok-function">R</span>(b, t) := And::<span class="tok-function">right</span>(least)
+    in_b: <span class="tok-function">member</span>(b, B) := And::<span class="tok-function">left</span>(least)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(in_b)
+    <span class="tok-keyword">intro</span>(smaller)
+    <span class="tok-keyword">apply</span>(Exists::elim, smaller)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(hit)
+    anti: forall |u: A, v: A|
+        <span class="tok-function">R</span>(u, v) -&gt; <span class="tok-function">R</span>(v, u) -&gt; u == v := And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(order))
+    before: <span class="tok-function">R</span>(a, b) := And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(hit))
+    different: !(a == b) := And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(hit))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">different</span>(<span class="tok-function">anti</span>(a, b, before, <span class="tok-function">from_b</span>(a, And::<span class="tok-function">left</span>(hit)))))
+
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(min_c)
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(distinct)
+    none: !(exists |z: A| <span class="tok-function">member</span>(z, B) &amp;&amp; (<span class="tok-function">R</span>(z, c) &amp;&amp; !(z == c))) := And::<span class="tok-function">right</span>(min_c)
+    <span class="tok-keyword">apply</span>(none)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, b)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(in_b, And::<span class="tok-keyword">intro</span>(<span class="tok-function">from_b</span>(c, And::<span class="tok-function">left</span>(min_c)), distinct)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/minimal.airr</code></pre></figure><p>The second argument uses proof by contradiction to obtain equality. The report lists <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>. The first argument uses the order axioms given as premises.</p>
+<h2 id="use-comparability-in-a-total-order">Use comparability in a total order</h2>
+<p>A total order adds a comparison for every pair. Compare the minimal element b with an arbitrary member y. The forward case immediately gives the result. In the other case, <code>R(y, b)</code>, assuming that <code>R(b, y)</code> fails makes y a distinct predecessor. If y equalled b, reflexivity would contradict that assumption.</p>
+<p><code>work/total.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_4_6_3&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>, B: Set&lt;A&gt;, b: A)
+    <span class="tok-keyword">requires</span> total: ((forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z)) &amp;&amp;
+         forall |x: A, y: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x) -&gt; x == y)) &amp;&amp;
+        forall |x: A, y: A| <span class="tok-function">R</span>(x, y) || <span class="tok-function">R</span>(y, x)
+    <span class="tok-keyword">requires</span> minimal: <span class="tok-function">member</span>(b, B) &amp;&amp; !(exists |x: A|
+        <span class="tok-function">member</span>(x, B) &amp;&amp; (<span class="tok-function">R</span>(x, b) &amp;&amp; !(x == b)))
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(b, B) &amp;&amp; forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; <span class="tok-function">R</span>(b, x)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(minimal))
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(in_y)
+    compare: forall |u: A, v: A| <span class="tok-function">R</span>(u, v) || <span class="tok-function">R</span>(v, u) := And::<span class="tok-function">right</span>(total)
+    <span class="tok-keyword">apply</span>(Or::elim, <span class="tok-function">compare</span>(b, y))
+    <span class="tok-keyword">intro</span>(forward)
+    <span class="tok-keyword">exact</span>(forward)
+    <span class="tok-keyword">intro</span>(back)
+    <span class="tok-keyword">apply</span>(Classical::byContradiction)
+    <span class="tok-keyword">intro</span>(no)
+    none: !(exists |t: A| <span class="tok-function">member</span>(t, B) &amp;&amp; (<span class="tok-function">R</span>(t, b) &amp;&amp; !(t == b))) := And::<span class="tok-function">right</span>(minimal)
+    <span class="tok-keyword">apply</span>(none)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, y)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(in_y)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(back)
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">apply</span>(no)
+    <span class="tok-keyword">rw</span>(same)
+    refl: forall |z: A| <span class="tok-function">R</span>(z, z) := And::<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(total))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">refl</span>(b))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/total.airr</code></pre></figure><p>The last two proofs use classical logic. Dropping the comparison premise would let the two singleton sets from the opening example back in.</p>
+<p>Next, <a href="/docs/proofs/10-partitions/">build a partition from an equivalence relation</a>.</p>
+<nav><a href="/docs/proofs/08-relations/">08 · How do I reverse and compose relations?</a> <a href="/docs/proofs/10-partitions/">10 · Why do equivalence classes form a partition?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

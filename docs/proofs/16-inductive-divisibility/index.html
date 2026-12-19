@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>16 · How do I update a divisibility witness? · AirR</title>
+  <meta name="description" content="Exercise 6.1.9a and the natural number version of Example 6.1.2 in Daniel J. Velleman's How To Prove It with Lean (book license) both ask us to prove divisibility for every n.…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="16 · How do I update a divisibility witness? · AirR">
+  <meta property="og:description" content="Exercise 6.1.9a and the natural number version of Example 6.1.2 in Daniel J. Velleman's How To Prove It with Lean (book license) both ask us to prove divisibility for every n.…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/16-inductive-divisibility/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="16 · How do I update a divisibility witness? · AirR">
+  <meta name="twitter:description" content="Exercise 6.1.9a and the natural number version of Example 6.1.2 in Daniel J. Velleman's How To Prove It with Lean (book license) both ask us to prove divisibility for every n.…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/16-inductive-divisibility/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"16 · How do I update a divisibility witness? · AirR","url":"https://airr-lang.github.io/docs/proofs/16-inductive-divisibility/","description":"Exercise 6.1.9a and the natural number version of Example 6.1.2 in Daniel J. Velleman's How To Prove It with Lean (book license) both ask us to prove divisibility for every n.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#two-divides-the-square-plus-the-input">Two divides the square plus the input</a> <a href="#three-divides-the-cube-plus-twice-the-input">Three divides the cube plus twice the input</a></aside><article><h1 id="how-do-i-update-a-divisibility-witness">16 · How do I update a divisibility witness?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#witness">Glossary</a> · Review <a href="/docs/proofs/15-induction/">induction</a> and <a href="/docs/proofs/07-divisibility/">divisibility</a>. The checks run offline. For optional queries use the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>Exercise 6.1.9a and the natural number version of Example 6.1.2 in Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) both ask us to prove divisibility for every n. A useful first question is how much the expression grows from k to k + 1.</p>
+<h2 id="two-divides-the-square-plus-the-input">Two divides the square plus the input</h2>
+<p>Suppose k² + k = 2a. The next expression is larger by 2(k + 1), so the new witness is a + (k + 1).</p>
+<p><code>work/evenSquare.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Exercise_6_1_9a</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> exists |a: <span class="tok-type">Nat</span>| <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(n, <span class="tok-number">2</span>) + n == <span class="tok-number">2</span> * a
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow_two</span>(n))
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-number">0</span>)
+            <span class="tok-function">simp_only</span>()
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">apply</span>(Exists::elim, ih)
+            <span class="tok-keyword">intro</span>(a)
+            <span class="tok-keyword">intro</span>(ha)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a + <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), k), <span class="tok-type">Nat</span>::<span class="tok-function">succ_mul</span>(k, k), ha)
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_add</span>(<span class="tok-number">2</span>, a, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)), <span class="tok-type">Nat</span>::<span class="tok-function">two_mul</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(<span class="tok-number">2</span> * a, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/evenSquare.airr
+airr query goal work/evenSquare.airr:14:13 --json</code></pre></figure><p>At line 14, <code>ha</code> says <code>k * k + k == 2 * a</code>. The two successor multiplication rules expose that expression in the new goal. After substituting <code>ha</code>, distribute the two on the right and group the last two summands. The report shows <code>&quot;used&quot;:[]</code> for the proof, including <code>Nat.pow_two</code>.</p>
+<p>Try using a as the new witness. It accounts for the old expression only. Restore <code>a + Nat::succ(k)</code> so the right side also includes the increase.</p>
+<h2 id="three-divides-the-cube-plus-twice-the-input">Three divides the cube plus twice the input</h2>
+<p>The cube grows by three copies of k² + k, plus one. Twice the input grows by two. Together the change is 3(k² + k + 1). If the old witness was a, the next one is a + k² + k + 1.</p>
+<p>Keep the four declarations together. The first exposes 3 as a successor for the power rule. The second expands a triple. The third computes the increase in the cube by distributing multiplication and moving the last k next to the first square.</p>
+<p><code>work/cubeDiv.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">three</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-number">3</span> == <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span>)
+<span class="tok-keyword">by</span> {
+    <span class="tok-function">simp_only</span>()
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">triple</span>(t: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span>) * t == t + t + t
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_mul</span>(<span class="tok-number">2</span>, t), <span class="tok-type">Nat</span>::<span class="tok-function">two_mul</span>(t))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">cubeNext</span>(k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) * <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) * <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) ==
+        k * k * k + (k * k + k) + (k * k + k) + (k * k + k) + <span class="tok-number">1</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), k), <span class="tok-type">Nat</span>::<span class="tok-function">succ_mul</span>(k, k))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_mul</span>(k * k + k, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(k * k + k, k), <span class="tok-type">Nat</span>::<span class="tok-function">add_mul</span>(k * k, k, k))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k), k), <span class="tok-type">Nat</span>::<span class="tok-function">succ_mul</span>(k, k))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(k * k * k + k * k + (k * k + k), k * k + k, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)).<span class="tok-function">symm</span>())
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_eq_add_one</span>(k))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(k * k * k + k * k + (k * k + k) + (k * k + k), k, <span class="tok-number">1</span>).<span class="tok-function">symm</span>())
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_right_comm</span>(k * k * k + k * k + (k * k + k), k * k + k, k))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_right_comm</span>(k * k * k + k * k, k * k + k, k))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(k * k * k, k * k, k))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Like_Example_6_1_2</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> exists |a: <span class="tok-type">Nat</span>| <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(n, <span class="tok-number">3</span>) + <span class="tok-number">2</span> * n == <span class="tok-number">3</span> * a
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(three, <span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(n, <span class="tok-number">2</span>), <span class="tok-type">Nat</span>::<span class="tok-function">pow_two</span>(n))
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-number">0</span>)
+            <span class="tok-function">simp_only</span>()
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">apply</span>(Exists::elim, ih)
+            <span class="tok-keyword">intro</span>(a)
+            <span class="tok-keyword">intro</span>(ha)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(a + (k * k + k)))
+            <span class="tok-keyword">rw</span>(<span class="tok-function">cubeNext</span>(k), <span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-number">2</span>, k))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_add_add_comm</span>(k * k * k + (k * k + k) + (k * k + k) + (k * k + k),
+                <span class="tok-number">1</span>, <span class="tok-number">2</span> * k, <span class="tok-number">2</span>))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(k * k * k, k * k + k, k * k + k))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(k * k * k, (k * k + k) + (k * k + k), k * k + k))
+            <span class="tok-keyword">rw</span>(<span class="tok-function">triple</span>(k * k + k).<span class="tok-function">symm</span>())
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_right_comm</span>(k * k * k, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span>) * (k * k + k), <span class="tok-number">2</span> * k), ha)
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span>), a + (k * k + k)))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_add</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span>), a, k * k + k))
+            <span class="tok-function">simp_only</span>()
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/cubeDiv.airr
+airr query goal work/cubeDiv.airr:43:13 --json</code></pre></figure><p>At the query position the witness has already been chosen. Read the remaining steps in three groups.</p>
+<ol>
+<li>Expand the cube and twice the input. Move the extra one next to the extra two.</li>
+<li>Collect the three copies of k² + k. Use <code>triple</code> backwards. Move twice k next to the old cube and substitute <code>ha</code>.</li>
+<li>Expand three times the new witness. <code>simp_only()</code> computes the small constants.</li>
+</ol>
+<p>All four proofs have empty axiom lists.</p>
+<p>Next, <a href="/docs/proofs/17-minimal-elements/">find a minimal element by induction</a>.</p>
+<nav><a href="/docs/proofs/15-induction/">15 · What changes in the successor case?</a> <a href="/docs/proofs/17-minimal-elements/">17 · Which set should the induction hypothesis cover?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

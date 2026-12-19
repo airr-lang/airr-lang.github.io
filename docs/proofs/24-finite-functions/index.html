@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>24 · Why must an injection hit every member of a finite closed set? · AirR</title>
+  <meta name="description" content="The last function exercise in section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license), Like_Exercise_6_2_16, gives an injective function f from A to A.…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="24 · Why must an injection hit every member of a finite closed set? · AirR">
+  <meta property="og:description" content="The last function exercise in section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license), Like_Exercise_6_2_16, gives an injective function f from A to A.…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/24-finite-functions/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="24 · Why must an injection hit every member of a finite closed set? · AirR">
+  <meta name="twitter:description" content="The last function exercise in section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license), Like_Exercise_6_2_16, gives an injective function f from A to A.…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/24-finite-functions/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"24 · Why must an injection hit every member of a finite closed set? · AirR","url":"https://airr-lang.github.io/docs/proofs/24-finite-functions/","description":"The last function exercise in section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license), Like_Exercise_6_2_16, gives an injective function f from A to A.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#remove-the-output-that-seems-to-be-missing">Remove the output that seems to be missing</a> <a href="#check-the-proof">Check the proof</a></aside><article><h1 id="why-must-an-injection-hit-every-member-of-a-finite-closed-set">24 · Why must an injection hit every member of a finite closed set?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#bijection">Glossary</a> · Keep <code>work/counting.airr</code> from <a href="/docs/proofs/19-counting/">counting</a>. Review <a href="/docs/proofs/11-functions/">injections</a> and <a href="/docs/proofs/12-inverses/">closure under a function</a>. The check runs offline. For the query use the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>The last function exercise in section 6.2 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>), <code>Like_Exercise_6_2_16</code>, gives an injective function f from A to A. Suppose B is finite and closed under f. Every input in B gives an output in B. Prove that for every y in B there is an x in B with <code>f(x) == y</code>.</p>
+<h2 id="remove-the-output-that-seems-to-be-missing">Remove the output that seems to be missing</h2>
+<p>Suppose no input in B maps to y. Remove y from B. Every remaining input still maps into B, and none can map to y. The smaller set is therefore closed too.</p>
+<p>Now look at <strong>f(y)</strong>. Closure puts it in B, and our assumption rules out <code>f(y) == y</code>. So f(y) belongs to the smaller set. By induction it has a preimage x in that smaller set. Injectivity turns <code>f(x) == f(y)</code> into <code>x == y</code>. But y was removed.</p>
+<p>The helpers <code>avoidMissing</code> and <code>restrictClosed</code> make the two uses of the missing-output assumption explicit. The induction starts at size zero, where there is no y to consider.</p>
+<h2 id="check-the-proof">Check the proof</h2>
+<p>Save these declarations and combine them with the counting proofs. End each file with a newline.</p>
+<p><code>work/surj.part</code></p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>proof <span class="tok-keyword">fn</span> avoidMissing&lt;A: Type&gt;(<span class="tok-function">f</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(A) -&gt; A, B: Set&lt;A&gt;, y: A)
+    requires missing: !(exists |x: A| member(x, B) &amp;&amp; f(x) == y)
+    ensures forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; !(<span class="tok-function">f</span>(x) == y)
+<span class="tok-type">by</span> {
+    intro(x)
+    intro(hx)
+    intro(hit)
+    exact(<span class="tok-function">missing</span>(Exists::intro(x, And::intro(hx, hit))))
+}
+
+proof <span class="tok-keyword">fn</span> restrictClosed&lt;A: Type&gt;(<span class="tok-function">f</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(A) -&gt; A, B: Set&lt;A&gt;, y: A)
+    requires closed: forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; member(<span class="tok-function">f</span>(x), B)
+    requires avoids: forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; !(<span class="tok-function">f</span>(x) == y)
+    ensures forall |x: A| <span class="tok-function">member</span>(x, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(y))) -&gt;
+        member(<span class="tok-function">f</span>(x), <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(y)))
+<span class="tok-type">by</span> {
+    intro(x)
+    intro(hx)
+    inside: member(x, B) := And::left(hx)
+    exact(And::intro(<span class="tok-function">closed</span>(x, inside), <span class="tok-function">avoids</span>(x, inside)))
+}
+
+proof <span class="tok-keyword">fn</span> Like_Exercise_6_2_16&lt;A: Type&gt;(<span class="tok-function">f</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(A) -&gt; A)
+    requires inj: forall |x: A, y: A| <span class="tok-function">f</span>(x) == <span class="tok-function">f</span>(y) -&gt; x == y
+    ensures forall |n: Nat, B: Set&lt;A&gt;| <span class="tok-type">numElts</span>(B, n) -&gt;
+        (forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; member(<span class="tok-function">f</span>(x), B)) -&gt;
+        forall |y: A| <span class="tok-function">member</span>(y, B) -&gt; exists |x: A| <span class="tok-function">member</span>(x, B) &amp;&amp; <span class="tok-function">f</span>(x) == <span class="tok-type">y</span>
+by {
+    intro(n)
+    induction(n) {
+        zero =&gt; {
+            <span class="tok-function">intro</span>(B)
+            intro(size)
+            intro(closed)
+            intro(y)
+            intro(hy)
+            empty: !(exists |x: A| member(x, B)) := Iff::mp(<span class="tok-function">zero_elts_iff_empty</span>(A, B), size)
+            apply(False::elim)
+            exact(<span class="tok-function">empty</span>(Exists::intro(y, hy)))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-function">intro</span>(B)
+            intro(size)
+            intro(closed)
+            intro(y)
+            intro(hy)
+            apply(Classical::byContradiction)
+            intro(missing)
+            smaller: numElts(<span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(y)), k) := <span class="tok-function">remove_one_numElts</span>(A, B, k, y, size, hy)
+            avoids: forall |x: A| <span class="tok-function">member</span>(x, B) -&gt; !(<span class="tok-function">f</span>(x) == y) :=
+                <span class="tok-function">avoidMissing</span>(A, f, B, y, missing)
+            kept: member(<span class="tok-function">f</span>(y), <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(y))) :=
+                And::intro(<span class="tok-function">closed</span>(y, hy), <span class="tok-function">avoids</span>(y, hy))
+            apply(Exists::elim, <span class="tok-function">ih</span>(<span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(y)), smaller,
+                <span class="tok-function">restrictClosed</span>(A, f, B, y, closed, avoids), <span class="tok-function">f</span>(y), kept))
+            intro(x)
+            intro(pair)
+            exact(And::right(And::left(pair), <span class="tok-function">inj</span>(x, y, And::right(pair))))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cat work/counting.airr work/surj.part &gt; work/surj.airr
+airr check --offline --proof-axioms=lean-compatible --proof-report work/surj.airr
+airr query goal work/surj.airr:244:13 --json</code></pre></figure><p>At the last line of the successor branch the goal is <code>False</code>. The left part of <code>pair</code> includes <code>!(x == y)</code>, while its right part gives <code>f(x) == f(y)</code>. Try <code>inj(y, x, And::right(pair))</code>. That call needs the equality in the other direction. Restore <code>inj(x, y, And::right(pair))</code>.</p>
+<p>The two helpers use no axioms. The final proof uses classical contradiction and reports <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+<p>Next, <a href="/docs/proofs/25-factorial/">prove a lower bound for factorials</a>.</p>
+<nav><a href="/docs/proofs/23-two-steps/">23 · Reach every member in two steps</a> <a href="/docs/proofs/25-factorial/">25 · Use a recursive function in a proof</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

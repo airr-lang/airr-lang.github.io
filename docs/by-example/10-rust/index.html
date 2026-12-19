@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>10 · Keep a Rust crate and migrate one calculation · AirR</title>
+  <meta name="description" content="Your crate already parses symbols and looks up prices asynchronously. Move only the multiplication and error handling to AirR. Keep the Rust library callable by its current…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="10 · Keep a Rust crate and migrate one calculation · AirR">
+  <meta property="og:description" content="Your crate already parses symbols and looks up prices asynchronously. Move only the multiplication and error handling to AirR. Keep the Rust library callable by its current…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/10-rust/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="10 · Keep a Rust crate and migrate one calculation · AirR">
+  <meta name="twitter:description" content="Your crate already parses symbols and looks up prices asynchronously. Move only the multiplication and error handling to AirR. Keep the Rust library callable by its current…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/10-rust/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"10 · Keep a Rust crate and migrate one calculation · AirR","url":"https://airr-lang.github.io/docs/by-example/10-rust/","description":"Your crate already parses symbols and looks up prices asynchronously. Move only the multiplication and error handling to AirR. Keep the Rust library callable by its current…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#keep-the-two-manifests-separate">Keep the two manifests separate</a> <a href="#borrow-the-symbol-until-the-lookup-completes">Borrow the symbol until the lookup completes</a> <a href="#try-changing-the-line-too-early">Try changing the line too early</a></aside><article><h1 id="10--keep-a-rust-crate-and-migrate-one-calculation">10 · Keep a Rust crate and migrate one calculation</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/09-search/">← 09 Search</a> · <a href="/docs/rust/">Rust quick reference</a></p>
+<p>Your crate already parses symbols and looks up prices asynchronously. Move only the multiplication and error handling to AirR. Keep the Rust library callable by its current clients.</p>
+<h2 id="keep-the-two-manifests-separate">Keep the two manifests separate</h2>
+<p>Create the directories below under the checkout. The empty Cargo workspace makes this example its own project. Use a fresh directory so an existing lock file or parent workspace cannot change the example.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>mkdir -p work/trade/src work/trade/logic work/trade/orders/src</code></pre></figure><p>Cargo owns the Rust crate and its Rust dependencies.</p>
+<p><code>work/trade/Cargo.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "order-reader"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]</code></pre></figure><p><code>work/trade/src/lib.rs</code></p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">symbol</span>(line: &amp;<span class="tok-type">str</span>) -&gt; &amp;<span class="tok-type">str</span> {
+    line.split(<span class="tok-string">','</span>).next().unwrap_or_default()
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">async</span> <span class="tok-keyword">fn</span> <span class="tok-function">price</span>(symbol: &amp;<span class="tok-type">str</span>) -&gt; <span class="tok-type">Result</span>&lt;<span class="tok-type">i64</span>, <span class="tok-type">String</span>&gt; {
+    <span class="tok-keyword">match</span> symbol {
+        <span class="tok-string">"AIR"</span> =&gt; <span class="tok-function">Ok</span>(<span class="tok-number">21</span>),
+        <span class="tok-keyword">_</span> =&gt; <span class="tok-function">Err</span>(format!(<span class="tok-string">"unknown symbol {symbol}"</span>)),
+    }
+}</code></pre></figure><p>AirR owns the local <code>orders</code> package and its import name. Both root manifests describe the same project.</p>
+<p><code>work/trade/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "order-reader"
+version = "0.1.0"
+
+[dependencies]
+orders = { path = "orders" }</code></pre></figure><p><code>work/trade/orders/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "orders"
+version = "0.1.0"</code></pre></figure><p><code>work/trade/orders/src/lib.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">total</span>(price: <span class="tok-type">i64</span>, quantity: <span class="tok-type">i64</span>) <span class="tok-keyword">raises</span> OverflowError -&gt; <span class="tok-type">i64</span> {
+    price * quantity
+}
+
+#[panic]
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">total_or_panic</span>(price: <span class="tok-type">i64</span>, quantity: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> {
+    <span class="tok-function">total</span>(price, quantity).<span class="tok-function">unwrap</span>()
+}</code></pre></figure><h2 id="borrow-the-symbol-until-the-lookup-completes">Borrow the symbol until the lookup completes</h2>
+<p><code>work/trade/logic/main.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> orders
+
+async <span class="tok-keyword">fn</span> <span class="tok-function">quote</span>(line: <span class="tok-type">String</span>, quantity: <span class="tok-type">i64</span>) <span class="tok-keyword">raises</span> <span class="tok-type">String</span> -&gt; <span class="tok-type">i64</span> {
+    <span class="tok-keyword">ref</span> symbol := crate::<span class="tok-function">symbol</span>(line)
+    pending := crate::<span class="tok-function">price</span>(symbol)
+    price := pending.await?
+    orders.<span class="tok-function">total</span>(price, quantity).<span class="tok-function">map_err</span>(|_| <span class="tok-string">"overflow"</span>)?
+}
+
+<span class="tok-function">print</span>(<span class="tok-function">quote</span>(<span class="tok-string">"AIR,buy"</span>, <span class="tok-number">2</span>).await)
+<span class="tok-function">print</span>(<span class="tok-function">quote</span>(<span class="tok-string">"XYZ,buy"</span>, <span class="tok-number">2</span>).await)
+<span class="tok-function">print</span>(<span class="tok-function">quote</span>(<span class="tok-string">"AIR,buy"</span>, <span class="tok-number">9223372036854775807</span>).await)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run work/trade/logic/main.airr
+airr build --emit=rust work/trade/logic/main.airr -o work/trade.rs</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>Ok(42)
+Err("unknown symbol XYZ")
+Err("overflow")</code></pre></figure><p>The lookup returns 21 for AIR. Multiplication by two succeeds. XYZ fails before multiplication. The last call succeeds at lookup but its product cannot fit in <code>i64</code>.</p>
+<p><code>crate::symbol</code> and <code>crate::price</code> refer to the current Rust library. <code>use orders</code> imports the separate AirR dependency. <code>pending.await?</code> waits for the Rust future and propagates a lookup error. The <code>map_err</code> call translates only the multiplication error. The final script prints each <code>Result</code> so all three calls execute.</p>
+<p>Search <code>work/trade.rs</code> for <code>for&lt;'a&gt; fn(&amp;'a str) -&gt; &amp;'a str</code> and <code>.await?</code>. The function type records the link between the lifetime of the line and that of the returned symbol. This signature check alone makes no promise about copies inside the generated adapter.</p>
+<h2 id="try-changing-the-line-too-early">Try changing the line too early</h2>
+<p>Insert <code>line = &quot;changed&quot;</code> just before <code>price := pending.await?</code>.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline work/trade/logic/main.airr</code></pre></figure><p>Expect <code>BorrowError</code> mentioning <code>line</code>. The pending lookup can still use the borrowed symbol. Remove the assignment or wait until the borrow is finished.</p>
+<p>As a second, independent experiment, replace the final expression inside <code>quote</code> with <code>orders.total_or_panic(price, quantity)</code>. The check reports <code>EffectError</code>. The wrapper allows a panic and <code>quote</code> defaults to <code>no_panic</code>. Restore the fallible <code>orders.total</code> call to retain a recoverable overflow error.</p>
+<nav><a href="/docs/by-example/09-search/">09 · How can a valid index be the wrong answer?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

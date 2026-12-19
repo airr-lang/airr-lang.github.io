@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Try an expression, a notebook or a C caller · AirR</title>
+  <meta name="description" content="Start with core setup. These are independent ways to use the compiler.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Try an expression, a notebook or a C caller · AirR">
+  <meta property="og:description" content="Start with core setup. These are independent ways to use the compiler.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/tools/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Try an expression, a notebook or a C caller · AirR">
+  <meta name="twitter:description" content="Start with core setup. These are independent ways to use the compiler.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/tools/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Try an expression, a notebook or a C caller · AirR","url":"https://airr-lang.github.io/docs/tools/","description":"Start with core setup. These are independent ways to use the compiler.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-code-and-check-changes">Read code and check changes</a> <a href="#format-airr-files">Format AirR files</a> <a href="#repeat-a-check-on-linux">Repeat a check on Linux</a> <a href="#keep-a-value-in-the-repl">Keep a value in the REPL</a> <a href="#use-a-notebook">Use a notebook</a> <a href="#call-a-scalar-function-from-c">Call a scalar function from C</a></aside><article><h1 id="try-an-expression-a-notebook-or-a-c-caller">Try an expression, a notebook or a C caller</h1>
+<p>Start with <a href="/docs/#setup">core setup</a>. These are independent ways to use the compiler.</p>
+<h2 id="read-code-and-check-changes">Read code and check changes</h2>
+<p>For a terminal workflow, use the <a href="https://github.com/airr-lang/airr/blob/main/agent-doc.md">agent guide</a> to trace a
+call to its definition, list references and verify a change.</p>
+<p>For an <a href="/docs/vscode/">editor workflow</a>, inspect inferred types, jump to a
+definition and preview Rust beside an unsaved file. Run <code>airr lsp --help</code>
+to check for <a href="/docs/glossary/#lsp">language server support</a>.
+Use the terminal to check a file. For a machine-readable result, run</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --diagnostics=jsonl examples/basics/change.airr</code></pre></figure><p>A clean check exits with status 0 and prints nothing. A failed check exits with
+status 1 and prints one JSON object for the first error. Version 1 uses one-based
+lines and Unicode character columns. When available, <code>byte_start</code> and <code>byte_end</code>
+are zero-based UTF-8 offsets with an exclusive end. Review each spelling
+suggestion, verify the original bytes still match <code>old</code>, then rerun the check
+after editing. Multiple suggestions are alternatives.</p>
+<h2 id="format-airr-files">Format AirR files</h2>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr fmt --stdout src/main.airr
+airr fmt src
+airr fmt --check src
+printf 'x:=c(1,2)\n' | airr fmt -</code></pre></figure><p><code>airr fmt</code> rewrites files in place with four-space indentation. With no paths,
+it searches the current directory. Directory searches include <code>.airr</code> files
+and skip ignored files, hidden directories, <code>target</code> and <code>node_modules</code>.
+Use <code>--stdout</code> to preview one file. Use <code>-</code> to read stdin and write stdout.
+<code>--check</code> lists files that need formatting and exits with status 1 without
+writing. A parse error prevents writes to the whole batch. The formatter
+does not load project plugins or reformat embedded Rust.</p>
+<h2 id="repeat-a-check-on-linux">Repeat a check on Linux</h2>
+<p>Start a local compiler service to reuse parsed standard library modules across
+CLI invocations and new editor sessions. Edit a file between checks to try it.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr server start
+airr check --offline --diagnostics=jsonl examples/basics/change.airr
+mkdir -p work
+airr build examples/basics/change.airr --emit=rust -o work/change.airr.rs
+airr server status --json
+airr server stop</code></pre></figure><p>By default, supported commands connect to a running service. Pass
+<code>--server=auto</code> to start one on demand or <code>--server=off</code> to run locally.
+The service exits after 15 idle minutes without clients. Use
+<code>airr server start --cache-size-mb 256</code> for a fixed cache budget.
+Checks still validate the current program. Failed checks and requests needing
+external tools use the local compiler. The CLI writes the generated Rust file.</p>
+<h2 id="keep-a-value-in-the-repl">Keep a value in the REPL</h2>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr -c 'print(6 * 7)'
+airr repl --no-rc -e 'x := 6' -e 'x * 7'</code></pre></figure><p>Both print <code>42</code>. The second keeps the binding from the first expression. Run <code>airr repl --no-rc</code> for an interactive session without startup files. Enter <code>x := 6</code> and then <code>x * 7</code> on separate lines. The first session can fetch additional Rust crates. To inspect an existing script, try <code>airr -i work/sales.airr</code> after <a href="/docs/by-example/01-scripts/">chapter 01</a>.</p>
+<h2 id="use-a-notebook">Use a notebook</h2>
+<p>This optional client needs Python with <code>ipykernel</code> and <code>jupyter_client</code> plus a notebook front end. In a Python environment with JupyterLab installed and <code>airr</code> on your path, run</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>python3 repl-jupyter/kernel.py install --language airr --no-rc
+jupyter lab</code></pre></figure><p>Choose <strong>AirR REPL</strong> for a new notebook. Enter <code>x := 6</code> in the first cell and <code>x * 7</code> in the second. Run both in order to see <code>42</code>. Restarting the kernel clears the binding. The <a href="https://github.com/airr-lang/airr/blob/main/repl-jupyter/kernel.py">installer</a> records the executable path. Run it again if you move the checkout.</p>
+<h2 id="call-a-scalar-function-from-c">Call a scalar function from C</h2>
+<p>Use Linux with a C compiler for the commands in this section. Start with an ordinary command-line entry so you can test the arithmetic separately from linking.</p>
+<p><code>work/add.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">add</span>(a: <span class="tok-type">i64</span>, b: <span class="tok-type">i64</span>)! -&gt; <span class="tok-type">i64</span> { a + b }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --entry add work/add.airr -o work/add
+./work/add 20 22</code></pre></figure><p>Expect <code>42</code>. Passing <code>9223372036854775807 1</code> instead should report <code>OverflowError</code>. The shared library interface separates a status code from an output slot. Use the result only when the status is zero.</p>
+<p><code>work/client.c</code></p>
+<figure class="listing"><figcaption>c<span><button data-copy>Copy</button></span></figcaption><pre><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+extern int add(int64_t a, int64_t b, int64_t *out);
+
+int main(void) {
+    int64_t out;
+    int status = add(20, 22, &amp;out);
+    if (status != 0) return 1;
+    printf("%lld\n", (long long)out);
+    return 0;
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --emit=cdylib --entry add work/add.airr -o work/libadd.so
+cc work/client.c -Lwork -ladd -Wl,-rpath,'$ORIGIN' -o work/client
+./work/client</code></pre></figure><p>The client also prints <code>42</code>. The quoted <code>$ORIGIN</code> lets the Linux loader find the shared library beside the executable. Keep the output pointer valid and writable for the duration of the call. The declaration above is specific to this scalar signature.</p>
+<p>For source-level inspection, follow <a href="/docs/rust/#read-the-generated-rust">the generated Rust</a>. To share strings and async code with an existing Rust crate, see <a href="/docs/by-example/10-rust/">chapter 10</a>.</p>
+<nav><a href="/docs/rust/">Rust to AirR quick reference</a> <a href="/docs/vscode/">Edit AirR beside the Rust it generates</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

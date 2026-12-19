@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>AirR glossary · AirR</title>
+  <meta name="description" content="A function's agreement with its callers. A precondition (requires) says what the caller must establish. A postcondition (ensures) says what the function must deliver on those…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="AirR glossary · AirR">
+  <meta property="og:description" content="A function's agreement with its callers. A precondition (requires) says what the caller must establish. A postcondition (ensures) says what the function must deliver on those…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/glossary/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="AirR glossary · AirR">
+  <meta name="twitter:description" content="A function's agreement with its callers. A precondition (requires) says what the caller must establish. A postcondition (ensures) says what the function must deliver on those…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/glossary/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"AirR glossary · AirR","url":"https://airr-lang.github.io/docs/glossary/","description":"A function's agreement with its callers. A precondition (requires) says what the caller must establish. A postcondition (ensures) says what the function must deliver on those…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#contracts-and-verification">Contracts and verification</a> <a href="#contract">Contract</a> <a href="#vc">VC</a> <a href="#z3">Z3</a> <a href="#counterexample">Counterexample</a> <a href="#invariant">Invariant</a> <a href="#replay">Replay</a> <a href="#totalpreorder">TotalPreorder</a> <a href="#stable-permutation">Stable permutation</a> <a href="#reading-a-proof">Reading a proof</a> <a href="#proposition">Proposition</a> <a href="#goal">Goal</a> <a href="#connectives">Connectives</a> <a href="#predicate">Predicate</a> <a href="#quantifiers">Quantifiers</a> <a href="#witness">Witness</a> <a href="#tactic">Tactic</a> <a href="#induction">Induction</a> <a href="#proof-kernel">Proof kernel</a> <a href="#axiom">Axiom</a> <a href="#lean">Lean</a> <a href="#mathematics">Mathematics</a> <a href="#equality-and-extensionality">Equality and extensionality</a> <a href="#relation">Relation</a> <a href="#order">Order</a> <a href="#bijection">Bijection</a> <a href="#image-and-preimage">Image and preimage</a> <a href="#subtype">Subtype</a> <a href="#nat-and-real">Nat and Real</a> <a href="#compiler-and-editor">Compiler and editor</a> <a href="#cli-and-repl">CLI and REPL</a> <a href="#lsp">LSP</a> <a href="#ir">IR</a> <a href="#lowering">Lowering</a> <a href="#aot-and-jit">AOT and JIT</a> <a href="#plugin">Plugin</a> <a href="#data-and-tensors">Data and tensors</a> <a href="#missing-values">Missing values</a> <a href="#utf-8">UTF-8</a> <a href="#tensor">Tensor</a> <a href="#trace">Trace</a> <a href="#shard">Shard</a> <a href="#jvp-and-vjp">JVP and VJP</a> <a href="#device-execution">Device execution</a> <a href="#xla">XLA</a> <a href="#stablehlo">StableHLO</a> <a href="#pjrt">PJRT</a> <a href="#gpu-kernel">GPU kernel</a> <a href="#simt">SIMT</a> <a href="#tile">Tile</a> <a href="#tensorir">TensorIR</a></aside><article><h1 id="airr-glossary">AirR glossary</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/vscode/">VS Code workflow</a> · <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md">Build options</a></p>
+<p><a href="#contracts-and-verification">Contracts</a> · <a href="#reading-a-proof">Proofs</a> · <a href="#mathematics">Mathematics</a> · <a href="#compiler-and-editor">Compiler and editor</a> · <a href="#data-and-tensors">Data and tensors</a> · <a href="#device-execution">Devices</a></p>
+<table>
+<thead>
+<tr>
+<th>If you are reading…</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VC core=… linear_cases=… trusted_z3=0</code></td>
+<td><a href="#vc">VC</a> · <a href="#z3">Z3</a> · <a href="#replay">Replay</a></td>
+</tr>
+<tr>
+<td><code>⊢ P</code> or <code>&quot;used&quot;:[]</code></td>
+<td><a href="#goal">Goal</a> · <a href="#tactic">Tactic</a> · <a href="#axiom">Axiom</a></td>
+</tr>
+<tr>
+<td><code>T: TotalPreorder</code></td>
+<td><a href="#totalpreorder">TotalPreorder</a> · <a href="#stable-permutation">Stable permutation</a></td>
+</tr>
+<tr>
+<td>A Rust preview</td>
+<td><a href="#lsp">LSP</a> · <a href="#lowering">Lowering</a> · <a href="#ir">IR</a></td>
+</tr>
+<tr>
+<td>An XLA build command</td>
+<td><a href="#stablehlo">StableHLO</a> · <a href="#pjrt">PJRT</a></td>
+</tr>
+<tr>
+<td>A CUDA example</td>
+<td><a href="#simt">SIMT</a> · <a href="#tile">Tile</a> · <a href="#tensorir">TensorIR</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="contracts-and-verification">Contracts and verification</h2>
+<h3 id="contract">Contract</h3>
+<p>A function's agreement with its callers. A <strong>precondition</strong> (<code>requires</code>) says what the caller must establish. A <strong>postcondition</strong> (<code>ensures</code>) says what the function must deliver on those inputs. <code>result</code> is the return value and <code>old(xs)</code> is the value of <code>xs</code> on entry. <a href="/use-cases/math/">Make ten</a> or <a href="/docs/by-example/05-contracts/">check an indexed read</a>.</p>
+<h3 id="vc">VC</h3>
+<p>A <strong>verification condition</strong> is one statement the checker needs to establish. Reading <code>xs[i]</code> can generate a goal such as <code>i &lt; xs.len()</code>. A single function may generate many VCs, including checks for overflow and for each promise in its contract. <code>--vc-report</code> summarizes how they were handled.</p>
+<h3 id="z3">Z3</h3>
+<p><a href="https://github.com/Z3Prover/z3">Z3</a> is an external solver for logical formulas. The default <code>--vc=z3_without_native</code> tries AirR's native checker first and can trust Z3 for remaining goals. <code>trusted_z3</code> counts those decisions. A zero count means no VC depended on a trusted Z3 answer. Use <code>--vc=native</code> to require local checking. <a href="https://github.com/airr-lang/airr/blob/main/agent-doc.md#check-a-contract">Read a report</a>.</p>
+<h3 id="counterexample">Counterexample</h3>
+<p>One input that satisfies the assumptions but violates a claim. A failed proof can also mean the checker needs another fact or cannot handle a particular step. A missing counterexample leaves the question open. <a href="/use-cases/web/">Try a broken booking rule</a>.</p>
+<h3 id="invariant">Invariant</h3>
+<p>A statement that holds before a loop starts and survives each complete iteration. <code>decreases</code> tracks a quantity that gets smaller and has a lower bound, explaining why the loop stops. In <a href="/use-cases/database/">binary search</a> the quantity is the width <code>hi - lo</code>.</p>
+<h3 id="replay">Replay</h3>
+<p>Recheck saved evidence against the current verification conditions. <code>--emit-vc</code> writes the evidence and <code>--replay-vc</code> reads it. <a href="/docs/topics/replay/">Change the filter</a> to see why a previous proof can stop applying.</p>
+<h3 id="totalpreorder">TotalPreorder</h3>
+<p>An AirR trait for a comparison <code>le</code>. Its proofs establish <strong>totality</strong> (for every pair, at least one of <code>a.le(b)</code> and <code>b.le(a)</code> holds) and <strong>transitivity</strong> (if <code>a ≤ b</code> and <code>b ≤ c</code>, then <code>a ≤ c</code>). Both directions can hold for distinct records. Orders A and C tie when both cost 20. <a href="/docs/by-example/06-sort/">Implement the comparison</a>.</p>
+<h3 id="stable-permutation">Stable permutation</h3>
+<p>A rearrangement that keeps every original item and preserves the relative order of ties. Sorting <code>A20 B10 C20 D10</code> by price should yield <code>B D A C</code>. Checking only the four prices misses a swap of A and C. <a href="/docs/by-example/06-sort/#break-just-one-comparison">Break the tie rule</a>.</p>
+<h2 id="reading-a-proof">Reading a proof</h2>
+<h3 id="proposition">Proposition</h3>
+<p>A statement that can be proved. <code>P: Prop</code> names a proposition and <code>h: P</code> names evidence for it. In a <code>proof fn</code>, the <code>ensures</code> clause states the theorem to prove. <a href="/docs/proofs/01-implications/">Use a premise</a>.</p>
+<h3 id="goal">Goal</h3>
+<p>The statement still to prove. In <code>airr query goal</code> output, read the facts above <code>⊢</code> as your available assumptions and the expression after it as the target. For <code>h: P</code> and <code>⊢ P</code>, <code>exact(h)</code> finishes the proof.</p>
+<h3 id="connectives">Connectives</h3>
+<p><code>P &amp;&amp; Q</code> needs both statements. <code>P || Q</code> needs one. <code>!P</code> rules out P. An implication <code>P -&gt; Q</code> turns evidence of P into evidence of Q. An equivalence needs both directions. <a href="/docs/proofs/02-connectives/">Try De Morgan's laws</a>.</p>
+<h3 id="predicate">Predicate</h3>
+<p>A condition that becomes a proposition once you supply a value. For example, <code>x &lt; 5</code> is a condition on x. A <a href="/docs/proofs/04-sets/">set</a> can be described by a membership predicate.</p>
+<h3 id="quantifiers">Quantifiers</h3>
+<p><code>forall</code> asks for a proof covering every allowed value. <code>exists</code> asks for at least one value with the required property. <a href="/docs/proofs/03-quantifiers/">Compare the two goals</a>.</p>
+<h3 id="witness">Witness</h3>
+<p>A value supplied to prove an existence claim. To show 3 divides 12, choose 4 and prove <code>12 = 3 × 4</code>. A witness can also be a <a href="/docs/proofs/14-function-witnesses/">function</a>. A <a href="/docs/topics/proof-search/">search worker</a> can propose candidates that AirR checks separately.</p>
+<h3 id="tactic">Tactic</h3>
+<p>A proof instruction. <code>intro</code> brings an assumption into scope, <code>apply</code> uses a rule and leaves its premises to prove, <code>rw</code> rewrites by an equality, and <code>exact</code> supplies a proof of the current goal. <a href="/docs/topics/airr-math/">Reuse tactics from airr_math</a>.</p>
+<h3 id="induction">Induction</h3>
+<p>Prove a starting case, then prove a step using the previous case as an <strong>induction hypothesis</strong>, often named <code>ih</code>. <code>cases</code> splits the possibilities without giving you that hypothesis. <a href="/docs/proofs/15-induction/">Sum powers of two</a>.</p>
+<h3 id="proof-kernel">Proof kernel</h3>
+<p>The part of AirR that checks proof terms against the rules of the logic. A tactic or external worker may help find a proof. The kernel checks the resulting evidence. A <a href="#gpu-kernel">GPU kernel</a> is a program that runs on a device.</p>
+<h3 id="axiom">Axiom</h3>
+<p>A statement admitted without a proof. <code>--proof-axioms=airr-strict</code> allows no axioms. <code>lean-compatible</code> permits a specific set of Lean axioms. In <code>--proof-report</code>, <code>allowed</code> lists what the policy permits and <code>used</code> records actual dependencies. This is separate from the <a href="#z3">Z3 count</a> for contracts. <a href="/docs/proofs/05-classical/">Inspect classical logic</a>.</p>
+<h3 id="lean">Lean</h3>
+<p>A proof assistant. AirR can <a href="/docs/topics/lean/">import declarations from Lean or send a goal to Lean</a>. <strong>Lake</strong> manages Lean packages and builds. <strong>Mathlib</strong> is a library of mathematical definitions and theorems written in Lean. Most introductory AirR proofs use the bundled checker alone.</p>
+<h2 id="mathematics">Mathematics</h2>
+<h3 id="equality-and-extensionality">Equality and extensionality</h3>
+<p>Extensionality proves objects equal by comparing their behavior. For <a href="/docs/proofs/06-set-equality/">sets</a>, show that each element belongs to one exactly when it belongs to the other. For functions, show they agree on every input.</p>
+<h3 id="relation">Relation</h3>
+<p>A condition on a pair of values. A flight from A to B can be written as <code>R(A, B)</code>. An equivalence relation is reflexive, symmetric and transitive. It groups elements into disjoint <a href="/docs/proofs/10-partitions/">equivalence classes</a>.</p>
+<h3 id="order">Order</h3>
+<p>A partial order is reflexive, transitive and antisymmetric. Antisymmetry says that if both comparisons hold, the elements are equal. A total order also compares every pair. A <a href="#totalpreorder">TotalPreorder</a> permits distinct tied elements. In a partial order a <strong>least</strong> element is below every element, while a <strong>minimal</strong> element has nothing strictly below it. <a href="/docs/proofs/09-orders/">Compare sets by inclusion</a>.</p>
+<h3 id="bijection">Bijection</h3>
+<p>An injection sends distinct inputs to distinct outputs. A surjection reaches every element of the target. A bijection does both, pairing elements one to one. You can <a href="/docs/proofs/19-counting/">count a finite set</a> by pairing its members with consecutive indices.</p>
+<h3 id="image-and-preimage">Image and preimage</h3>
+<p>The image of a set collects its outputs under a function. The preimage of a set collects all inputs whose outputs land there. Several inputs can have the same output. <a href="/docs/proofs/13-images/">Try set difference</a>.</p>
+<h3 id="subtype">Subtype</h3>
+<p>A value bundled with evidence that it satisfies a condition. For a set subtype, an element comes with proof of membership. <a href="/docs/proofs/18-subtypes/">Carry that proof through a calculation</a>.</p>
+<h3 id="nat-and-real">Nat and Real</h3>
+<p><code>Nat</code> ranges over the natural numbers starting at zero. <code>Nat::succ(k)</code> is <code>k + 1</code>. In the <a href="/docs/proofs/29-real-numbers/">real-number tutorials</a>, <code>Real</code> denotes exact mathematical real numbers imported from Mathlib. A runtime <code>f64</code> calculation can round even when the real-number identity is exact.</p>
+<h2 id="compiler-and-editor">Compiler and editor</h2>
+<h3 id="cli-and-repl">CLI and REPL</h3>
+<p>The command-line interface (CLI) accepts commands such as <code>airr check</code> and <code>airr run</code>. The read–evaluate–print loop (REPL) keeps an interactive session open between expressions. <a href="/docs/tools/">Try the tools</a>.</p>
+<h3 id="lsp">LSP</h3>
+<p>The <strong>Language Server Protocol</strong> lets an editor ask questions about open files. The VS Code extension starts <code>airr lsp</code> for features such as completion, navigation and inlay hints (small labels for inferred types and argument names). AirR also provides a Rust preview over this connection. <a href="/docs/vscode/">Try the side-by-side workflow</a>.</p>
+<h3 id="ir">IR</h3>
+<p>An <strong>intermediate representation</strong> stores a program in a form the compiler can analyze or transform. <strong>Checked IR</strong> in the <a href="/docs/vscode/#choose-a-rust-representation">Rust preview</a> shows Rust generated from checked operations and blocks. <strong>MLIR</strong> provides infrastructure for working with several kinds of IR.</p>
+<h3 id="lowering">Lowering</h3>
+<p>Translating a program into a representation closer to execution. The <strong>Structured</strong> Rust lowering aims to preserve names and control flow. <strong>Auto</strong> can choose the checked-IR path when needed. <a href="/docs/vscode/#choose-a-rust-representation">Compare the two</a>.</p>
+<h3 id="aot-and-jit">AOT and JIT</h3>
+<p><strong>Ahead-of-time</strong> compilation builds an artifact before you run it. <strong>Just-in-time</strong> compilation prepares code during execution. For example, <code>jit</code> can turn a <a href="/docs/topics/tensors/#trace-once-and-call-twice">traced tensor graph</a> into a callable you reuse.</p>
+<h3 id="plugin">Plugin</h3>
+<p>A separately loaded component. A <a href="/docs/topics/plugins/">compiler plugin</a> can transform a program during compilation. A <a href="#pjrt">PJRT plugin</a> supplies device support for executing a tensor graph. They have different interfaces and setup steps.</p>
+<h2 id="data-and-tensors">Data and tensors</h2>
+<h3 id="missing-values">Missing values</h3>
+<p><a href="/docs/topics/data/">Table queries</a> use <code>NA</code> for a missing cell. <code>None</code> is the absent case of an option. A JSON key can also be present with a <a href="/docs/topics/json/"><code>null</code> value</a>. AirR's <code>NULL</code> is the unit value. <code>NaN</code> is a floating-point value and can survive missing-value removal.</p>
+<h3 id="utf-8">UTF-8</h3>
+<p>A text encoding in which a character can take several bytes. In <code>Café</code> the final letter takes two bytes. A match after the word begins at a different byte offset than a count of the four characters suggests. <a href="/docs/topics/text/">Inspect the offsets</a>.</p>
+<h3 id="tensor">Tensor</h3>
+<p>An array with a <strong>shape</strong> (length of each axis) and a <strong>dtype</strong> (element type). A tensor of shape <code>[2, 3]</code> contains six values. <strong>Broadcasting</strong> lets one three-element bias supply offsets for both rows. <a href="/docs/topics/tensors/">Predict the result</a>.</p>
+<h3 id="trace">Trace</h3>
+<p>Record a graph of operations for inputs described by shapes and element types. A new batch with matching specifications can reuse the graph. <a href="/docs/topics/tensors/#trace-once-and-call-twice">Trace once and call twice</a>.</p>
+<h3 id="shard">Shard</h3>
+<p>One part of work split across workers. Splitting a 49-term dot product into 24 and 25 terms gives two partial sums. Combine them before adding the bias. <a href="/docs/topics/gradients/">Try both orders</a>.</p>
+<h3 id="jvp-and-vjp">JVP and VJP</h3>
+<p>A <strong>Jacobian–vector product</strong> (JVP) sends an input direction forward to give an output change to first order. A <strong>vector–Jacobian product</strong> (VJP) sends output sensitivities backward to the inputs. <a href="/docs/topics/gradients/#differentiate-through-relu">Compare both directions through ReLU</a>, which replaces negative inputs with zero.</p>
+<h2 id="device-execution">Device execution</h2>
+<h3 id="xla">XLA</h3>
+<p><strong>Accelerated Linear Algebra</strong>, a compiler for tensor computations. For the <a href="/docs/topics/tensors/#optional-xla-comparison">XLA example</a>, AirR prepares the computation in StableHLO and uses a PJRT plugin for the selected device.</p>
+<h3 id="stablehlo">StableHLO</h3>
+<p><a href="https://openxla.org/stablehlo">StableHLO</a> describes tensor operations in a portable form. It carries the computation between tools. The <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#xla-and-pjrt">AirR XLA setup</a> uses <code>stablehlo-opt</code> and <code>stablehlo-translate</code>.</p>
+<h3 id="pjrt">PJRT</h3>
+<p>OpenXLA's <a href="https://openxla.org/xla/pjrt">device interface</a>. A plugin implements it for a particular target. For example, <code>AIRR_PJRT_CPU_PLUGIN</code> points to the library used by the CPU example. A GPU plugin is a separate installation.</p>
+<h3 id="gpu-kernel">GPU kernel</h3>
+<p>A function launched on a graphics processing unit. The host prepares inputs and starts the work. <a href="/docs/topics/kernels/">Checking a kernel</a> can establish properties before launch. Running it on NVIDIA hardware requires the appropriate <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#cuda">CUDA tools</a>.</p>
+<h3 id="simt">SIMT</h3>
+<p><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html">Single instruction, multiple threads</a>. Each thread runs the kernel with its own index. In the <a href="/docs/topics/kernels/#add-five-numbers-two-ways">five-element example</a>, a guard prevents three extra threads from writing beyond the data.</p>
+<h3 id="tile">Tile</h3>
+<p>A block of elements processed together. An AirR <code>#[tile]</code> kernel describes loads, operations and stores on blocks. With width four and five inputs, the second tile contains one valid value. The <a href="/docs/topics/kernels/#add-five-numbers-two-ways">Tile example</a> uses padding and the cuTile writer.</p>
+<h3 id="tensorir">TensorIR</h3>
+<p><a href="https://github.com/NVIDIA/tensor-ir">NVIDIA TensorIR</a> translates tensor computations to CUDA Tile IR. AirR's <a href="/examples/tensor/tensor_ir.airr/">tensor graph example</a> selects this path with <code>backend = &quot;tensor_ir&quot;</code>. The <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#cuda">CUDA setup</a> lists the build and runtime paths.</p>
+<nav><a href="/docs/rust/">Rust to AirR quick reference</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

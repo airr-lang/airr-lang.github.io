@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Cryptography · Where did the field boundary go? · AirR</title>
+  <meta name="description" content="A file catalog uses SHA-256 to turn the bytes of each record into a fixed-length value called a digest. One record has the fields (&quot;ab&quot;, &quot;c&quot;). Another has (&quot;a&quot;, &quot;bc&quot;). The…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Cryptography · Where did the field boundary go? · AirR">
+  <meta property="og:description" content="A file catalog uses SHA-256 to turn the bytes of each record into a fixed-length value called a digest. One record has the fields (&quot;ab&quot;, &quot;c&quot;). Another has (&quot;a&quot;, &quot;bc&quot;). The…">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/cryptography/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Cryptography · Where did the field boundary go? · AirR">
+  <meta name="twitter:description" content="A file catalog uses SHA-256 to turn the bytes of each record into a fixed-length value called a digest. One record has the fields (&quot;ab&quot;, &quot;c&quot;). Another has (&quot;a&quot;, &quot;bc&quot;). The…">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/cryptography/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Cryptography · Where did the field boundary go? · AirR","url":"https://airr-lang.github.io/use-cases/cryptography/","description":"A file catalog uses SHA-256 to turn the bytes of each record into a fixed-length value called a digest. One record has the fields (\"ab\", \"c\"). Another has (\"a\", \"bc\"). The…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#what-bytes-reach-sha-256">What bytes reach SHA-256?</a> <a href="#can-the-reader-always-recover-both-lengths">Can the reader always recover both lengths?</a> <a href="#why-use-256-when-the-largest-count-is-255">Why use 256 when the largest count is 255?</a></aside><article><h1 id="cryptography--where-did-the-field-boundary-go">Cryptography · Where did the field boundary go?</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<p>A file catalog uses SHA-256 to turn the bytes of each record into a fixed-length value called a <em>digest</em>. One record has the fields <code>(&quot;ab&quot;, &quot;c&quot;)</code>. Another has <code>(&quot;a&quot;, &quot;bc&quot;)</code>. The program feeds each field to the hash function with a separate <code>update</code> call. Will the digests differ?</p>
+<h2 id="what-bytes-reach-sha-256">What bytes reach SHA-256?</h2>
+<p>In UTF-8 the letters <code>a</code>, <code>b</code> and <code>c</code> each take one byte. Written in hexadecimal, those bytes are <code>61 62 63</code>. Both records send these same bytes in order. A call to <code>update</code> adds no separator. We can preserve the split by putting two byte counts in a <em>header</em> before the text.</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Lengths in decimal</th>
+<th>Header and payload in hex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;ab&quot;</code>, <code>&quot;c&quot;</code></td>
+<td>2, 1</td>
+<td><code>02 01 61 62 63</code></td>
+</tr>
+<tr>
+<td><code>&quot;a&quot;</code>, <code>&quot;bc&quot;</code></td>
+<td>1, 2</td>
+<td><code>01 02 61 62 63</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="can-the-reader-always-recover-both-lengths">Can the reader always recover both lengths?</h2>
+<p>One byte can hold 256 values, from 0 to 255. Treat the two lengths like two digits in base 256. For <code>&quot;ab&quot;</code> and <code>&quot;c&quot;</code> the header is <code>2 * 256 + 1 = 513</code>. Integer division <code>513 / 256</code> recovers 2 and the remainder <code>513 % 256</code> recovers 1. The last two <code>ensures</code> lines ask AirR to prove this works for every allowed pair.</p>
+<p>The script uses AirR's bundled <code>std::python::hashlib</code>. No Python installation is needed. <code>as_bytes().to_vec()</code> copies the UTF-8 bytes into a vector. To build the header, <code>as u8</code> converts each count to one unsigned byte and <code>c(...)</code> puts the two bytes in order.</p>
+<p><code>work/cryptography.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::python::hashlib
+
+<span class="tok-keyword">fn</span> <span class="tok-function">header</span>(a: <span class="tok-type">i64</span>, b: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= a &amp;&amp; a &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= b &amp;&amp; b &lt; <span class="tok-number">256</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">0</span> &lt;= <span class="tok-keyword">result</span> &amp;&amp; <span class="tok-keyword">result</span> &lt;= <span class="tok-number">65535</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> / <span class="tok-number">256</span> == a
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> % <span class="tok-number">256</span> == b
+{
+    <span class="tok-number">256</span> * a + b
+}
+
+<span class="tok-comment">// First try the two ways of splitting the text, with no header.</span>
+h := hashlib.<span class="tok-function">sha256</span>()
+h.<span class="tok-function">update</span>(<span class="tok-string">"ab"</span>.<span class="tok-function">as_bytes</span>().<span class="tok-function">to_vec</span>())
+h.<span class="tok-function">update</span>(<span class="tok-string">"c"</span>.<span class="tok-function">as_bytes</span>().<span class="tok-function">to_vec</span>())
+g := hashlib.<span class="tok-function">sha256</span>()
+g.<span class="tok-function">update</span>(<span class="tok-string">"a"</span>.<span class="tok-function">as_bytes</span>().<span class="tok-function">to_vec</span>())
+g.<span class="tok-function">update</span>(<span class="tok-string">"bc"</span>.<span class="tok-function">as_bytes</span>().<span class="tok-function">to_vec</span>())
+<span class="tok-comment">// hexdigest() gives the digest as hexadecimal text.</span>
+<span class="tok-function">print</span>(h.<span class="tok-function">hexdigest</span>() == g.<span class="tok-function">hexdigest</span>())
+
+x := <span class="tok-function">header</span>(<span class="tok-number">2</span>, <span class="tok-number">1</span>)
+y := <span class="tok-function">header</span>(<span class="tok-number">1</span>, <span class="tok-number">2</span>)
+<span class="tok-function">print</span>((x, y))
+<span class="tok-comment">// Start each hash with its two length bytes, then add the same text.</span>
+p := hashlib.<span class="tok-function">sha256</span>(<span class="tok-function">c</span>((x / <span class="tok-number">256</span>) <span class="tok-keyword">as</span> u8, (x % <span class="tok-number">256</span>) <span class="tok-keyword">as</span> u8))
+q := hashlib.<span class="tok-function">sha256</span>(<span class="tok-function">c</span>((y / <span class="tok-number">256</span>) <span class="tok-keyword">as</span> u8, (y % <span class="tok-number">256</span>) <span class="tok-keyword">as</span> u8))
+p.<span class="tok-function">update</span>(<span class="tok-string">"abc"</span>.<span class="tok-function">as_bytes</span>().<span class="tok-function">to_vec</span>())
+q.<span class="tok-function">update</span>(<span class="tok-string">"abc"</span>.<span class="tok-function">as_bytes</span>().<span class="tok-function">to_vec</span>())
+<span class="tok-function">print</span>(p.<span class="tok-function">hexdigest</span>() == q.<span class="tok-function">hexdigest</span>())</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/cryptography.airr
+airr run --offline work/cryptography.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>true
+(513, 258)
+false</code></pre></figure><p>The first <code>true</code> means both ways of splitting the text gave the same digest. The two headers are 513 and 258. Once they are included, the comparison gives <code>false</code>.</p>
+<p>The two decoder equations also explain uniqueness. If two pairs produced the same header, division by 256 would recover the same first length and taking the remainder would recover the same second length. The range clause keeps the header within 16 bits.</p>
+<h2 id="why-use-256-when-the-largest-count-is-255">Why use 256 when the largest count is 255?</h2>
+<p>Change the body to <code>255 * a + b</code>. Run the check again. AirR cannot prove the decoder contract. Now <code>(1, 0)</code> and <code>(0, 255)</code> both give 255. Restore the multiplier.</p>
+<p>The proof covers the arithmetic in <code>header</code>. The program supplies the example lengths by hand. A catalog would have to count the actual encoded bytes and check the payload length. The two digest comparisons are observations about these particular inputs. The proof makes no claim about SHA-256 collision resistance.</p>
+<p>See <a href="/docs/topics/text/">UTF-8 byte offsets</a> for a case where characters and bytes give different counts.</p>
+<nav><a href="/use-cases/chemistry/">Chemistry · Which coefficients balance the equation?</a> <a href="/use-cases/database/">Database development · Which rows belong to a duplicate key?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

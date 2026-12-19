@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>19 · How many elements does a set have? · AirR</title>
+  <meta name="description" content="Section 8.1½ of Daniel J. Velleman's How To Prove It with Lean (book license) supplies the counting rules needed in section 6.2. We will prove all four.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="19 · How many elements does a set have? · AirR">
+  <meta property="og:description" content="Section 8.1½ of Daniel J. Velleman's How To Prove It with Lean (book license) supplies the counting rules needed in section 6.2. We will prove all four.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/19-counting/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="19 · How many elements does a set have? · AirR">
+  <meta name="twitter:description" content="Section 8.1½ of Daniel J. Velleman's How To Prove It with Lean (book license) supplies the counting rules needed in section 6.2. We will prove all four.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/19-counting/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"19 · How many elements does a set have? · AirR","url":"https://airr-lang.github.io/docs/proofs/19-counting/","description":"Section 8.1½ of Daniel J. Velleman's How To Prove It with Lean (book license) supplies the counting rules needed in section 6.2. We will prove all four.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-the-proof-in-four-steps">Read the proof in four steps</a> <a href="#check-the-four-rules">Check the four rules</a></aside><article><h1 id="how-many-elements-does-a-set-have">19 · How many elements does a set have?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#bijection">Glossary</a> · Start with <a href="/docs/proofs/18-subtypes/">subtypes</a>. The check runs offline. For the query use the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>Section 8.1½ of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap8.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) supplies the counting rules needed in <a href="/docs/proofs/17-minimal-elements/">section 6.2</a>. We will prove all four.</p>
+<table>
+<thead>
+<tr>
+<th>AirR expression</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initial(n)</code></td>
+<td>The set of natural numbers i with i &lt; n</td>
+</tr>
+<tr>
+<td><code>equinum(I, S)</code></td>
+<td>Some function from members of I to members of S is both injective and onto</td>
+</tr>
+<tr>
+<td><code>numElts(S, n)</code></td>
+<td><code>equinum(initial(n), S)</code></td>
+</tr>
+</tbody>
+</table>
+<p>For named sets I and S, opening the existential in <code>equinum(I, S)</code> gives a function <code>f: fn(Subtype&lt;I&gt;) -&gt; Subtype&lt;S&gt;</code>. Its two guarantees are easy to tell apart. <code>And::left(bij)</code> recovers equality of inputs from equality of outputs. <code>And::right(bij, y)</code> finds an input that maps to y.</p>
+<h2 id="read-the-proof-in-four-steps">Read the proof in four steps</h2>
+<ol>
+<li><strong>Positive size.</strong> Zero is an allowed index. Apply f to it and read the membership proof of the result.</li>
+<li><strong>Size zero.</strong> A member would have a preimage below zero. Conversely, when S is empty, both the domain and codomain are empty. <code>False::elim</code> defines the function on the impossible input.</li>
+<li><strong>Remove one member.</strong> Find the index k of the member being removed. Send each new index i to its old position with <code>Nat::skipAt(k, i)</code>. This leaves i unchanged below k and adds one otherwise.</li>
+<li><strong>Size one.</strong> Every index equals zero. The only possible output is f at zero. In reverse, the constant function enumerates the singleton.</li>
+</ol>
+<p>For example, removing index 2 from five entries leaves the following correspondence.</p>
+<table>
+<thead>
+<tr>
+<th>New index</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Old index</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>The library checks four arithmetic facts about this map. The new index stays within the old bound, skips k, preserves distinctness and reaches every other old index. The AirR proof uses them to show that exactly one <strong>set member</strong> disappears.</p>
+<h2 id="check-the-four-rules">Check the four rules</h2>
+<p>Keep the declarations in one file. The middle three are helpers. <code>imageAt</code> transfers an output across equal indices. <code>differentIndices</code> separates the index of a retained element from the removed one. <code>fromEnumeration</code> turns an ordinary listing into a bijection by attaching a membership proof to every output. In that proof, <code>congrArg(|s| s.val, same)</code> reads the values on both sides of an equality.</p>
+<p><code>work/counting.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> nonempty_of_pos_numElts&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> size: <span class="tok-function">numElts</span>(S, n)
+    <span class="tok-keyword">requires</span> pos: <span class="tok-number">0</span> &lt; n
+    <span class="tok-keyword">ensures</span> exists |x: A| <span class="tok-function">member</span>(x, S)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, size)
+    <span class="tok-keyword">intro</span>(f)
+    <span class="tok-keyword">intro</span>(bij)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, pos)).val)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, pos)).property)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> zero_elts_iff_empty&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">numElts</span>(S, <span class="tok-number">0</span>) &lt;-&gt; !(exists |x: A| <span class="tok-function">member</span>(x, S))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(size)
+    <span class="tok-keyword">intro</span>(any)
+    <span class="tok-keyword">apply</span>(Exists::elim, any)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(Exists::elim, size)
+    <span class="tok-keyword">intro</span>(f)
+    <span class="tok-keyword">intro</span>(bij)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(bij, Subtype::<span class="tok-function">mk</span>(x, hx)))
+    <span class="tok-keyword">intro</span>(i)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">not_lt_zero</span>(i.val, i.property))
+
+    <span class="tok-keyword">intro</span>(empty)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, |j| False::<span class="tok-function">elim</span>(<span class="tok-type">Nat</span>::<span class="tok-function">not_lt_zero</span>(j.val, j.property)))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(u)
+    <span class="tok-keyword">intro</span>(v)
+    <span class="tok-keyword">intro</span>(eq)
+    <span class="tok-keyword">apply</span>(False::elim)
+    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">not_lt_zero</span>(u.val, u.property))
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">apply</span>(False::elim)
+    <span class="tok-keyword">apply</span>(empty)
+    <span class="tok-keyword">exact</span>(Exists::<span class="tok-keyword">intro</span>(y.val, y.property))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> imageAt&lt;A: <span class="tok-type">Type</span>&gt;(I: Set&lt;<span class="tok-type">Nat</span>&gt;, S: Set&lt;A&gt;, f: <span class="tok-keyword">fn</span>(Subtype&lt;I&gt;) -&gt; Subtype&lt;S&gt;,
+    i: Subtype&lt;I&gt;, j: Subtype&lt;I&gt;, x: A)
+    <span class="tok-keyword">requires</span> hx: <span class="tok-function">member</span>(x, S)
+    <span class="tok-keyword">requires</span> same: i.val == j.val
+    <span class="tok-keyword">requires</span> hit: <span class="tok-function">f</span>(j) == Subtype::<span class="tok-function">mk</span>(x, hx)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">f</span>(i).val == x
+<span class="tok-keyword">by</span> {
+    eq: i == j := Subtype::<span class="tok-function">ext</span>(same)
+    <span class="tok-keyword">rw</span>(eq)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrArg</span>(|t| t.val, hit))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> differentIndices&lt;A: <span class="tok-type">Type</span>&gt;(I: Set&lt;<span class="tok-type">Nat</span>&gt;, S: Set&lt;A&gt;, f: <span class="tok-keyword">fn</span>(Subtype&lt;I&gt;) -&gt; Subtype&lt;S&gt;,
+    j: Subtype&lt;I&gt;, k: Subtype&lt;I&gt;, x: A, a: A)
+    <span class="tok-keyword">requires</span> hx: <span class="tok-function">member</span>(x, S)
+    <span class="tok-keyword">requires</span> ha: <span class="tok-function">member</span>(a, S)
+    <span class="tok-keyword">requires</span> hit: <span class="tok-function">f</span>(j) == Subtype::<span class="tok-function">mk</span>(x, hx)
+    <span class="tok-keyword">requires</span> removed: <span class="tok-function">f</span>(k) == Subtype::<span class="tok-function">mk</span>(a, ha)
+    <span class="tok-keyword">requires</span> different: !(x == a)
+    <span class="tok-keyword">ensures</span> !(j.val == k.val)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">apply</span>(different)
+    val: <span class="tok-function">f</span>(j).val == x := <span class="tok-function">congrArg</span>(|t| t.val, hit)
+    <span class="tok-keyword">rw</span>(val.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">exact</span>(<span class="tok-function">imageAt</span>(A, I, S, f, j, k, a, ha, same, removed))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> fromEnumeration&lt;A: <span class="tok-type">Type</span>&gt;(I: Set&lt;<span class="tok-type">Nat</span>&gt;, S: Set&lt;A&gt;, g: <span class="tok-keyword">fn</span>(Subtype&lt;I&gt;) -&gt; A)
+    <span class="tok-keyword">requires</span> maps: forall |i: Subtype&lt;I&gt;| <span class="tok-function">member</span>(<span class="tok-function">g</span>(i), S)
+    <span class="tok-keyword">requires</span> inj: forall |i: Subtype&lt;I&gt;, j: Subtype&lt;I&gt;| <span class="tok-function">g</span>(i) == <span class="tok-function">g</span>(j) -&gt; i == j
+    <span class="tok-keyword">requires</span> onto: forall |x: A| <span class="tok-function">member</span>(x, S) -&gt; exists |i: Subtype&lt;I&gt;| <span class="tok-function">g</span>(i) == x
+    <span class="tok-keyword">ensures</span> <span class="tok-function">equinum</span>(I, S)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, |i| Subtype::<span class="tok-function">mk</span>(<span class="tok-function">g</span>(i), <span class="tok-function">maps</span>(i)))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(i)
+    <span class="tok-keyword">intro</span>(j)
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">apply</span>(inj, i, j)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrArg</span>(|s| s.val, same))
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">onto</span>(y.val, y.property))
+    <span class="tok-keyword">intro</span>(k)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, k)
+    <span class="tok-keyword">apply</span>(Subtype::ext)
+    <span class="tok-keyword">exact</span>(hit)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> remove_one_numElts&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, n: <span class="tok-type">Nat</span>, a: A)
+    <span class="tok-keyword">requires</span> size: <span class="tok-function">numElts</span>(S, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(n))
+    <span class="tok-keyword">requires</span> ha: <span class="tok-function">member</span>(a, S)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">numElts</span>(<span class="tok-function">diff</span>(S, <span class="tok-function">singleton</span>(a)), n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Exists::elim, size)
+    <span class="tok-keyword">intro</span>(f)
+    <span class="tok-keyword">intro</span>(bij)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(bij, Subtype::<span class="tok-function">mk</span>(a, ha)))
+    <span class="tok-keyword">intro</span>(k)
+    <span class="tok-keyword">intro</span>(removed)
+    <span class="tok-keyword">apply</span>(fromEnumeration, A, <span class="tok-function">initial</span>(n), <span class="tok-function">diff</span>(S, <span class="tok-function">singleton</span>(a)),
+        |i| <span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(<span class="tok-type">Nat</span>::<span class="tok-function">skipAt</span>(k.val, i.val), <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_lt</span>(i.property))).val)
+
+    <span class="tok-keyword">intro</span>(u)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(<span class="tok-type">Nat</span>::<span class="tok-function">skipAt</span>(k.val, u.val), <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_lt</span>(u.property))).property)
+    <span class="tok-keyword">intro</span>(bad)
+    <span class="tok-keyword">apply</span>(<span class="tok-type">Nat</span>::skipAt_ne, k.val, u.val)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrArg</span>(|t| t.val, And::<span class="tok-function">left</span>(bij,
+        Subtype::<span class="tok-function">mk</span>(<span class="tok-type">Nat</span>::<span class="tok-function">skipAt</span>(k.val, u.val), <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_lt</span>(u.property)), k,
+        Subtype::<span class="tok-function">ext</span>(Eq::<span class="tok-function">trans</span>(bad, <span class="tok-function">congrArg</span>(|s| s.val, Eq::<span class="tok-function">symm</span>(removed)))))))
+
+    <span class="tok-keyword">intro</span>(v)
+    <span class="tok-keyword">intro</span>(w)
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">apply</span>(Subtype::ext)
+    <span class="tok-keyword">apply</span>(<span class="tok-type">Nat</span>::skipAt_inj)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">congrArg</span>(|t| t.val, And::<span class="tok-function">left</span>(bij,
+        Subtype::<span class="tok-function">mk</span>(<span class="tok-type">Nat</span>::<span class="tok-function">skipAt</span>(k.val, v.val), <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_lt</span>(v.property)),
+        Subtype::<span class="tok-function">mk</span>(<span class="tok-type">Nat</span>::<span class="tok-function">skipAt</span>(k.val, w.val), <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_lt</span>(w.property)),
+        Subtype::<span class="tok-function">ext</span>(same))))
+
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(kept)
+    hx: <span class="tok-function">member</span>(x, S) := And::<span class="tok-function">left</span>(kept)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(bij, Subtype::<span class="tok-function">mk</span>(x, hx)))
+    <span class="tok-keyword">intro</span>(j)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_preimage</span>(k.property, j.property,
+        <span class="tok-function">differentIndices</span>(A, <span class="tok-function">initial</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(n)), S, f, j, k, x, a,
+            hx, ha, hit, removed, And::<span class="tok-function">right</span>(kept))))
+    <span class="tok-keyword">intro</span>(r)
+    <span class="tok-keyword">intro</span>(pre)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, Subtype::<span class="tok-function">mk</span>(r, And::<span class="tok-function">left</span>(pre)))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">imageAt</span>(A, <span class="tok-function">initial</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(n)), S, f,
+        Subtype::<span class="tok-function">mk</span>(<span class="tok-type">Nat</span>::<span class="tok-function">skipAt</span>(k.val, r), <span class="tok-type">Nat</span>::<span class="tok-function">skipAt_lt</span>(And::<span class="tok-function">left</span>(pre))),
+        j, x, hx, And::<span class="tok-function">right</span>(pre), hit))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> one_elt_iff_singleton&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">numElts</span>(S, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">0</span>)) &lt;-&gt; exists |d: A| S == <span class="tok-function">singleton</span>(d)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(size)
+    <span class="tok-keyword">apply</span>(Exists::elim, size)
+    <span class="tok-keyword">intro</span>(f)
+    <span class="tok-keyword">intro</span>(bij)
+    z: <span class="tok-number">0</span> &lt; <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">0</span>) := <span class="tok-type">Nat</span>::<span class="tok-function">zero_lt_succ</span>(<span class="tok-number">0</span>)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, z)).val)
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(bij, Subtype::<span class="tok-function">mk</span>(x, hx)))
+    <span class="tok-keyword">intro</span>(i)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">symm</span>(<span class="tok-function">imageAt</span>(A, <span class="tok-function">initial</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">0</span>)), S, f,
+        Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, z), i, x, hx,
+        Eq::<span class="tok-function">symm</span>(<span class="tok-type">Nat</span>::<span class="tok-function">eq_zero_of_le_zero</span>(<span class="tok-type">Nat</span>::<span class="tok-function">le_of_lt_succ</span>(i.property))), hit)))
+    <span class="tok-keyword">intro</span>(same)
+    <span class="tok-keyword">rw</span>(same)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">f</span>(Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, z)).property)
+
+    <span class="tok-keyword">intro</span>(single)
+    <span class="tok-keyword">apply</span>(Exists::elim, single)
+    <span class="tok-keyword">intro</span>(d)
+    <span class="tok-keyword">intro</span>(eq)
+    <span class="tok-keyword">rw</span>(eq)
+    <span class="tok-keyword">apply</span>(fromEnumeration, A, <span class="tok-function">initial</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">0</span>)), <span class="tok-function">singleton</span>(d), |u| d)
+    <span class="tok-keyword">intro</span>(u)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(d))
+    <span class="tok-keyword">intro</span>(v)
+    <span class="tok-keyword">intro</span>(w)
+    <span class="tok-keyword">intro</span>(equal)
+    <span class="tok-keyword">apply</span>(Subtype::ext)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">trans</span>(<span class="tok-type">Nat</span>::<span class="tok-function">eq_zero_of_le_zero</span>(<span class="tok-type">Nat</span>::<span class="tok-function">le_of_lt_succ</span>(v.property)),
+        Eq::<span class="tok-function">symm</span>(<span class="tok-type">Nat</span>::<span class="tok-function">eq_zero_of_le_zero</span>(<span class="tok-type">Nat</span>::<span class="tok-function">le_of_lt_succ</span>(w.property)))))
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(hy)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, <span class="tok-type">Nat</span>::<span class="tok-function">zero_lt_succ</span>(<span class="tok-number">0</span>)))
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">symm</span>(hy))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/counting.airr
+airr query goal work/counting.airr:104:5 --json</code></pre></figure><p>The query stops just after introducing k. Its type restricts it to the old range, and the next premise says that f maps k to the member we are removing. Try changing <code>k.val</code> to <code>u.val</code> in the call to <a href="/theorems/#/Nat::skipAt_ne"><code>Nat::skipAt_ne</code></a>. The map now skips the wrong position. Restore k as the first argument.</p>
+<p>Only <code>one_elt_iff_singleton</code> needs compatible mode. Its call to <code>Set::ext</code> uses <code>Quot.sound</code> and <code>propext</code>. You can check the first six declarations in strict mode by ending the file before that theorem.</p>
+<p>Next, <a href="/docs/proofs/20-finite-orders/">use the counting rules in a finite order</a>.</p>
+<nav><a href="/docs/proofs/18-subtypes/">18 · How do you carry a membership proof?</a> <a href="/docs/proofs/20-finite-orders/">20 · From a finite set to a minimal element</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

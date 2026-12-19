@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>25 · Use a recursive function in a proof · AirR</title>
+  <meta name="description" content="Example 6.3.1 of Daniel J. Velleman's How To Prove It with Lean (book license) asks when the factorial overtakes powers of two. At 3 it still trails, with 6 against 8. At 4 it…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="25 · Use a recursive function in a proof · AirR">
+  <meta property="og:description" content="Example 6.3.1 of Daniel J. Velleman's How To Prove It with Lean (book license) asks when the factorial overtakes powers of two. At 3 it still trails, with 6 against 8. At 4 it…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/25-factorial/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="25 · Use a recursive function in a proof · AirR">
+  <meta name="twitter:description" content="Example 6.3.1 of Daniel J. Velleman's How To Prove It with Lean (book license) asks when the factorial overtakes powers of two. At 3 it still trails, with 6 against 8. At 4 it…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/25-factorial/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"25 · Use a recursive function in a proof · AirR","url":"https://airr-lang.github.io/docs/proofs/25-factorial/","description":"Example 6.3.1 of Daniel J. Velleman's How To Prove It with Lean (book license) asks when the factorial overtakes powers of two. At 3 it still trails, with 6 against 8. At 4 it…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#compute-and-prove-with-one-definition">Compute and prove with one definition</a> <a href="#start-the-induction-at-four">Start the induction at four</a></aside><article><h1 id="use-a-recursive-function-in-a-proof">25 · Use a recursive function in a proof</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#induction">Glossary</a> · Review <a href="/docs/proofs/15-induction/">induction</a>. All checks on this page run offline in strict mode.</p>
+<p>Example 6.3.1 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks when the factorial overtakes powers of two. At 3 it still trails, with 6 against 8. At 4 it leads, with 24 against 16. Prove that the lead lasts for <strong>every</strong> natural number from 4 on.</p>
+<h2 id="compute-and-prove-with-one-definition">Compute and prove with one definition</h2>
+<p>The zero branch of <code>fact</code> gives 1. In the successor branch <code>k</code> is the predecessor of the input. The recursive call <code>fact(k)</code> therefore has a smaller argument. At runtime a loop starts at 1 and multiplies by each successive factor. In the proof, <code>Nat.rec</code> supplies the previous result. The kernel checks the two equations from that definition.</p>
+<p>This form works for a pure function from <code>Nat</code> to <code>Nat</code> with a literal or zero base. The step can use the input, its predecessor, natural literals, successors, addition and multiplication. You can write <code>n * fact(k)</code> because <code>n</code> equals <code>Nat::succ(k)</code> in this branch. Every recursive call must take <code>k</code>. Calling <code>fact(n)</code> would repeat the same problem forever.</p>
+<h2 id="start-the-induction-at-four">Start the induction at four</h2>
+<p>Use <code>factFour</code> and <code>powFour</code> to compute the two sides. To see the strict inequality, write 24 as 16 plus the positive number <code>Nat::succ(7)</code>.</p>
+<p>The helper <code>grow</code> handles a single step. Suppose the factorial already leads at k. At the next index the power doubles and the factorial is multiplied by k + 1. First replace the factor 2 by k + 1, which cannot decrease the product. Then use the lead at k, multiplying both sides by the positive k + 1.</p>
+<p>AirR's <code>induction(n)</code> starts at zero. Put the lower bound <strong>inside</strong> the goal so the induction hypothesis also carries that condition. In the successor branch, either 4 is strictly below k + 1 and we can use the hypothesis at k, or k + 1 is exactly 4 and <code>startFour</code> finishes the proof.</p>
+<p><code>work/factorial.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">fact</span>(n: <span class="tok-type">Nat</span>) -&gt; <span class="tok-type">Nat</span> {
+    <span class="tok-keyword">match</span> n {
+        <span class="tok-type">Nat</span>::zero =&gt; <span class="tok-number">1</span>,
+        <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) =&gt; <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) * <span class="tok-function">fact</span>(k),
+    }
+}
+
+const assert <span class="tok-function">fact</span>(<span class="tok-number">4</span>) == <span class="tok-number">24</span>
+<span class="tok-function">print</span>(<span class="tok-function">fact</span>(<span class="tok-number">4</span>))
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">factFour</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-function">fact</span>(<span class="tok-number">4</span>) == <span class="tok-number">24</span>
+{ Eq::<span class="tok-function">refl</span>(<span class="tok-number">24</span>) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">factSucc</span>(k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">fact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) == <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) * <span class="tok-function">fact</span>(k)
+{ Eq::<span class="tok-function">refl</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k) * <span class="tok-function">fact</span>(k)) }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">powFour</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-number">4</span>) == <span class="tok-number">16</span>
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">twentyFour</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-number">24</span> == <span class="tok-number">16</span> + <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">7</span>)
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">startFour</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-number">4</span>) &lt; <span class="tok-function">fact</span>(<span class="tok-number">4</span>)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(powFour, factFour, twentyFour)
+    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">lt_add_of_pos_right</span>(<span class="tok-type">Nat</span>::<span class="tok-function">zero_lt_succ</span>(<span class="tok-number">7</span>)))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">fourIsSum</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-number">4</span> == <span class="tok-number">2</span> + <span class="tok-number">2</span>
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">twoFour</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-number">2</span> &lt;= <span class="tok-number">4</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(fourIsSum)
+    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">le_add_right</span>(<span class="tok-number">2</span>, <span class="tok-number">2</span>))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">fourIsSucc</span>()
+    <span class="tok-keyword">ensures</span> <span class="tok-number">4</span> == <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">3</span>)
+<span class="tok-keyword">by</span> { <span class="tok-function">simp_only</span>() }
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">grow</span>(k: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">requires</span> large: <span class="tok-number">2</span> &lt;= <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)
+    <span class="tok-keyword">requires</span> ih: <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, k) &lt; <span class="tok-function">fact</span>(k)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)) &lt; <span class="tok-function">fact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-function">factSucc</span>(k), <span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(<span class="tok-number">2</span>, k), <span class="tok-type">Nat</span>::<span class="tok-function">mul_comm</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, k), <span class="tok-number">2</span>))
+    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">lt_of_le_of_lt</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_le_mul_right</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, k), large),
+        <span class="tok-type">Nat</span>::<span class="tok-function">mul_lt_mul_of_pos_left</span>(ih, <span class="tok-type">Nat</span>::<span class="tok-function">zero_lt_succ</span>(k))))
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Example_6_3_1</span>()
+    <span class="tok-keyword">ensures</span> forall |n: <span class="tok-type">Nat</span>| <span class="tok-number">4</span> &lt;= n -&gt; <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, n) &lt; <span class="tok-function">fact</span>(n)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(n)
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">intro</span>(large)
+            <span class="tok-keyword">apply</span>(False::elim)
+            <span class="tok-keyword">apply</span>(<span class="tok-type">Nat</span>::not_succ_le_zero, <span class="tok-number">3</span>)
+            <span class="tok-keyword">rw</span>(fourIsSucc.<span class="tok-function">symm</span>())
+            <span class="tok-keyword">exact</span>(large)
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">intro</span>(bound)
+            <span class="tok-keyword">apply</span>(Or::elim, <span class="tok-type">Nat</span>::<span class="tok-function">lt_or_eq_of_le</span>(bound))
+            <span class="tok-keyword">intro</span>(above)
+            <span class="tok-keyword">exact</span>(<span class="tok-function">grow</span>(k, <span class="tok-type">Nat</span>::<span class="tok-function">le_trans</span>(twoFour, bound), <span class="tok-function">ih</span>(<span class="tok-type">Nat</span>::<span class="tok-function">le_of_lt_succ</span>(above))))
+            <span class="tok-keyword">intro</span>(same)
+            <span class="tok-keyword">rw</span>(same.<span class="tok-function">symm</span>())
+            <span class="tok-keyword">exact</span>(startFour)
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/factorial.airr
+airr check --offline --proof-axioms=airr-strict --proof-report work/factorial.airr
+airr query goal work/factorial.airr:55:5 --json
+airr query goal work/factorial.airr:75:13 --json</code></pre></figure><p>The program prints <code>24</code>. All ten proofs report empty axiom lists. At line 55 the goal is <code>(2 * Nat::pow(2, k)) &lt; (Nat::succ(k) * fact(k))</code>. At line 75 the hypothesis <code>ih</code> requires <code>4 &lt;= k</code>. The branch supplies <code>4 &lt; Nat::succ(k)</code>, so <code>Nat::le_of_lt_succ(above)</code> gives exactly what is needed.</p>
+<p>Try replacing <code>fact(k)</code> in the definition with <code>fact(n)</code>. The checker rejects the recursive call. Restore the predecessor, then change the factor to <code>k</code>. This still terminates, but already the first multiplication produces zero. The compile-time assertion catches the change. Restore <code>Nat::succ(k)</code>.</p>
+<p>Next, <a href="/docs/proofs/26-squaring/">find a formula for repeated squaring</a>.</p>
+<nav><a href="/docs/proofs/24-finite-functions/">24 · Why must an injection hit every member of a finite closed set?</a> <a href="/docs/proofs/26-squaring/">26 · Square the previous value</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

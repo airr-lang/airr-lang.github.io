@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Find a second way to make 1729 · AirR</title>
+  <meta name="description" content="You know that 1³ + 12³ = 1729. Can a search program find a different pair? Give it just the number 1729. The worker proposes a witness. AirR builds a proof from the answer and…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Find a second way to make 1729 · AirR">
+  <meta property="og:description" content="You know that 1³ + 12³ = 1729. Can a search program find a different pair? Give it just the number 1729. The worker proposes a witness. AirR builds a proof from the answer and…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/proof-search/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Find a second way to make 1729 · AirR">
+  <meta name="twitter:description" content="You know that 1³ + 12³ = 1729. Can a search program find a different pair? Give it just the number 1729. The worker proposes a witness. AirR builds a proof from the answer and…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/proof-search/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Find a second way to make 1729 · AirR","url":"https://airr-lang.github.io/docs/topics/proof-search/","description":"You know that 1³ + 12³ = 1729. Can a search program find a different pair? Give it just the number 1729. The worker proposes a witness. AirR builds a proof from the answer and…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#ask-twice-in-one-process">Ask twice in one process</a> <a href="#check-the-answer-against-the-original-goal">Check the answer against the original goal</a> <a href="#try-a-plausible-wrong-answer">Try a plausible wrong answer</a> <a href="#prove-that-the-pairs-exist">Prove that the pairs exist</a> <a href="#search-for-both-pairs-in-one-request">Search for both pairs in one request</a> <a href="#run-the-same-strategy-on-cuda">Run the same strategy on CUDA</a> <a href="#try-mapped-memory-on-gb10">Try mapped memory on GB10</a> <a href="#use-your-own-worker">Use your own worker</a> <a href="#check-a-worker-binding">Check a worker binding</a> <a href="#exchange-binary-candidates">Exchange binary candidates</a> <a href="#v2-wire-format">v2 wire format</a> <a href="#exact-rational-matrices">Exact rational matrices</a> <a href="#sparse-polynomials">Sparse polynomials</a> <a href="#typed-application-search">Typed application search</a></aside><article><h1 id="find-a-second-way-to-make-1729">Find a second way to make 1729</h1>
+<p>You know that <strong>1³ + 12³ = 1729</strong>. Can a search program find a different pair?
+Give it just the number 1729. The worker proposes a <a href="/docs/glossary/#witness">witness</a>.
+AirR builds a proof from the answer and checks it on the CPU. You can try the whole exercise on Linux
+with the <a href="https://github.com/airr-lang/airr/blob/main/README.md#quick-start">core build</a>. Lean and a GPU are optional.</p>
+<p>Run the commands from the checkout root with <a href="/docs/#setup"><code>airr</code> on your PATH</a>.
+Use only programs you trust. A worker runs with your permissions. AirR
+checks the mathematics of the answer but does not sandbox the executable.</p>
+<h2 id="ask-twice-in-one-process">Ask twice in one process</h2>
+<p>The <a href="/examples/proof/cubes.airr/">worker</a> searches
+<code>1 ≤ x ≤ y ≤ 128</code> and returns <code>1000 * x + y</code>. It keeps the largest matching
+<code>x</code>, so for 1729 it will walk past the pair you already know.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>mkdir -p work
+airr build --offline --release --emit=proof-worker --entry solve \
+  examples/proof/cubes.airr -o work/cubes-cpu
+printf '1 1729\n2 91\n3 13\n' | work/cubes-cpu</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>1 1729 9010
+2 91 3004
+3 13 0</code></pre></figure><p>Each reply echoes the increasing request number and the input, then gives
+one signed integer. Decode <code>9010</code> as <strong>9³ + 10³ = 729 + 1000 = 1729</strong>.
+The next pair gives <strong>3³ + 4³ = 91</strong>. Zero means the search found no pair
+in its range. That answer proves nothing about larger inputs.</p>
+<h2 id="check-the-answer-against-the-original-goal">Check the answer against the original goal</h2>
+<p>The <a href="/examples/proof/taxicab.airr/">strategy</a> reads the literal on
+the right side of the equation. Its only request is</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>code := goal.offload(<span class="tok-string">"cubes"</span>, total, device = <span class="tok-string">"auto"</span>)?</code></pre></figure><p>The strategy splits the answer into two natural numbers, constructs the
+two cubes with <code>mk_nat_mul</code>, then adds them with <code>mk_nat_add</code>. It returns
+<a href="/theorems/#/Eq::refl"><code>Eq::refl</code></a> applied to that sum. For the first goal the CPU kernel has to
+reduce <strong>9³ + 10³</strong> to the same value as <strong>both</strong> sides of <strong>1³ + 12³ = 1729</strong>.
+The exported theorem states that equality. Its proof records the second
+pair. It makes no claim about how many other pairs exist.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report --proof-worker cubes@cpu=work/cubes-cpu \
+  examples/proof/taxicab.airr
+airr build --offline --emit=proof-ir --entry taxicab \
+  --proof-worker cubes@cpu=work/cubes-cpu examples/proof/taxicab.airr \
+  -o work/taxicab.ndjson</code></pre></figure><p>Look for <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[]</code> for both <code>taxicab</code> and <code>another</code>.
+Within one command the two goals share a worker. Each new command starts
+fresh. You can now check the saved proof without the worker or CUDA.
+Use the same library checker as the compiler.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cargo run --locked --offline -p airr-proof-ir -- \
+  --check --proof-library work/taxicab.ndjson taxicab</code></pre></figure><p>Expect <code>taxicab checked</code> and <code>no axioms</code>.</p>
+<h2 id="try-a-plausible-wrong-answer">Try a plausible wrong answer</h2>
+<p>Save this file as <code>work/wrong.airr</code>. It answers every request with 9 and 11.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">solve</span>(total: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> { <span class="tok-number">9011</span> }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --emit=proof-worker --entry solve work/wrong.airr -o work/wrong
+airr check --offline --proof-worker cubes@cpu=work/wrong examples/proof/taxicab.airr</code></pre></figure><p>The last command should fail with <code>taxicab: type mismatch</code>. The two numbers
+fit the bounds, but 9³ + 11³ is 2060. The worker cannot mark a goal solved.</p>
+<h2 id="prove-that-the-pairs-exist">Prove that the pairs exist</h2>
+<p>What if the theorem itself asks for two numbers? The
+<a href="/examples/proof/cube_witnesses.airr/">writable strategy</a> proves that
+<strong>1729 and 91 each have a representation as a sum of two cubes</strong>.
+<code>apply(And::intro)</code> splits the claim into two goals.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> proof <span class="tok-keyword">fn</span> <span class="tok-function">two_pairs</span>()
+    <span class="tok-function">ensures</span> (exists |x: Nat, y: Nat| x*x*x + y*y*y == <span class="tok-number">1729</span>) &amp;&amp;
+            (exists |a: Nat, b: Nat| a*a*a + b*b*b == <span class="tok-number">91</span>)
+<span class="tok-type">by</span> {
+    apply(And::intro)
+    find_cubes(<span class="tok-number">1729</span>)
+    find_cubes(<span class="tok-number">91</span>)
+}</code></pre></figure><p>In the first call, <code>ctx.nat_value(total)?</code> reads the literal argument 1729.
+<code>ctx.offload(&quot;cubes&quot;, n)?</code> returns a candidate for the current goal.
+Read <code>candidate.value()?</code> before changing goals. It gives the integer 9010.
+The strategy decodes it and calls <code>ctx.witness(9)?</code> and <code>ctx.witness(10)?</code>.
+Each call <a href="/docs/proofs/03-quantifiers/#give-a-witness">supplies a witness</a>
+and leaves its condition to prove. The remaining goal is
+<strong>9³ + 10³ = 1729</strong>. The CPU checks reflexivity after reduction.
+The second call does the same for 3 and 4.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --emit=proof-ir --entry two_pairs --proof-report \
+  --proof-worker cubes@cpu=work/cubes-cpu examples/proof/cube_witnesses.airr \
+  -o work/two-pairs.ndjson
+cargo run --locked --offline -p airr-proof-ir -- \
+  --check --proof-library work/two-pairs.ndjson two_pairs</code></pre></figure><p>Expect <code>two_pairs checked, 12 dependencies, no axioms</code>. The saved proof
+contains the witnesses and can be checked without a worker.</p>
+<p>To see rollback, copy the example to <code>work/retry.airr</code>. Replace the first
+<code>find_cubes(1729)</code> with <code>find_cubes(91)</code> and run the command below.
+The first goal still asks for 1729, so 3 and 4 fail with
+<code>Eq::refl does not match the goal</code>.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-worker cubes@cpu=work/cubes-cpu work/retry.airr</code></pre></figure><p>Now put <code>try(find_cubes(91))</code> followed by <code>find_cubes(1729)</code> in that spot.
+Run the check again. The failed attempt rolls back both witness choices
+and discards its candidate. The next request gets a fresh number and
+the proof succeeds.</p>
+<h2 id="search-for-both-pairs-in-one-request">Search for both pairs in one request</h2>
+<p>The <a href="/examples/proof/cube_batch.airr/">batch strategy</a> sends one
+request while the conjunction is still the current goal. It reads the
+reply, applies <a href="/theorems/#/And::intro"><code>And::intro</code></a>, then proves each equality separately.
+An incorrect second answer makes the whole attempt fail.</p>
+<p>The <a href="/examples/proof/cubes.airr/">worker entry <code>solve_two</code></a> uses two
+seven-digit fields. Each total fits because <strong>2 × 128³ = 4,194,304</strong>.
+The request <code>17290000091</code> represents 1729 and 91. Its reply
+<code>90100003004</code> represents 9010 and 3004. This encoding is specific to
+the example. The worker protocol still sends one integer each way.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --release --emit=proof-worker --entry solve_two \
+  examples/proof/cubes.airr -o work/cubes2-cpu
+printf '1 17290000091\n' | work/cubes2-cpu
+airr build --offline --emit=proof-ir --entry two_pairs \
+  --proof-worker cubes2@cpu=work/cubes2-cpu examples/proof/cube_batch.airr \
+  -o work/batch.ndjson
+cmp work/two-pairs.ndjson work/batch.ndjson</code></pre></figure><h2 id="run-the-same-strategy-on-cuda">Run the same strategy on CUDA</h2>
+<p>Use the <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md">CUDA build and runtime tools</a> on ARM64 Linux.
+The CUDA branch launches one block per <code>x</code> and one thread per <code>y</code>.
+Only one <code>y</code> can match in each block. The host chooses the last nonzero
+block result. This tiny example illustrates the handoff. GPU startup
+costs more than the search here.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --release --cfg cuda --emit=proof-worker --entry solve \
+  examples/proof/cubes.airr -o work/cubes-gpu
+AIRR_CUDA_TRACE=1 airr build --offline --emit=proof-ir --entry taxicab \
+  --proof-worker cubes@cuda:0=work/cubes-gpu examples/proof/taxicab.airr \
+  -o work/taxicab-gpu.ndjson
+cmp work/taxicab.ndjson work/taxicab-gpu.ndjson
+AIRR_CUDA_TRACE=1 airr build --offline --emit=proof-ir --entry two_pairs \
+  --proof-worker cubes@cuda:0=work/cubes-gpu examples/proof/cube_witnesses.airr \
+  -o work/two-pairs-gpu.ndjson
+cmp work/two-pairs.ndjson work/two-pairs-gpu.ndjson</code></pre></figure><p>Look for two submissions sharing one CUDA context in each build.
+With the same compiler revision, both comparisons should finish silently.
+By default each request copies 1,024 bytes of results and an 8-byte
+overflow flag in each direction.</p>
+<h2 id="try-mapped-memory-on-gb10">Try mapped memory on GB10</h2>
+<p>Build the two-input worker and compare the two memory settings.
+Each run uses one grid of 256 blocks and waits once. The first 128
+blocks search for the first pair and the remaining blocks search for
+the second pair.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --offline --release --cfg cuda --emit=proof-worker --entry solve_two \
+  examples/proof/cubes.airr -o work/cubes2-gpu
+for mode in copy mapped; do
+  AIRR_CUDA_I64_MEMORY="$mode" AIRR_CUDA_POOL_BYTES=1048576 AIRR_CUDA_TRACE=1 \
+    airr build --offline --emit=proof-ir --entry two_pairs \
+      --proof-worker cubes2@cuda:0=work/cubes2-gpu examples/proof/cube_batch.airr \
+      -o "work/batch-$mode.ndjson"
+  cmp work/batch.ndjson "work/batch-$mode.ndjson"
+done</code></pre></figure><p>In <code>copy</code> mode look for <code>HtoD</code> and <code>DtoH</code> of 2,048 and 8 bytes each.
+In <code>mapped</code> mode, the CPU and GPU share pinned storage for these <code>i64</code>
+buffers. Look for <code>mapped_write</code>, one <code>airr_simt</code>, one <code>host_wait</code>, then
+<code>mapped_read</code>. The host still copies values into and out of its own
+arrays. The CUDA transfers disappear.</p>
+<p>The pool limit covers idle device and mapped buffers together. It
+defaults to zero. Run the two-request example with the same settings to
+see <code>mapped_reuse</code> on its second request. A new process starts with an
+empty pool. Mapping can slow some kernels, so measure with your workload.</p>
+<h2 id="use-your-own-worker">Use your own worker</h2>
+<ul>
+<li>Compile an <code>i64 -&gt; i64</code> function with <code>--emit=proof-worker</code>. Reserve
+standard output for the protocol. Bind the executable on the command
+line with <code>--proof-worker NAME@DEVICE=PATH</code>. The name in a strategy
+only looks up this binding.</li>
+<li>The default <code>&quot;auto&quot;</code> looks for <code>cpu</code> first, then <code>cuda:0</code>.
+Without a binding, <code>goal.offload</code> returns <code>None</code> and <code>ctx.offload</code>
+returns a recoverable <code>ProofError</code>.
+An explicit device requires its own binding. Device labels select
+executables. The worker code determines where the computation runs.</li>
+<li><code>goal.offload</code> returns <code>Option&lt;i64&gt;</code>. A writable <code>ProofContext</code> uses
+<code>ctx.offload</code>, which returns <code>Result&lt;ProofCandidate, ProofError&gt;</code>.
+The handle expires if you restore a snapshot taken before the request.
+Reading it under another goal fails even if the two statements match.
+The decoded integer is ordinary data. Only a proof can close the goal.</li>
+<li>The checker sends one request at a time. A mismatched reply, a broken
+connection or a timeout stops the attempt. The wait shares the
+strategy's <code>comptime.timeout</code> budget, 30 seconds by default.
+Keep the original goal and all proof handles in the strategy.</li>
+</ul>
+<h2 id="check-a-worker-binding">Check a worker binding</h2>
+<p><code>ctx.has_worker(&quot;demo&quot;)?</code> checks for the CPU binding without starting the
+program. A binding can still fail when the first request opens the process.
+The caller supplies the executable path.</p>
+<p>After local search fails on a supported goal, a strategy can return
+<code>ctx.fail_with_worker(&quot;no local match&quot;, &quot;demo&quot;, &quot;typed search&quot;, &quot;select&quot;)</code>.
+The original error stays visible. On native Linux an unbound worker adds
+the suggested tactic and <code>--proof-worker demo@cpu=PATH</code>. Choose a trusted
+executable for <code>PATH</code>. The capability is a short label and the strategy is
+a name, optionally qualified with <code>::</code>. Neither field accepts commands.</p>
+<p><code>airr check --diagnostics=jsonl FILE</code> exposes the same hint in
+<code>proof_worker</code> with <code>name</code>, <code>device</code>, <code>capability</code>, <code>option</code> and an optional
+<code>strategy</code>. Catching the failure or trying a different branch discards the
+hint. An explicit request with a missing binding reports the required option
+directly. A bad certificate from a configured worker keeps its own error.</p>
+<h2 id="exchange-binary-candidates">Exchange binary candidates</h2>
+<p>For up to 256 signed integers, use <code>ctx.offload_vector(name, values)?</code>,
+<code>candidate.values()?</code> and the Rust helper <code>serve_vectors</code>. That v1 protocol
+uses one line of text per message. For other encodings, give the worker
+its own CPU binding, such as <code>--proof-worker demo@cpu=work/demo</code>, and use v2.
+Choose a nonzero format number together with the worker author. Change it
+when the encoding changes. With <code>offload_bytes</code>, AirR sends exactly the
+bytes the strategy supplies.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>candidate := ctx.offload_bytes(<span class="tok-string">"demo"</span>, <span class="tok-number">7</span>, <span class="tok-function">c</span>(<span class="tok-number">0u8</span>, <span class="tok-number">255u8</span>))?
+data := candidate.bytes()?
+<span class="tok-keyword">if</span> data.len() != <span class="tok-number">1</span> { <span class="tok-keyword">return</span> ctx.fail(<span class="tok-string">"expected one byte"</span>) }
+ctx.witness(data[<span class="tok-number">0</span>] <span class="tok-keyword">as</span> <span class="tok-type">i64</span>)?</code></pre></figure><p>The strategy must still prove the instantiated goal. For larger numbers,
+decode into an AirR <code>Nat</code> and pass it to <code>ctx.witness</code> or <code>ctx.mk_nat</code>.
+Check the number of entries and their widths before decoding.</p>
+<p>A Rust worker can use <code>airr-host-std</code> without enabling any features.
+This example proposes 3 for the request above.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_host_std::proof_search::{SearchReply, serve_bytes};
+
+<span class="tok-keyword">fn</span> <span class="tok-function">main</span>() -&gt; std::io::<span class="tok-type">Result</span>&lt;()&gt; {
+    <span class="tok-function">serve_bytes</span>(|format, data| <span class="tok-function">Ok</span>(<span class="tok-keyword">match</span> (format, data) {
+        (<span class="tok-number">7</span>, [<span class="tok-number">0</span>, <span class="tok-number">255</span>]) =&gt; SearchReply::Candidate(vec![<span class="tok-number">3</span>]),
+        (<span class="tok-number">7</span>, <span class="tok-keyword">_</span>) =&gt; SearchReply::Miss,
+        <span class="tok-keyword">_</span> =&gt; SearchReply::Unsupported,
+    }))
+}</code></pre></figure><p>On Linux, the <code>proof-search</code> feature also exposes
+<code>Session::search_bytes(format, input, max_reply_bytes, timeout, cancelled)</code>.
+The last argument borrows an <code>AtomicBool</code>. A Rust host running the compiler
+can pass an <code>Arc&lt;AtomicBool&gt;</code> to
+<code>airr_native::run_with_proof_cancellation(registry, cancelled)</code>.
+Keep it set until the call returns. The compiler checks during I/O,
+at interpreter budget checks and before returning the strategy result.</p>
+<h3 id="v2-wire-format">v2 wire format</h3>
+<p>Use binary stdin and stdout. Read an exact 32-byte header, then the
+specified payload, for every chunk. All numbers are unsigned little-endian.
+Python's <code>struct.Struct(&quot;&lt;4sBBHQIIII&quot;)</code> describes this header.</p>
+<table>
+<thead>
+<tr>
+<th>Byte offset</th>
+<th>Size</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>ASCII <code>AIRP</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>Version 2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td>0 request, 1 candidate, 2 miss, 3 unsupported format, 4 worker failure</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>Reserved, must be zero</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8</td>
+<td>Positive request ID, strictly increasing within a session</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4</td>
+<td>Format ID in <code>1..=4294967295</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>4</td>
+<td>Total payload bytes, at most 1,048,576</td>
+</tr>
+<tr>
+<td>24</td>
+<td>4</td>
+<td>Payload byte offset, starting at zero</td>
+</tr>
+<tr>
+<td>28</td>
+<td>4</td>
+<td>Chunk bytes, exactly <code>min(16384, total - offset)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Advance the offset by the previous chunk length. All other fields except
+chunk length stay fixed across a message. Send one header for an empty
+message. Replies echo the request ID and format. Flush the complete reply
+before waiting for the next request. Stop on EOF between messages.</p>
+<p>Kinds 2, 3 and 4 require an empty payload. An empty candidate is still
+a candidate. Kinds 2 and 3 allow another strategy branch. Neither implies
+infeasibility or unboundedness. Kind 4, missing or repeated chunks, malformed
+headers, truncation, cancellation and timeout abort the invocation. The
+compiler may impose a tighter reply limit to fit the remaining steps and
+the decoded <code>Vec&lt;u8&gt;</code> under <code>comptime.max_value_bytes</code>.</p>
+<p>These hex vectors show request 1, format 7, followed by three alternative
+replies. Each line is a separate message. Spaces are for readability.</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>41495250 02000000 01000000 00000000 07000000 02000000 00000000 02000000 00ff
+41495250 02010000 01000000 00000000 07000000 01000000 00000000 01000000 03
+41495250 02010000 01000000 00000000 07000000 00000000 00000000 00000000
+41495250 02020000 01000000 00000000 07000000 00000000 00000000 00000000</code></pre></figure><h3 id="exact-rational-matrices">Exact rational matrices</h3>
+<p>Use a matrix when a worker returns exact numbers with a common denominator.
+For example, a linear proof can ask for one weight per premise. The input
+has the goal in row zero and the premises in their original order.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>rows := ctx.nat_linear_rows()?
+width := rows[<span class="tok-number">0</span>]
+count := rows[<span class="tok-number">1</span>]
+data := rows[<span class="tok-number">2</span>..rows.len()].to_vec()
+candidate := ctx.offload_matrix(<span class="tok-string">"custom"</span>, <span class="tok-number">1</span>, data, width, <span class="tok-number">1</span>, (count, <span class="tok-number">1</span>))?
+ctx.nat_scaled_combination(rules, candidate.scaled_values()?)</code></pre></figure><p>Here <code>custom</code> and format 1 are an agreement with the worker. The request
+supplies a row-major <code>Vec&lt;i64&gt;</code> of numerators, the column count and a
+positive <code>i64</code> denominator. The final pair specifies the required reply
+shape. A different shape fails before the compiler allocates the entry
+index. The proof checker recomputes the combination against the goal.</p>
+<ul>
+<li><code>candidate.entry(row, column)?</code> returns <code>(negative, magnitude, denominator)</code>
+with types <code>(bool, Nat, Nat)</code>. Indices start at zero.</li>
+<li><code>candidate.scaled_values()?</code> returns the denominator followed by row-major
+numerators. It fails if any value is outside the signed 64-bit range.
+Weights 1/2 and 1 with denominator 2 give <code>c(2, 1, 2)</code>.</li>
+</ul>
+<p>The v2 payload starts with two little-endian <code>u32</code> counts, rows then columns.
+Columns must be in <code>1..=65536</code> and the product must be at most 65,536.
+Next come the positive denominator and exactly one signed numerator per
+entry. A scalar uses shape <code>(1, 1)</code>. An empty column uses <code>(0, 1)</code>.</p>
+<p>Each integer starts with a little-endian signed <code>i16</code> byte count. Its sign
+is the sign of the integer. Read the absolute count of magnitude bytes,
+least significant first, with a maximum of 512 bytes (4,096 bits).
+Zero has count zero. A nonempty magnitude must end in a nonzero byte.
+Keep the common denominator as supplied. No trailing bytes are allowed.</p>
+<p>For example, the following payload represents two rows <code>[1/2, -3/2]</code>
+and <code>[0, 256/2]</code>.</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>02000000 02000000 0100 02 0100 01 ffff 03 0000 0200 0001</code></pre></figure><p>In Rust, <code>ExactMatrix::from_bytes</code> decodes a request.
+Use <code>ExactMatrix::from_i64</code> or <code>ExactMatrix::from_parts</code> with
+<code>SignedMagnitude</code> to build a reply, then call <code>into_bytes()</code>.
+<code>serve_vectors_and_bytes</code> accepts v1 and v2 on one connection with one
+increasing request ID sequence.</p>
+<p>For incremental decoding, pass a closure such as
+<code>|reader| ExactMatrix::read(reader, Some((2, 1)))</code> to
+<code>Session::search_decoded</code> after the usual <code>search_bytes</code> arguments.
+<code>CandidateReader::read_exact</code> handles fields spanning chunks.
+The decoder must consume the entire payload. Keep partial results local
+until the session returns successfully.</p>
+<h3 id="sparse-polynomials">Sparse polynomials</h3>
+<p><code>ctx.offload_sparse(name, format, rules)?</code> uses the normalization lemmas
+accepted by <code>ctx.normalize_nat</code>. The goal comes first, followed by Nat
+inequalities in context order. Each row represents right minus left, with
+one more unit subtracted for a strict bound. Zero polynomials keep their
+slots. The response is an exact matrix with one row per premise and one
+column. Check the weights against the original goal before closing it.</p>
+<p>Rust workers use <code>SparsePolynomials::from_bytes</code>. The payload starts with
+little-endian <code>u32</code> counts for variables and rows. Each row starts with a
+<code>u32</code> term count. A term contains a nonzero <code>i64</code> coefficient, a <code>u32</code> degree
+and that many <code>u32</code> indices into the Nat locals in declaration order. All
+indices start at zero. Factors are sorted, so <code>[0, 0, 2]</code> represents
+<code>x₀² x₂</code>. Constants have no factors. Factor lists within a row must be
+strictly increasing in lexicographic order.</p>
+<p>The codec allows 65,536 variables, 1 to 1,024 rows, 16,384 terms,
+65,536 factors total and degree up to 64. The current Nat extractor uses
+the sum-of-squares normalizer and supports degree up to four.</p>
+<h3 id="typed-application-search">Typed application search</h3>
+<p>Give the worker a list of allowed terms. Here the strategy offers a rule
+and two locals of the same type. The worker must select the right local.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">const</span> <span class="tok-keyword">fn</span> <span class="tok-function">select</span>(<span class="tok-keyword">mut</span> ctx: <span class="tok-type">ProofContext</span>, terms: <span class="tok-type">Vec</span>&lt;<span class="tok-type">Expr</span>&gt;) -&gt; <span class="tok-type">Result</span>&lt;<span class="tok-type">Null</span>, <span class="tok-type">ProofError</span>&gt; {
+    candidate := ctx.offload_expr(<span class="tok-string">"demo"</span>, <span class="tok-number">9</span>, terms)?
+    ctx.close_main_goal(candidate.expr()?)
+}
+
+<span class="tok-keyword">pub</span> proof <span class="tok-keyword">fn</span> point(<span class="tok-function">P</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(Nat) -&gt; Prop, x: Nat, y: Nat)
+    requires h: forall |n: Nat| <span class="tok-function">P</span>(n)
+    ensures P(y)
+<span class="tok-type">by</span> { select(h, x, y) }</code></pre></figure><p>This Rust worker tries the first rule on the final argument of the target.
+Bind it with <code>--proof-worker demo@cpu=PATH</code>.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_host_std::proof_search::{Application, Pattern, SearchReply, TypedGoal, serve_bytes};
+
+<span class="tok-keyword">fn</span> <span class="tok-function">main</span>() -&gt; std::io::<span class="tok-type">Result</span>&lt;()&gt; {
+    <span class="tok-function">serve_bytes</span>(|format, data| {
+        <span class="tok-keyword">if</span> format != <span class="tok-number">9</span> {
+            <span class="tok-keyword">return</span> <span class="tok-function">Ok</span>(SearchReply::Unsupported);
+        }
+        <span class="tok-keyword">let</span> query = TypedGoal::from_bytes(data)?;
+        <span class="tok-keyword">let</span> Pattern::<span class="tok-type">Apply</span>(<span class="tok-keyword">_</span>, arg) = &amp;query.target <span class="tok-keyword">else</span> {
+            <span class="tok-keyword">return</span> <span class="tok-function">Ok</span>(SearchReply::Miss);
+        };
+        <span class="tok-keyword">let</span> <span class="tok-type">Some</span>(i) = query.inputs.iter().position(|x| &amp;x.term == arg.as_ref()) <span class="tok-keyword">else</span> {
+            <span class="tok-keyword">return</span> <span class="tok-function">Ok</span>(SearchReply::Miss);
+        };
+        <span class="tok-keyword">let</span> proof = Application::Apply(
+            Box::new(Application::Input(<span class="tok-number">0</span>)),
+            Box::new(Application::Input(i <span class="tok-keyword">as</span> <span class="tok-type">u32</span>)),
+        );
+        <span class="tok-function">Ok</span>(SearchReply::Candidate(proof.to_bytes(query.inputs.len())?))
+    })
+}</code></pre></figure><p>AirR reconstructs each application from the original expressions, checks
+argument types, and compares the resulting type with the current goal
+without assigning any metavariables. A type mismatch permits a retry.
+A malformed reply or an unknown input index terminates the invocation.
+Closing the goal still requires a proof checked by the kernel.</p>
+<p>For other languages, the request starts with two little-endian <code>u32</code>
+counts for local declarations and inputs. It contains the target pattern,
+then each input's term and type patterns. Each pattern starts with a
+one-byte tag. Tags 0, 1 and 2 have a <code>u32</code> index for an opaque symbol, a
+local declaration or a bound variable respectively. Declaration indices
+start at zero. Bound index zero refers to the innermost binder. Constants
+with their universe arguments, sorts and literals receive request-local
+symbol IDs. Tags 3 through 6 encode application, universal quantification,
+existential quantification and lambda. Each is followed by two patterns.
+Only the second pattern of a binder sees its new variable.</p>
+<p>The reply uses its own two tags. Byte 0 followed by a little-endian <code>u32</code>
+selects an offered input. Byte 1 is followed by the function and argument
+in the same prefix encoding. For <code>h(y)</code>, return <code>01 00 00000000 00 02000000</code>.
+The request allows 1 to 256 inputs, 65,536 locals, 4,096 nodes and 64
+levels of nesting. The reply allows 127 nodes and 32 levels. No trailing
+bytes are allowed.</p>
+<nav><a href="/docs/topics/plugins/">Can an optimizer remove every addition of zero?</a> <a href="/docs/topics/replay/">Can a verified filter leave someone out?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

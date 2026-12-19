@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Which byte starts the date? · AirR</title>
+  <meta name="description" content="Count the characters before the year in Café 2026-12. What UTF-8 byte offsets would Rust's &amp;s[start..end] need? Then try parsing an order ID one above i64::MAX.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Which byte starts the date? · AirR">
+  <meta property="og:description" content="Count the characters before the year in Café 2026-12. What UTF-8 byte offsets would Rust's &amp;s[start..end] need? Then try parsing an order ID one above i64::MAX.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/text/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Which byte starts the date? · AirR">
+  <meta name="twitter:description" content="Count the characters before the year in Café 2026-12. What UTF-8 byte offsets would Rust's &amp;s[start..end] need? Then try parsing an order ID one above i64::MAX.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/text/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Which byte starts the date? · AirR","url":"https://airr-lang.github.io/docs/topics/text/","description":"Count the characters before the year in Café 2026-12. What UTF-8 byte offsets would Rust's &s[start..end] need? Then try parsing an order ID one above i64::MAX.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1 id="which-byte-starts-the-date">Which byte starts the date?</h1>
+<p>After <a href="/docs/by-example/02-median/">02 · Median</a> · <a href="/docs/#setup">Core setup</a>.</p>
+<p>Count the characters before the year in <code>Café 2026-12</code>. What <a href="/docs/glossary/#utf-8">UTF-8</a> byte offsets would Rust's <code>&amp;s[start..end]</code> need? Then try parsing an order ID one above <code>i64::MAX</code>.</p>
+<p><code>work/text.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::regex
+<span class="tok-keyword">use</span> std::bigint
+r := regex.<span class="tok-function">compile</span>(<span class="tok-string">"(?P&lt;year&gt;[0-9]+)-(?P&lt;month&gt;[0-9]+)"</span>)
+<span class="tok-keyword">for</span> (m <span class="tok-keyword">in</span> r.<span class="tok-function">find_iter</span>(<span class="tok-string">"Café 2026-12"</span>)) {
+    <span class="tok-function">print</span>((m$start_byte, m$end_byte))
+}
+<span class="tok-function">print</span>(r.<span class="tok-function">replace</span>(<span class="tok-string">"2026-12"</span>, <span class="tok-string">"$2/$1"</span>))
+a := bigint.<span class="tok-function">parse</span>(<span class="tok-string">"9223372036854775808"</span>)
+<span class="tok-function">print</span>((a * a).<span class="tok-function">to_string</span>())</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/text.airr
+airr build --offline work/text.airr -o work/text
+./work/text</code></pre></figure><p>Both runs give</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>(6, 13)
+"12/2026"
+"85070591730234615865843651857942052864"</code></pre></figure><p>The range is half open and counts UTF-8 bytes. The three ASCII letters, the two bytes of <code>é</code> and the space take six bytes. The match takes seven. Change <code>Café</code> to <code>Cafe</code> to move both offsets one byte earlier. The replacement uses the second capture for the month and the first for the year.</p>
+<p>Pass the decimal digits as <strong>text</strong> to <code>bigint.parse</code> so the value never has to fit in a signed 64-bit literal. The square is exactly 2 to the power 126. Change the final line to <code>print((a + a).to_string())</code> and look for <code>&quot;18446744073709551616&quot;</code>.</p>
+<nav><a href="/docs/topics/tensors/">Can the same graph handle a new batch?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

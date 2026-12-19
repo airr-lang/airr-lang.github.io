@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>02 · How do I prove both directions of an equivalence? · AirR</title>
+  <meta name="description" content="A gate accepts a ticket or a staff badge. If neither would open it, what can you conclude about each? Now change the rule so that the gate requires both. Does a failed attempt…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="02 · How do I prove both directions of an equivalence? · AirR">
+  <meta property="og:description" content="A gate accepts a ticket or a staff badge. If neither would open it, what can you conclude about each? Now change the rule so that the gate requires both. Does a failed attempt…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/02-connectives/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="02 · How do I prove both directions of an equivalence? · AirR">
+  <meta name="twitter:description" content="A gate accepts a ticket or a staff badge. If neither would open it, what can you conclude about each? Now change the rule so that the gate requires both. Does a failed attempt…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/02-connectives/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"02 · How do I prove both directions of an equivalence? · AirR","url":"https://airr-lang.github.io/docs/proofs/02-connectives/","description":"A gate accepts a ticket or a staff badge. If neither would open it, what can you conclude about each? Now change the rule so that the gate requires both. Does a failed attempt…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#build-a-pair-and-take-it-apart">Build a pair and take it apart</a> <a href="#rule-out-either-way-in">Rule out either way in</a> <a href="#when-the-gate-requires-both">When the gate requires both</a> <a href="#use-an-equivalence">Use an equivalence</a> <a href="#what-follows-from-a-contradiction">What follows from a contradiction?</a></aside><article><h1 id="how-do-i-prove-both-directions-of-an-equivalence">02 · How do I prove both directions of an equivalence?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#connectives">Glossary</a> · Start with <a href="/docs/proofs/01-implications/">implication and negation</a>. The optional goal queries need the <code>query</code> feature. All five checks run without Lean.</p>
+<p>A gate accepts a ticket or a staff badge. If neither would open it, what can you conclude about each? Now change the rule so that the gate requires both. Does a failed attempt tell you which one failed?</p>
+<p>These are the two De Morgan laws from Chapter 1 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap1.html#prop-laws">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>). We'll prove the first gate rule directly. For the second, watch where the proof needs a decision about the ticket.</p>
+<h2 id="build-a-pair-and-take-it-apart">Build a pair and take it apart</h2>
+<p>Let <code>P</code> mean the ticket passes its check and <code>Q</code> mean the badge passes. Evidence of <code>P &amp;&amp; Q</code> contains both proofs. Can you put them in the opposite order?</p>
+<p><code>work/pair.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">swap</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> pair: P &amp;&amp; Q
+    <span class="tok-keyword">ensures</span> Q &amp;&amp; P
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(pair))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(pair))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/pair.airr</code></pre></figure><p>Look for <code>&quot;status&quot;:&quot;checked&quot;</code> and <code>&quot;used&quot;:[]</code> in each report. The latter lists the axioms used. You can still have explicit premises such as <code>pair</code>.</p>
+<p><code>apply(And::intro)</code> leaves two goals in order, first <code>Q</code>, then <code>P</code>. Try taking <code>And::left(pair)</code> first. The error says <code>expected Q, got P</code>. Restore <code>And::right(pair)</code> on that line.</p>
+<h2 id="rule-out-either-way-in">Rule out either way in</h2>
+<p>For a gate that accepts either credential, <code>P || Q</code> is enough. Prove that ruling out this disjunction is equivalent to ruling out each credential separately. Write <code>!(P || Q)</code> with parentheses. Without them, <code>!P || Q</code> negates only <code>P</code>. In a longer expression, <code>&amp;&amp;</code> binds more tightly than <code>||</code>.</p>
+<p><code>work/neither.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">deMorganOr</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">ensures</span> !(P || Q) &lt;-&gt; !P &amp;&amp; !Q
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(neither)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">neither</span>(Or::<span class="tok-function">inl</span>(p)))
+    <span class="tok-keyword">intro</span>(q)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">neither</span>(Or::<span class="tok-function">inr</span>(q)))
+
+    <span class="tok-keyword">intro</span>(pair)
+    <span class="tok-keyword">intro</span>(either)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">elim</span>(either, And::<span class="tok-function">left</span>(pair), And::<span class="tok-function">right</span>(pair)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/neither.airr
+airr query trace work/neither.airr</code></pre></figure><p><code>apply(Iff::intro)</code> asks for the two implications in order. The blank line separates the directions for the reader. AirR moves on when the current goal is complete.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you know</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intro(neither)</code></td>
+<td>Either credential would lead to a contradiction.</td>
+<td>Build the pair <code>!P &amp;&amp; !Q</code>.</td>
+</tr>
+<tr>
+<td><code>intro(p)</code></td>
+<td>The ticket passed.</td>
+<td><code>Or::inl(p)</code> proves `P</td>
+</tr>
+<tr>
+<td><code>intro(q)</code></td>
+<td>The badge passed.</td>
+<td>Use <code>Or::inr(q)</code> for the right side.</td>
+</tr>
+<tr>
+<td><code>intro(pair)</code></td>
+<td>You now have both refusals.</td>
+<td>Assume that one credential passed.</td>
+</tr>
+<tr>
+<td><code>Or::elim(either, …)</code></td>
+<td>One passed, but you don't know which.</td>
+<td>Give a function for each case. Both functions return <code>False</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>After <code>apply(And::intro)</code> the trace shows both <code>!P</code> and <code>!Q</code>. Once you prove both, the next goal is the reverse direction, <code>!P &amp;&amp; !Q -&gt; !(P || Q)</code>. Try using <code>p</code> in place of <code>q</code> in <code>Or::inr(q)</code>. The ticket assumption has gone out of scope. Restore <code>Or::inr(q)</code>.</p>
+<h2 id="when-the-gate-requires-both">When the gate requires both</h2>
+<p>Suppose you know that the credentials cannot both pass. To say which one fails, this proof uses an extra premise, <code>P || !P</code>. It gives a decision about the ticket. The converse needs no decision.</p>
+<p><code>work/missing.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">deMorganAnd</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> decide_p: P || !P
+    <span class="tok-keyword">ensures</span> !(P &amp;&amp; Q) &lt;-&gt; !P || !Q
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(no_pair)
+    <span class="tok-keyword">apply</span>(Or::elim, decide_p)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">apply</span>(Or::inr)
+    <span class="tok-keyword">intro</span>(q)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">no_pair</span>(And::<span class="tok-keyword">intro</span>(p, q)))
+    <span class="tok-keyword">intro</span>(no_p)
+    <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(no_p))
+
+    <span class="tok-keyword">intro</span>(missing)
+    <span class="tok-keyword">intro</span>(both)
+    <span class="tok-keyword">apply</span>(Or::elim, missing)
+    <span class="tok-keyword">intro</span>(left)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(both)))
+    <span class="tok-keyword">intro</span>(right)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(both)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/missing.airr</code></pre></figure><p>Follow <code>apply(Or::elim, decide_p)</code> through its two cases.</p>
+<ol>
+<li>If the ticket passes, a passing badge would give the forbidden pair. So the badge must fail. Use the right side of <code>!P || !Q</code>.</li>
+<li>If the ticket fails, you already have the left side.</li>
+</ol>
+<p>For the converse, assume both passed. Whichever refusal <code>missing</code> gives you, the corresponding half of <code>both</code> contradicts it.</p>
+<p>Remove the <code>requires</code> line and check again. The first case split loses its input <code>decide_p</code>. The strict check proves the equivalence <strong>under that premise</strong>. To supply excluded middle inside the proof, <a href="/docs/proofs/05-classical/#finish-the-other-de-morgan-law">use classical logic</a>.</p>
+<p>Try the converse alone. Leave out <code>requires</code>, change the goal to <code>ensures !P || !Q -&gt; !(P &amp;&amp; Q)</code> and keep only the steps from <code>intro(missing)</code> onward. This should pass. Restore the original file when you finish.</p>
+<h2 id="use-an-equivalence">Use an equivalence</h2>
+<p>Read <code>P &lt;-&gt; Q</code> as “P if and only if Q”. Given <code>rule: P &lt;-&gt; Q</code>, use <code>Iff::mp(rule, p)</code> to turn a proof of <code>P</code> into one of <code>Q</code>. Use <code>Iff::mpr(rule, q)</code> in the reverse direction. Supply only <code>rule</code> to keep each implication as a function.</p>
+<p>In proofs, comparisons bind most tightly among these operators, followed by <code>!</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>-&gt;</code> and finally <code>&lt;-&gt;</code>. For example, <code>P &amp;&amp; Q -&gt; R</code> takes a single pair. Compare that with <code>P -&gt; Q -&gt; R</code>, which takes the two proofs in turn.</p>
+<p><code>work/reverse.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">swapIff</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> rule: P &lt;-&gt; Q
+    <span class="tok-keyword">ensures</span> Q &lt;-&gt; P
+{
+    Iff::<span class="tok-keyword">intro</span>(Iff::<span class="tok-function">mpr</span>(rule), Iff::<span class="tok-function">mp</span>(rule))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/reverse.airr</code></pre></figure><p>Read the first argument of <code>Iff::intro</code> against the goal. The new forward direction starts at <code>Q</code>, so it needs the old reverse direction.</p>
+<h2 id="what-follows-from-a-contradiction">What follows from a contradiction?</h2>
+<p>In the earlier proofs, <code>False</code> was the goal. If you have already reached <code>False</code>, you can finish a proof of any proposition with <code>False::elim</code>.</p>
+<p><code>work/contradiction.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">impossible</span>(P: <span class="tok-type">Prop</span>, Q: <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> p: P
+    <span class="tok-keyword">requires</span> no_p: !P
+    <span class="tok-keyword">ensures</span> Q
+{
+    False::<span class="tok-function">elim</span>(<span class="tok-function">no_p</span>(p))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/contradiction.airr</code></pre></figure><p>Here <code>no_p(p)</code> supplies the contradiction. Try passing just <code>p</code> to <code>False::elim</code>. The error says <code>expected False, got P</code>. Restore <code>no_p(p)</code>.</p>
+<p>Next, <a href="/docs/proofs/03-quantifiers/">prove a rule for every ticket</a> or <a href="/docs/topics/lean/#import-a-theorem-from-lean">import a proof from Lean</a>.</p>
+<nav><a href="/docs/proofs/01-implications/">01 · How do I use a proof as a function?</a> <a href="/docs/proofs/03-quantifiers/">03 · How do I prove something about every ticket?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

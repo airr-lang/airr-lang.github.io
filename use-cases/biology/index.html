@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Biology · Did the observer see no birds or stay home? · AirR</title>
+  <meta name="description" content="A bird survey schedules three morning visits of equal length. On Monday the observer sees no birds. On Tuesday nobody visits. On Wednesday the observer counts four birds. What…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Biology · Did the observer see no birds or stay home? · AirR">
+  <meta property="og:description" content="A bird survey schedules three morning visits of equal length. On Monday the observer sees no birds. On Tuesday nobody visits. On Wednesday the observer counts four birds. What…">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/biology/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Biology · Did the observer see no birds or stay home? · AirR">
+  <meta name="twitter:description" content="A bird survey schedules three morning visits of equal length. On Monday the observer sees no birds. On Tuesday nobody visits. On Wednesday the observer counts four birds. What…">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/biology/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Biology · Did the observer see no birds or stay home? · AirR","url":"https://airr-lang.github.io/use-cases/biology/","description":"A bird survey schedules three morning visits of equal length. On Monday the observer sees no birds. On Tuesday nobody visits. On Wednesday the observer counts four birds. What…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#which-days-belong-in-the-denominator">Which days belong in the denominator?</a> <a href="#how-can-we-check-the-rule-for-an-entire-notebook">How can we check the rule for an entire notebook?</a> <a href="#what-if-nobody-visits">What if nobody visits?</a> <a href="#can-one-comparison-double-the-estimate">Can one comparison double the estimate?</a></aside><article><h1 id="biology--did-the-observer-see-no-birds-or-stay-home">Biology · Did the observer see no birds or stay home?</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<p>A bird survey schedules three morning visits of equal length. On Monday the observer sees no birds. On Tuesday nobody visits. On Wednesday the observer counts four birds. What was the mean count per visit?</p>
+<h2 id="which-days-belong-in-the-denominator">Which days belong in the denominator?</h2>
+<p>A field notebook uses <code>-1</code> for a missed visit and a nonnegative integer for a completed visit. Translate each record into two contributions before adding anything up.</p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Record</th>
+<th>Birds added</th>
+<th>Visits added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monday</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>-1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>4</td>
+<td>4</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Monday and Tuesday contribute the same number of birds. Only one contributes a visit.</p>
+<p>Read each <code>if</code> as a choice between two values. In <code>visits(0)</code> the test <code>count &lt; 0</code> is false, so the <code>else</code> branch returns 1. In <code>birds(0)</code> the same branch returns the count itself, 0.</p>
+<p>The <code>ensures</code> lines describe the rules for every record. Read <code>implies</code> as “if … then”, <code>&amp;&amp;</code> as “and” and <code>||</code> as “or”. For example, <code>count &gt;= 0 implies result == 1</code> says that any recorded count, even zero, adds one visit.</p>
+<p><code>work/biology.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">visits</span>(count: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> count &gt;= -<span class="tok-number">1</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">0</span> &lt;= <span class="tok-keyword">result</span> &amp;&amp; <span class="tok-keyword">result</span> &lt;= <span class="tok-number">1</span>
+    <span class="tok-keyword">ensures</span> count == -<span class="tok-number">1</span> <span class="tok-keyword">implies</span> <span class="tok-keyword">result</span> == <span class="tok-number">0</span>
+    <span class="tok-keyword">ensures</span> count &gt;= <span class="tok-number">0</span> <span class="tok-keyword">implies</span> <span class="tok-keyword">result</span> == <span class="tok-number">1</span>
+{
+    <span class="tok-comment">// Only the missed visit drops out of the denominator.</span>
+    <span class="tok-keyword">if</span> count &lt; <span class="tok-number">0</span> { <span class="tok-number">0</span> } <span class="tok-keyword">else</span> { <span class="tok-number">1</span> }
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">birds</span>(count: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> count &gt;= -<span class="tok-number">1</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> &gt;= <span class="tok-number">0</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> == count || (count == -<span class="tok-number">1</span> &amp;&amp; <span class="tok-keyword">result</span> == <span class="tok-number">0</span>)
+{
+    <span class="tok-comment">// A missed visit must never subtract a bird from the total.</span>
+    <span class="tok-keyword">if</span> count &lt; <span class="tok-number">0</span> { <span class="tok-number">0</span> } <span class="tok-keyword">else</span> { count }
+}
+
+<span class="tok-comment">// Each sum follows the notebook from Monday to Wednesday.</span>
+days := <span class="tok-function">visits</span>(<span class="tok-number">0</span>) + <span class="tok-function">visits</span>(-<span class="tok-number">1</span>) + <span class="tok-function">visits</span>(<span class="tok-number">4</span>)
+total := <span class="tok-function">birds</span>(<span class="tok-number">0</span>) + <span class="tok-function">birds</span>(-<span class="tok-number">1</span>) + <span class="tok-function">birds</span>(<span class="tok-number">4</span>)
+<span class="tok-function">print</span>((total, days))
+<span class="tok-keyword">if</span> days &gt; <span class="tok-number">0</span> {
+    <span class="tok-comment">// The braces insert the two counts. The slash is printed literally.</span>
+    println!(<span class="tok-string">"{total}/{days} birds per visit"</span>)
+} <span class="tok-keyword">else</span> {
+    println!(<span class="tok-string">"no estimate"</span>)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/biology.airr
+airr run --offline work/biology.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>(4, 2)
+4/2 birds per visit</code></pre></figure><p>The ratio is exactly 2 birds per visit. Keeping the two integers also preserves a fractional result when the division is uneven.</p>
+<h2 id="how-can-we-check-the-rule-for-an-entire-notebook">How can we check the rule for an entire notebook?</h2>
+<p>Try Tuesday's <code>-1</code> in the two promises for <code>birds</code>. The second promise allows the original count or zero for this record. The first requires a nonnegative result. Together they leave zero as the only choice.</p>
+<p>AirR checks those translations for every admitted record. The three-day sum is a worked example. For a larger survey you would also need to bound the totals and decide how to compare visits of unequal duration.</p>
+<h2 id="what-if-nobody-visits">What if nobody visits?</h2>
+<p>Replace the arguments <code>0</code> and <code>4</code> in both sums with <code>-1</code>. Run again. The totals are <code>(0, 0)</code> and the script prints <code>no estimate</code>. An observed mean of zero would require at least one completed visit. Restore the three days.</p>
+<h2 id="can-one-comparison-double-the-estimate">Can one comparison double the estimate?</h2>
+<p>Change only the body of <code>visits</code> to <code>if count &lt;= 0 { 0 } else { 1 }</code>. Recheck the file. The contract fails at <code>count = 0</code>. Dropping Monday would leave four birds over one visit and double the estimate to 4. Restore the strict comparison.</p>
+<nav><a href="/use-cases/">AirR use cases</a> <a href="/use-cases/chemistry/">Chemistry · Which coefficients balance the equation?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

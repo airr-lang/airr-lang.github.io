@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>04 · Skip a bad order or stop the batch? · AirR</title>
+  <meta name="description" content="The second order has a negative quantity. Should the third one still run? Keep the validation rule in one function and decide at the call site.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="04 · Skip a bad order or stop the batch? · AirR">
+  <meta property="og:description" content="The second order has a negative quantity. Should the third one still run? Keep the validation rule in one function and decide at the call site.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/04-errors/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="04 · Skip a bad order or stop the batch? · AirR">
+  <meta name="twitter:description" content="The second order has a negative quantity. Should the third one still run? Keep the validation rule in one function and decide at the call site.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/04-errors/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"04 · Skip a bad order or stop the batch? · AirR","url":"https://airr-lang.github.io/docs/by-example/04-errors/","description":"The second order has a negative quantity. Should the third one still run? Keep the validation rule in one function and decide at the call site.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#stop-at-the-first-error">Stop at the first error</a> <a href="#declare-the-possible-effects">Declare the possible effects</a> <a href="#does-the-error-path-allocate">Does the error path allocate?</a></aside><article><h1 id="04--skip-a-bad-order-or-stop-the-batch">04 · Skip a bad order or stop the batch?</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/03-borrows/">← 03 Borrowing</a> · <a href="/docs/by-example/05-contracts/">05 Contracts →</a></p>
+<p>The second order has a negative quantity. Should the third one still run? Keep the validation rule in one function and decide at the call site.</p>
+<p><code>work/qty.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">quantity</span>(n: <span class="tok-type">i64</span>) <span class="tok-keyword">raises</span> <span class="tok-type">String</span> -&gt; <span class="tok-type">i64</span> {
+    <span class="tok-keyword">if</span> n &lt; <span class="tok-number">0</span> { <span class="tok-keyword">raise</span> s<span class="tok-string">"negative quantity"</span> }
+    n
+}
+
+<span class="tok-keyword">for</span> (n <span class="tok-keyword">in</span> vec![<span class="tok-number">2</span>, -<span class="tok-number">1</span>, <span class="tok-number">4</span>]) {
+    <span class="tok-keyword">match</span> <span class="tok-function">quantity</span>(n) {
+        <span class="tok-function">Ok</span>(value) =&gt; println!(<span class="tok-string">"{value}"</span>),
+        <span class="tok-function">Err</span>(message) =&gt; println!(<span class="tok-string">"{message:?}"</span>),
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/qty.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>2
+"negative quantity"
+4</code></pre></figure><p><code>raises String -&gt; i64</code> gives callers a <code>Result&lt;i64, String&gt;</code>. In Rust, the negative branch would use <code>return Err(&quot;negative quantity&quot;.to_owned());</code> and the successful branch would return <code>Ok(n)</code>. Here <code>raise</code> exits the function with an error. The final <code>n</code> supplies the successful value. The <code>s</code> prefix produces an owned string.</p>
+<h2 id="stop-at-the-first-error">Stop at the first error</h2>
+<p>Replace the entire <code>for</code> loop with this one.</p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code><span class="tok-keyword">for</span> (n <span class="tok-keyword">in</span> vec![<span class="tok-number">2</span>, -<span class="tok-number">1</span>, <span class="tok-number">4</span>]) {
+    <span class="tok-function">print</span>(<span class="tok-function">quantity</span>(n)?)
+}</code></pre></figure><p>Run the same command. Expect <code>2</code> on standard output, then <code>ResultError</code> with <code>negative quantity</code> and exit status 1. The <code>?</code> exits the script before printing a value for the bad row or processing the final row. Restore the <code>match</code> to handle each row independently.</p>
+<h2 id="declare-the-possible-effects">Declare the possible effects</h2>
+<p>Try this file with <code>airr check --offline work/overflow.airr</code>. <strong>Expected rejection</strong>.</p>
+<p><code>work/overflow.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">charge</span>(qty: <span class="tok-type">i64</span>, price: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span> { qty * price }</code></pre></figure><p><code>EffectError</code> reports an undeclared <code>OverflowError</code>. Give the function the return declaration <code>raises OverflowError -&gt; i64</code> and handle the result as in <a href="/docs/by-example/01-scripts/">chapter 01</a>. A function defaults to <code>no_panic</code>. Use <code>#[panic]</code> when a function deliberately permits a panic, for example when it calls a potentially panicking operation such as vector growth. A script without <code>main</code> allows panics by default. Put <code>#![no_panic]</code> at the top to opt into checking its top-level statements. An explicit <code>main</code> follows the function rules.</p>
+<h2 id="does-the-error-path-allocate">Does the error path allocate?</h2>
+<p><code>work/effects.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code>#[pure]
+#[no_alloc]
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">checked</span>(n: <span class="tok-type">i64</span>) -&gt; Result&lt;<span class="tok-type">i64</span>, <span class="tok-type">i64</span>&gt; {
+    <span class="tok-keyword">if</span> n &lt; <span class="tok-number">0</span> { <span class="tok-function">Err</span>(<span class="tok-number">1</span>) } <span class="tok-keyword">else</span> { <span class="tok-function">Ok</span>(n) }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/effects.airr</code></pre></figure><p>Look for <code>scope=all_paths heap_allocations=0 pure=true</code>. The integer error code fits in the result itself. Change the return type to <code>Result&lt;i64, String&gt;</code> and <code>Err(1)</code> to <code>Err(s&quot;bad&quot;)</code>. The same check now reports <code>EffectError</code> with <code>cannot verify storage or cleanup for String</code>.</p>
+<p>A pure function can build a value locally. A caller-visible write or a print would break purity. Zero allocation is a separate promise covering errors as well as successes. Restore the integer code to keep both promises, or remove <code>#[no_alloc]</code> if you want to return owned text.</p>
+<nav><a href="/docs/by-example/03-borrows/">03 · Which name changes the original?</a> <a href="/docs/by-example/05-contracts/">05 · What can the caller safely read?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

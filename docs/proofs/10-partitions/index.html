@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>10 · Why do equivalence classes form a partition? · AirR</title>
+  <meta name="description" content="Think of students grouped by their birth month. Write R(y, x) when y and x were born in the same month. Each student belongs to a group. If two groups share a student they are…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="10 · Why do equivalence classes form a partition? · AirR">
+  <meta property="og:description" content="Think of students grouped by their birth month. Write R(y, x) when y and x were born in the same month. Each student belongs to a group. If two groups share a student they are…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/10-partitions/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="10 · Why do equivalence classes form a partition? · AirR">
+  <meta name="twitter:description" content="Think of students grouped by their birth month. Write R(y, x) when y and x were born in the same month. Each student belongs to a group. If two groups share a student they are…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/10-partitions/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"10 · Why do equivalence classes form a partition? · AirR","url":"https://airr-lang.github.io/docs/proofs/10-partitions/","description":"Think of students grouped by their birth month. Write R(y, x) when y and x were born in the same month. Each student belongs to a group. If two groups share a student they are…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-the-statement">Read the statement</a> <a href="#prove-all-three-conditions">Prove all three conditions</a> <a href="#follow-the-witnesses">Follow the witnesses</a></aside><article><h1 id="why-do-equivalence-classes-form-a-partition">10 · Why do equivalence classes form a partition?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#relation">Glossary</a> · Review <a href="/docs/proofs/04-sets/">families of sets</a> and <a href="/docs/proofs/08-relations/">binary relations</a>. This proof runs offline. The optional query uses the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>Think of students grouped by their birth month. Write <code>R(y, x)</code> when y and x were born in the same month. Each student belongs to a group. If two groups share a student they are the same group. Every group formed this way has a member, even if a particular month has no birthdays.</p>
+<p>Theorem 4.5.4 in Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap4.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks for a proof with an arbitrary equivalence relation.</p>
+<h2 id="read-the-statement">Read the statement</h2>
+<table>
+<thead>
+<tr>
+<th>AirR</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equiv_class(R, x)</code></td>
+<td>The set of y such that <code>R(y, x)</code></td>
+</tr>
+<tr>
+<td><code>classes(R)</code></td>
+<td>The family of all sets of the form <code>equiv_class(R, x)</code></td>
+</tr>
+<tr>
+<td><code>member(X, classes(R))</code></td>
+<td>There is a representative x whose class equals X</td>
+</tr>
+<tr>
+<td><code>member(a, s_union(classes(R)))</code></td>
+<td>Some class contains a</td>
+</tr>
+</tbody>
+</table>
+<p>The hypothesis gives reflexivity, symmetry and transitivity, in that order. The conclusion has three parts. The outer <code>&amp;&amp;</code> separates coverage from the other two. The inner <code>&amp;&amp;</code> separates disjointness from nonemptiness. The book defines an empty set by the absence of a witness, so the last part uses a double negation.</p>
+<h2 id="prove-all-three-conditions">Prove all three conditions</h2>
+<p>The helper <code>along</code> transports membership from Y to X given <code>X == Y</code>. Keep both declarations in one file.</p>
+<p><code>work/partition.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> along&lt;A: <span class="tok-type">Type</span>&gt;(X: Set&lt;A&gt;, Y: Set&lt;A&gt;, z: A)
+    <span class="tok-keyword">requires</span> eq: X == Y
+    <span class="tok-keyword">requires</span> h: <span class="tok-function">member</span>(z, Y)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(z, X)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(eq)
+    <span class="tok-keyword">exact</span>(h)
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_4_5_4&lt;A: <span class="tok-type">Type</span>&gt;(R: <span class="tok-keyword">fn</span>(A, A) -&gt; <span class="tok-type">Prop</span>)
+    <span class="tok-keyword">requires</span> h: (forall |x: A| <span class="tok-function">R</span>(x, x)) &amp;&amp;
+        ((forall |x: A, y: A| <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, x)) &amp;&amp;
+         forall |x: A, y: A, z: A|
+            <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z))
+    <span class="tok-keyword">ensures</span> (forall |a: A| <span class="tok-function">member</span>(a, <span class="tok-function">s_union</span>(<span class="tok-function">classes</span>(R)))) &amp;&amp;
+        ((forall |X: Set&lt;A&gt;| <span class="tok-function">member</span>(X, <span class="tok-function">classes</span>(R)) -&gt;
+            forall |Y: Set&lt;A&gt;| <span class="tok-function">member</span>(Y, <span class="tok-function">classes</span>(R)) -&gt;
+                !(X == Y) -&gt; !(exists |z: A| <span class="tok-function">member</span>(z, <span class="tok-function">inter</span>(X, Y)))) &amp;&amp;
+         forall |Z: Set&lt;A&gt;| <span class="tok-function">member</span>(Z, <span class="tok-function">classes</span>(R)) -&gt; !!(exists |w: A| <span class="tok-function">member</span>(w, Z)))
+<span class="tok-keyword">by</span> {
+    refl: forall |t: A| <span class="tok-function">R</span>(t, t) := And::<span class="tok-function">left</span>(h)
+    sym: forall |u: A, v: A| <span class="tok-function">R</span>(u, v) -&gt; <span class="tok-function">R</span>(v, u) :=
+        And::<span class="tok-function">left</span>(And::<span class="tok-function">right</span>(h))
+    trans: forall |x: A, y: A, z: A|
+        <span class="tok-function">R</span>(x, y) -&gt; <span class="tok-function">R</span>(y, z) -&gt; <span class="tok-function">R</span>(x, z) := And::<span class="tok-function">right</span>(And::<span class="tok-function">right</span>(h))
+
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">equiv_class</span>(R, a))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(<span class="tok-function">equiv_class</span>(R, a)))
+    <span class="tok-keyword">exact</span>(<span class="tok-function">refl</span>(a))
+
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(X)
+    <span class="tok-keyword">intro</span>(in_x)
+    <span class="tok-keyword">intro</span>(Y)
+    <span class="tok-keyword">intro</span>(in_y)
+    <span class="tok-keyword">intro</span>(distinct)
+    <span class="tok-keyword">intro</span>(overlap)
+    <span class="tok-keyword">apply</span>(Exists::elim, in_x)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(Exists::elim, in_y)
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(hy)
+    <span class="tok-keyword">apply</span>(Exists::elim, overlap)
+    <span class="tok-keyword">intro</span>(z)
+    <span class="tok-keyword">intro</span>(shared)
+    zx: <span class="tok-function">R</span>(z, x) := <span class="tok-function">along</span>(A, <span class="tok-function">equiv_class</span>(R, x), X, z, hx, And::<span class="tok-function">left</span>(shared))
+    zy: <span class="tok-function">R</span>(z, y) := <span class="tok-function">along</span>(A, <span class="tok-function">equiv_class</span>(R, y), Y, z, hy, And::<span class="tok-function">right</span>(shared))
+    xy: <span class="tok-function">R</span>(x, y) := <span class="tok-function">trans</span>(x, z, y, <span class="tok-function">sym</span>(z, x, zx), zy)
+    <span class="tok-keyword">apply</span>(distinct)
+    <span class="tok-keyword">rw</span>(hx.<span class="tok-function">symm</span>(), hy.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(w)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(wx)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(w, x, y, wx, xy))
+    <span class="tok-keyword">intro</span>(wy)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">trans</span>(w, y, x, wy, <span class="tok-function">sym</span>(x, y, xy)))
+
+    <span class="tok-keyword">intro</span>(Z)
+    <span class="tok-keyword">intro</span>(in_z)
+    <span class="tok-keyword">intro</span>(empty)
+    <span class="tok-keyword">apply</span>(Exists::elim, in_z)
+    <span class="tok-keyword">intro</span>(r)
+    <span class="tok-keyword">intro</span>(hr)
+    <span class="tok-keyword">apply</span>(empty)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, r)
+    <span class="tok-keyword">rw</span>(hr.<span class="tok-function">symm</span>())
+    <span class="tok-keyword">exact</span>(<span class="tok-function">refl</span>(r))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/partition.airr</code></pre></figure><p>Expect two reports. The helper uses no axioms. The main proof uses <code>Quot.sound</code> and <code>propext</code> through set extensionality.</p>
+<h2 id="follow-the-witnesses">Follow the witnesses</h2>
+<p><strong>Coverage.</strong> For a student a, choose a's class as the set and a as the representative. Reflexivity gives <code>R(a, a)</code>. Inspect the two obligations just before choosing the representative.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr query goal work/partition.airr:31:5 --json</code></pre></figure><p>The first goal asks for a representative whose class is the chosen set. The second is <code>R(a, a)</code>.</p>
+<p><strong>Disjointness.</strong> If X and Y share a student z, open their representatives x and y. The two calls to <code>along</code> produce <code>R(z, x)</code> and <code>R(z, y)</code>. Symmetry gives <code>R(x, z)</code>. Transitivity gives <code>R(x, y)</code>. Now any w related to x is also related to y, and vice versa. Thus X and Y are equal, contradicting <code>distinct</code>.</p>
+<p>Try replacing <code>sym(z, x, zx)</code> with <code>zx</code>. The step needs a link from x to z. Restore symmetry to get the required direction.</p>
+<p><strong>Nonemptiness.</strong> For a class Z, open its representative r. If Z were empty, r itself would contradict that premise. This proof introduces a double negation using a witness. It needs no classical rule to remove one.</p>
+<p>Next, <a href="/docs/proofs/11-functions/">read the graph of a function</a>.</p>
+<nav><a href="/docs/proofs/09-orders/">09 · When is a minimal element also a least element?</a> <a href="/docs/proofs/11-functions/">11 · How do functions compose?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

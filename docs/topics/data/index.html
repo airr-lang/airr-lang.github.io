@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Which shop earned the most? · AirR</title>
+  <meta name="description" content="How do you keep shop names aligned with quantities when the requested positions are out of order?">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Which shop earned the most? · AirR">
+  <meta property="og:description" content="How do you keep shop names aligned with quantities when the requested positions are out of order?">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/data/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Which shop earned the most? · AirR">
+  <meta name="twitter:description" content="How do you keep shop names aligned with quantities when the requested positions are out of order?">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/data/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Which shop earned the most? · AirR","url":"https://airr-lang.github.io/docs/topics/data/","description":"How do you keep shop names aligned with quantities when the requested positions are out of order?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#select-the-same-row-twice">Select the same row twice</a> <a href="#group-six-orders">Group six orders</a></aside><article><h1 id="which-shop-earned-the-most">Which shop earned the most?</h1>
+<p>After <a href="/docs/by-example/04-errors/">04 · Errors</a> · <a href="/docs/#setup">Core setup</a> for row selection. The grouped example also builds the <a href="https://github.com/airr-lang/airr/blob/main/airr_dataframe/">Polars adapter</a>. Allow time and disk space for its Rust dependencies.</p>
+<h2 id="select-the-same-row-twice">Select the same row twice</h2>
+<p>How do you keep shop names aligned with quantities when the requested positions are out of order?</p>
+<p><code>work/rows.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::table::Rows
+<span class="tok-keyword">use</span> std::table::take
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">struct</span> Orders {
+    <span class="tok-keyword">pub</span> shop: Vec&lt;<span class="tok-type">String</span>&gt;
+    <span class="tok-keyword">pub</span> qty: Vec&lt;<span class="tok-type">i64</span>&gt;
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">take_orders</span>(orders: Orders, positions: Vec&lt;<span class="tok-type">i64</span>&gt;) <span class="tok-keyword">raises</span> AssertionError | IndexError -&gt; Orders {
+    rows := <span class="tok-function">Rows</span>(source_len = <span class="tok-function">length</span>(orders$shop), positions = positions)
+    <span class="tok-function">Orders</span>(shop = <span class="tok-function">take</span>(orders$shop, rows), qty = <span class="tok-function">take</span>(orders$qty, rows))
+}
+
+orders := <span class="tok-function">Orders</span>(shop = <span class="tok-function">c</span>(s<span class="tok-string">"East"</span>, s<span class="tok-string">"South"</span>, s<span class="tok-string">"West"</span>), qty = <span class="tok-function">c</span>(<span class="tok-number">4</span>, <span class="tok-number">7</span>, <span class="tok-number">9</span>))
+selected := <span class="tok-function">take_orders</span>(orders, <span class="tok-function">c</span>(<span class="tok-number">2</span>, <span class="tok-number">0</span>, <span class="tok-number">2</span>))
+<span class="tok-function">print</span>(selected$shop)
+<span class="tok-function">print</span>(selected$qty)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/rows.airr</code></pre></figure><p>Expect <code>[&quot;West&quot;, &quot;East&quot;, &quot;West&quot;]</code> and <code>[9, 4, 9]</code>. One <code>Rows</code> describes the source length and zero-based positions for both columns. Position 2 appears twice. Try position 3 to trigger an index error.</p>
+<h2 id="group-six-orders">Group six orders</h2>
+<p>Watch the <a href="/docs/glossary/#missing-values">missing values</a>. One order has no shop name and another has no price.</p>
+<p>Create the following two files under <code>work/data</code>. Keep the directory depth so the local package path resolves from the manifest.</p>
+<p><code>work/data/AirR.toml</code></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "orders"
+
+[dependencies]
+airr_dataframe = { path = "../../airr_dataframe" }</code></pre></figure><p><code>work/data/src/main.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_dataframe::{data_frame, Table}
+<span class="tok-keyword">use</span> airr_dataframe::expr::{n, sum}
+<span class="tok-keyword">use</span> airr_dataframe::bracket::QueryOps
+<span class="tok-keyword">use</span> airr_dataframe::direct::TableOps
+<span class="tok-keyword">use</span> airr_dataframe::lazy::LazyOps
+<span class="tok-keyword">use</span> airr_dataframe::pipe <span class="tok-keyword">as</span> t
+<span class="tok-keyword">use</span> t::*
+
+<span class="tok-keyword">fn</span> <span class="tok-function">orders</span>() -&gt; Result&lt;Table, <span class="tok-type">String</span>&gt; {
+    <span class="tok-function">data_frame</span>(
+        shop = <span class="tok-function">c</span>(<span class="tok-string">"B"</span>, <span class="tok-string">"A"</span>, <span class="tok-string">"B"</span>, <span class="tok-string">"A"</span>, NA, <span class="tok-string">"C"</span>),
+        qty = <span class="tok-function">c</span>(<span class="tok-number">2</span>, <span class="tok-number">1</span>, <span class="tok-number">3</span>, <span class="tok-number">2</span>, <span class="tok-number">2</span>, <span class="tok-number">4</span>),
+        price = <span class="tok-function">c</span>(<span class="tok-number">10</span>, <span class="tok-number">8</span>, <span class="tok-number">6</span>, <span class="tok-number">12</span>, <span class="tok-number">5</span>, NA)
+    )
+}
+
+<span class="tok-keyword">fn</span> <span class="tok-function">show</span>(<span class="tok-keyword">ref</span> x: Table) -&gt; Result&lt;Null, <span class="tok-type">String</span>&gt; {
+    <span class="tok-function">print</span>(x.<span class="tok-function">names</span>())
+    <span class="tok-function">print</span>(x.<span class="tok-function">strings</span>(<span class="tok-string">"shop"</span>)?)
+    <span class="tok-function">print</span>(x.<span class="tok-function">integers</span>(<span class="tok-string">"orders"</span>)?)
+    <span class="tok-function">print</span>(x.<span class="tok-function">integers</span>(<span class="tok-string">"revenue"</span>)?)
+    <span class="tok-function">Ok</span>(NULL)
+}
+
+sales := <span class="tok-function">orders</span>()?
+limit := <span class="tok-number">2</span>
+
+by_bracket := sales[
+    .qty &gt;= limit,
+    .(orders = <span class="tok-function">n</span>(), revenue = <span class="tok-function">sum</span>(.qty * .price, na_rm = <span class="tok-keyword">true</span>)),
+    <span class="tok-keyword">by</span> = .shop
+]?
+<span class="tok-function">show</span>(by_bracket)?
+
+by_pipe := sales |&gt;
+    <span class="tok-function">filter</span>(.qty &gt;= limit)? |&gt;
+    <span class="tok-function">group_by</span>(.shop)? |&gt;
+    <span class="tok-function">summarise</span>(orders = <span class="tok-function">n</span>(), revenue = <span class="tok-function">sum</span>(.qty * .price, na_rm = <span class="tok-keyword">true</span>))?
+<span class="tok-function">show</span>(by_pipe)?
+
+kept := sales.<span class="tok-function">filter</span>(.qty &gt;= limit)?
+groups := kept.<span class="tok-function">group_by</span>(.shop)?
+by_direct := groups.<span class="tok-function">summarise</span>(orders = <span class="tok-function">n</span>(), revenue = <span class="tok-function">sum</span>(.qty * .price, na_rm = <span class="tok-keyword">true</span>))?
+<span class="tok-function">show</span>(by_direct)?
+
+plan := (sales.<span class="tok-function">lazy</span>().<span class="tok-function">filter</span>(.qty &gt;= limit)
+    .<span class="tok-function">group_by</span>(.shop)
+    .<span class="tok-function">summarise</span>(orders = <span class="tok-function">n</span>(), revenue = <span class="tok-function">sum</span>(.qty * .price, na_rm = <span class="tok-keyword">true</span>)))
+by_lazy := plan.<span class="tok-function">collect</span>()?
+<span class="tok-function">show</span>(by_lazy)?</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check work/data/src/main.airr
+airr run work/data/src/main.airr</code></pre></figure><p>Read <code>.qty &gt;= limit</code> as a comparison between a column expression and the local number 2. The second order has quantity 1 and drops out. For B, compute <code>2 * 10 + 3 * 6</code>. The script prints the same columns four times. Compare by shop.</p>
+<table>
+<thead>
+<tr>
+<th>Shop</th>
+<th style="text-align:right">Orders</th>
+<th style="text-align:right">Revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">38</td>
+</tr>
+<tr>
+<td>A</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td>missing (<code>None</code>)</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Brackets combine the filter, aggregation and key. The pipe names those steps in order. Methods give intermediates names you can inspect. The lazy version collects a plan at the end.</p>
+<p><code>NA</code> marks a missing cell. The missing shop forms its own group. For C, <code>n()</code> counts the row while <code>na_rm = true</code> drops its missing product from the sum. <code>NULL</code> is the return value inside <code>Ok</code> when <code>show</code> finishes. Floating-point <code>NaN</code> is a numeric value with separate comparison rules. Do not rely on missing-cell removal to filter it.</p>
+<p>Change <code>limit</code> to 3. Only B and C remain. B now has one order worth 18. Check all four outputs before changing a query.</p>
+<nav><a href="/docs/topics/airr-math/">Reuse proofs and tactics from airr_math</a> <a href="/docs/topics/gradients/">Where should a sharded product add bias?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Rust to AirR quick reference · AirR</title>
+  <meta name="description" content="If you know which Rust operation you want, follow the link to a complete AirR program. The fragments below use local names from those programs.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Rust to AirR quick reference · AirR">
+  <meta property="og:description" content="If you know which Rust operation you want, follow the link to a complete AirR program. The fragments below use local names from those programs.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/rust/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Rust to AirR quick reference · AirR">
+  <meta name="twitter:description" content="If you know which Rust operation you want, follow the link to a complete AirR program. The fragments below use local names from those programs.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/rust/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Rust to AirR quick reference · AirR","url":"https://airr-lang.github.io/docs/rust/","description":"If you know which Rust operation you want, follow the link to a complete AirR program. The fragments below use local names from those programs.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-the-generated-rust">Read the generated Rust</a></aside><article><h1 id="rust-to-airr-quick-reference">Rust to AirR quick reference</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/tools/">Tools</a></p>
+<p>If you know which Rust operation you want, follow the link to a complete AirR program. The fragments below use local names from those programs.</p>
+<table>
+<thead>
+<tr>
+<th>Rust</th>
+<th>AirR</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>let mut n = 3; n = 4;</code></td>
+<td><code>n := 3</code> then <code>n = 4</code></td>
+<td><a href="/docs/by-example/01-scripts/">Binding and update</a></td>
+</tr>
+<tr>
+<td><code>let price = 12;</code></td>
+<td><code>let price = 12</code></td>
+<td><a href="/docs/by-example/01-scripts/">Read-only binding</a></td>
+</tr>
+<tr>
+<td><code>// comment</code></td>
+<td><code>// comment</code> or <code># comment</code></td>
+<td><a href="/examples/basics/change.airr/">Change</a></td>
+</tr>
+<tr>
+<td><code>vec![3, 1, 2, 3]</code></td>
+<td><code>vec![3, 1, 2, 3]</code> or <code>c(3, 1, 2, 3)</code></td>
+<td><a href="/docs/by-example/01-scripts/">Filter and fold</a></td>
+</tr>
+<tr>
+<td><code>xs.into_iter().filter(|x| *x &gt;= 2)</code></td>
+<td><code>xs.into_iter().filter(|x| x &gt;= 2)</code></td>
+<td><a href="/docs/by-example/02-median/">Median</a></td>
+</tr>
+<tr>
+<td><code>fn set(x: &amp;mut i64)</code> and <code>set(&amp;mut x)</code></td>
+<td><code>fn set(mut x: i64)</code> and <code>set(mut x)</code></td>
+<td><a href="/docs/by-example/03-borrows/">Write-back</a></td>
+</tr>
+<tr>
+<td><code>let r = &amp;mut x; *r = 2;</code></td>
+<td><code>ref r := x</code> then <code>r = 2</code></td>
+<td><a href="/docs/by-example/03-borrows/">Local alias</a></td>
+</tr>
+<tr>
+<td><code>&amp;xs[0..2]</code></td>
+<td><code>ref part := xs[0..2]</code></td>
+<td><a href="/docs/by-example/03-borrows/#a-view-can-outlive-its-storage">Borrowed slice</a></td>
+</tr>
+<tr>
+<td><code>()</code> and <code>None</code></td>
+<td><code>()</code> (also <code>NULL</code>) and <code>None</code></td>
+<td><a href="/docs/by-example/02-median/">Unit-valued match arms</a></td>
+</tr>
+<tr>
+<td><code>Result&lt;i64, String&gt;</code></td>
+<td><code>Result&lt;i64, String&gt;</code> or a function declaring <code>raises String -&gt; i64</code></td>
+<td><a href="/docs/by-example/04-errors/">Error paths</a></td>
+</tr>
+<tr>
+<td><code>return Err(&quot;bad&quot;.to_owned());</code></td>
+<td><code>raise s&quot;bad&quot;</code> inside a raising function</td>
+<td><a href="/docs/by-example/04-errors/">Validation</a></td>
+</tr>
+<tr>
+<td><code>#[test]</code> and <code>assert_eq!(x, y)</code></td>
+<td><code>#[test]</code> and <code>assert_eq(x, y)</code></td>
+<td><a href="/docs/by-example/01-scripts/">Test a script</a></td>
+</tr>
+<tr>
+<td><code>order.price</code></td>
+<td><code>order.price</code> or <code>order$price</code></td>
+<td><a href="/docs/by-example/06-sort/">Order comparison</a></td>
+</tr>
+<tr>
+<td><code>xs.partition_point(|&amp;x| x &lt; k)</code></td>
+<td><code>bisect_left(xs, k)</code></td>
+<td><a href="/docs/by-example/09-search/">Lookup</a></td>
+</tr>
+<tr>
+<td><code>future.await?</code></td>
+<td><code>future.await?</code></td>
+<td><a href="/docs/by-example/10-rust/">Mixed project</a></td>
+</tr>
+</tbody>
+</table>
+<p>Keep zero-based indexing and half-open ranges. Use a fresh name instead of shadowing a visible local. Named arguments such as <code>bill(price = 12, units = 8)</code> select parameters by name. At statement level <code>=</code> updates an existing binding.</p>
+<p>For a script that prints either a number or an error message, use <code>println!</code> in both arms. Each call returns <code>()</code>. The shorter <code>print(x)</code> returns <code>x</code>.</p>
+<p>Parenthesize both factors in <code>(a % 9) * (b % 9)</code>. The ungrouped expression multiplies by <code>b</code> before taking the last remainder. See <a href="/docs/by-example/05-contracts/#can-multiplying-two-remainders-overflow">the overflow check</a>.</p>
+<h2 id="read-the-generated-rust">Read the generated Rust</h2>
+<p>Start with <a href="/docs/by-example/01-scripts/">the four orders</a> and <a href="/docs/by-example/05-contracts/">the contract example</a>.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --emit=rust work/sales.airr -o work/sales.rs
+airr build --release --emit=rust-module work/exact.airr -o work/exact.rs
+airr build --emit=cargo work/sales.airr -o work/invoice-crate
+cargo run --quiet --manifest-path work/invoice-crate/Cargo.toml</code></pre></figure><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follow an operation back to AirR</td>
+<td>Find the closest <code>// airr line:column</code> comment in <code>sales.rs</code>. Keep source comments enabled for this exercise</td>
+</tr>
+<tr>
+<td>See the entry check on an exported function</td>
+<td>Open <code>exact.rs</code> and search for <code>ContractError</code></td>
+</tr>
+<tr>
+<td>Run a generated program with its dependencies</td>
+<td>Inspect <code>work/invoice-crate/Cargo.toml</code> and <code>src/main.rs</code>. The run prints <code>8</code> and <code>96</code></td>
+</tr>
+<tr>
+<td>Distinguish machine work from proof steps</td>
+<td>Find <code>.swap(</code> and the comparison in <a href="/docs/by-example/06-sort/#inspect-the-executable-work">the emitted sort</a></td>
+</tr>
+</tbody>
+</table>
+<p>An emitted script may refer to crates that a standalone <code>rustc</code> command cannot find. Use <code>--emit=cargo</code> to keep those dependencies with the entry point. Choose a fresh directory for each export.</p>
+<nav><a href="/docs/glossary/">AirR glossary</a> <a href="/docs/tools/">Try an expression, a notebook or a C caller</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

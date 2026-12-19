@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>15 · What changes in the successor case? · AirR</title>
+  <meta name="description" content="Every natural number is either zero or the successor of some k. Write Nat::succ(k) for that successor. Use cases(n) to check the two forms independently. Use induction(n) when…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="15 · What changes in the successor case? · AirR">
+  <meta property="og:description" content="Every natural number is either zero or the successor of some k. Write Nat::succ(k) for that successor. Use cases(n) to check the two forms independently. Use induction(n) when…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/15-induction/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="15 · What changes in the successor case? · AirR">
+  <meta name="twitter:description" content="Every natural number is either zero or the successor of some k. Write Nat::succ(k) for that successor. Use cases(n) to check the two forms independently. Use induction(n) when…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/15-induction/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"15 · What changes in the successor case? · AirR","url":"https://airr-lang.github.io/docs/proofs/15-induction/","description":"Every natural number is either zero or the successor of some k. Write Nat::succ(k) for that successor. Use cases(n) to check the two forms independently. Use induction(n) when…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#find-a-predecessor">Find a predecessor</a> <a href="#add-powers-of-two">Add powers of two</a> <a href="#prove-that-every-natural-number-is-even-or-odd">Prove that every natural number is even or odd</a> <a href="#rule-out-both-descriptions-at-once">Rule out both descriptions at once</a></aside><article><h1 id="what-changes-in-the-successor-case">15 · What changes in the successor case?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#induction">Glossary</a> · Review <a href="/docs/proofs/03-quantifiers/">existence proofs</a>. All checks run offline. The optional goal queries on this page use strict mode.</p>
+<p>Every natural number is either zero or the successor of some k. Write <code>Nat::succ(k)</code> for that successor. Use <code>cases(n)</code> to check the two forms independently. Use <code>induction(n)</code> when the step for k + 1 needs a proof for k.</p>
+<p>These examples follow section 6.1 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>).</p>
+<h2 id="find-a-predecessor">Find a predecessor</h2>
+<p>The book's <code>nonzero_is_successor</code> says that every nonzero natural number has a predecessor. Split the number before introducing the assumption so the two branches receive different assumptions.</p>
+<p><code>work/predecessor.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">nonzero_is_successor</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> !(n == <span class="tok-number">0</span>) -&gt; exists |m: <span class="tok-type">Nat</span>| n == m + <span class="tok-number">1</span>
+<span class="tok-keyword">by</span> {
+    <span class="tok-function">cases</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">intro</span>(nonzero)
+            <span class="tok-keyword">apply</span>(False::elim)
+            <span class="tok-keyword">exact</span>(<span class="tok-function">nonzero</span>(Eq::<span class="tok-function">refl</span>(<span class="tok-number">0</span>)))
+        },
+        <span class="tok-function">succ</span>(k) =&gt; {
+            <span class="tok-keyword">intro</span>(nonzero)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, k)
+            <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_eq_add_one</span>(k))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/predecessor.airr
+airr query goal work/predecessor.airr:12:13 --json</code></pre></figure><p>In the zero branch, the assumption rules out <code>0 == 0</code>. In the successor branch, the query shows <code>exists |m: Nat| Nat::succ(k) == (m + 1)</code>. The branch already supplies the witness k.</p>
+<h2 id="add-powers-of-two">Add powers of two</h2>
+<p>Write <code>Nat::pow(2, n)</code> for 2 raised to n. Raising the exponent by one doubles the result.</p>
+<p><code>work/natPow.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">powers</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(n)) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, n) + <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, n)
+<span class="tok-keyword">by</span> { <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(<span class="tok-number">2</span>, n), <span class="tok-type">Nat</span>::<span class="tok-function">mul_two</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, n))) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/natPow.airr</code></pre></figure><p>The sum 1 + 2 + 4 + 8 is 15. Add one to get the next power of two. We will prove the pattern for every last index n, including zero.</p>
+<p><code>Nat::sum_from_zero(f, n)</code> includes both endpoints. At zero its value is f(0). At the next index it adds one new term to the old sum. Use <code>Nat::pow(2)</code> for the function that maps i to the i-th power of two.</p>
+<p><code>work/geometric.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Like_Example_6_1_1</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">sum_from_zero</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>), n) + <span class="tok-number">1</span> == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(n))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">sum_from_zero_base</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>)),
+                <span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(<span class="tok-number">2</span>, <span class="tok-number">0</span>), <span class="tok-type">Nat</span>::<span class="tok-function">pow_zero</span>(<span class="tok-number">2</span>), <span class="tok-type">Nat</span>::<span class="tok-function">mul_two</span>(<span class="tok-number">1</span>))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">sum_from_zero_step</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>), k))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_right_comm</span>(<span class="tok-type">Nat</span>::<span class="tok-function">sum_from_zero</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>), k),
+                <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)), <span class="tok-number">1</span>))
+            <span class="tok-keyword">rw</span>(ih, <span class="tok-type">Nat</span>::<span class="tok-function">pow_succ</span>(<span class="tok-number">2</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k)), <span class="tok-type">Nat</span>::<span class="tok-function">mul_two</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-number">2</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(k))))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/geometric.airr
+airr query goal work/geometric.airr:13:13 --json</code></pre></figure><p>At line 13, <code>ih</code> says that the old sum plus one equals the new term. The preceding rewrite moved the one next to the old sum. Now <code>rw(ih)</code> gives two copies of the new term. The last two rules double it.</p>
+<p>Try removing the <a href="/theorems/#/Nat::add_right_comm"><code>Nat::add_right_comm</code></a> step. The new term separates the old sum and the one, so the checker cannot find the left side of <code>ih</code>. Restore the step to expose the pattern. All three proofs so far use no axioms.</p>
+<h2 id="prove-that-every-natural-number-is-even-or-odd">Prove that every natural number is even or odd</h2>
+<p>An even number is twice a witness. An odd number is one more than twice a witness. Exercise 6.1.16a1 asks for one of these descriptions for each n.</p>
+<p><code>work/evenOrOdd.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Exercise_6_1_16a1</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> (exists |a: <span class="tok-type">Nat</span>| n == <span class="tok-number">2</span> * a) || exists |b: <span class="tok-type">Nat</span>| n == <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span> * b)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">apply</span>(Or::inl)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-number">0</span>)
+            <span class="tok-function">simp_only</span>()
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">apply</span>(Or::elim, ih)
+            <span class="tok-keyword">intro</span>(even)
+            <span class="tok-keyword">apply</span>(Exists::elim, even)
+            <span class="tok-keyword">intro</span>(a)
+            <span class="tok-keyword">intro</span>(ha)
+            <span class="tok-keyword">apply</span>(Or::inr)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+            <span class="tok-keyword">rw</span>(ha)
+            <span class="tok-keyword">intro</span>(odd)
+            <span class="tok-keyword">apply</span>(Exists::elim, odd)
+            <span class="tok-keyword">intro</span>(b)
+            <span class="tok-keyword">intro</span>(hb)
+            <span class="tok-keyword">apply</span>(Or::inl)
+            <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(b))
+            <span class="tok-keyword">rw</span>(hb, <span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-number">2</span>, b))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_eq_add_one</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span> * b)), <span class="tok-type">Nat</span>::<span class="tok-function">succ_eq_add_one</span>(<span class="tok-number">2</span> * b))
+            <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(<span class="tok-number">2</span> * b, <span class="tok-number">1</span>, <span class="tok-number">1</span>))
+            <span class="tok-function">simp_only</span>()
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/evenOrOdd.airr
+airr query goal work/evenOrOdd.airr:11:13 --json</code></pre></figure><p>At the query position, <code>ih</code> is a disjunction about k. The goal is the corresponding disjunction about its successor. If k is twice a, keep a and choose the odd branch. If k is one more than twice b, choose the even branch and use b + 1. The final simplification computes 1 + 1.</p>
+<h2 id="rule-out-both-descriptions-at-once">Rule out both descriptions at once</h2>
+<p>For Exercise 6.1.16a2, suppose k + 1 has both descriptions. Removing the successor from the odd equation makes k even. To make k odd, split the even witness a into zero and a successor. Zero would make k + 1 equal zero. If a is t + 1, removing one successor leaves k equal to twice t plus one. This contradicts the induction hypothesis.</p>
+<p><code>work/notBoth.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">addTwo</span>(t: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> t + <span class="tok-number">2</span> == <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(t))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_eq_add_one</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(t)), <span class="tok-type">Nat</span>::<span class="tok-function">succ_eq_add_one</span>(t))
+    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">add_assoc</span>(t, <span class="tok-number">1</span>, <span class="tok-number">1</span>))
+    <span class="tok-function">simp_only</span>()
+}
+
+<span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">Exercise_6_1_16a2</span>(n: <span class="tok-type">Nat</span>)
+    <span class="tok-keyword">ensures</span> !((exists |a: <span class="tok-type">Nat</span>| n == <span class="tok-number">2</span> * a) &amp;&amp; exists |b: <span class="tok-type">Nat</span>| n == <span class="tok-type">Nat</span>::<span class="tok-function">succ</span>(<span class="tok-number">2</span> * b))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">induction</span>(n) {
+        zero =&gt; {
+            <span class="tok-keyword">intro</span>(pair)
+            <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(pair))
+            <span class="tok-keyword">intro</span>(b)
+            <span class="tok-keyword">intro</span>(hb)
+            <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_ne_zero</span>(<span class="tok-number">2</span> * b, Eq::<span class="tok-function">symm</span>(hb)))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-keyword">intro</span>(pair)
+            <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(pair))
+            <span class="tok-keyword">intro</span>(b)
+            <span class="tok-keyword">intro</span>(hb)
+            even: k == <span class="tok-number">2</span> * b := <span class="tok-type">Nat</span>::succ::<span class="tok-function">inj</span>(hb)
+            <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">left</span>(pair))
+            <span class="tok-keyword">intro</span>(a)
+            <span class="tok-function">cases</span>(a) {
+                zero =&gt; {
+                    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_zero</span>(<span class="tok-number">2</span>))
+                    <span class="tok-keyword">intro</span>(bad)
+                    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">succ_ne_zero</span>(k, bad))
+                },
+                <span class="tok-function">succ</span>(t) =&gt; {
+                    <span class="tok-keyword">rw</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mul_succ</span>(<span class="tok-number">2</span>, t), <span class="tok-function">addTwo</span>(<span class="tok-number">2</span> * t))
+                    <span class="tok-keyword">intro</span>(ha)
+                    <span class="tok-keyword">apply</span>(ih)
+                    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+                    <span class="tok-keyword">exact</span>(Exists::<span class="tok-keyword">intro</span>(b, even))
+                    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, t)
+                    <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::succ::<span class="tok-function">inj</span>(ha))
+                },
+            }
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/notBoth.airr</code></pre></figure><p>Both <code>addTwo</code> and the main proof use <code>airr-strict</code> with empty axiom lists. The inner <code>cases(a)</code> creates no new induction hypothesis.</p>
+<p>Next, <a href="/docs/proofs/16-inductive-divisibility/">build a divisibility witness from the induction hypothesis</a>.</p>
+<nav><a href="/docs/proofs/14-function-witnesses/">14 · How do I give a function as a witness?</a> <a href="/docs/proofs/16-inductive-divisibility/">16 · How do I update a divisibility witness?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Economics · Can bread get dearer while a price index stays flat? · AirR</title>
+  <meta name="description" content="A household buys two loaves and one carton of milk each week. A loaf used to cost 3 units and milk cost 4, so the basket cost 10. Set the index to 100 for that week. Bread now…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Economics · Can bread get dearer while a price index stays flat? · AirR">
+  <meta property="og:description" content="A household buys two loaves and one carton of milk each week. A loaf used to cost 3 units and milk cost 4, so the basket cost 10. Set the index to 100 for that week. Bread now…">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/economics/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Economics · Can bread get dearer while a price index stays flat? · AirR">
+  <meta name="twitter:description" content="A household buys two loaves and one carton of milk each week. A loaf used to cost 3 units and milk cost 4, so the basket cost 10. Set the index to 100 for that week. Bread now…">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/economics/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Economics · Can bread get dearer while a price index stays flat? · AirR","url":"https://airr-lang.github.io/use-cases/economics/","description":"A household buys two loaves and one carton of milk each week. A loaf used to cost 3 units and milk cost 4, so the basket cost 10. Set the index to 100 for that week. Bread now…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#how-much-weight-does-each-price-carry">How much weight does each price carry?</a> <a href="#how-do-we-know-2-is-the-largest-affordable-price">How do we know 2 is the largest affordable price?</a> <a href="#would-the-wrong-basket-still-look-reasonable">Would the wrong basket still look reasonable?</a></aside><article><h1 id="economics--can-bread-get-dearer-while-a-price-index-stays-flat">Economics · Can bread get dearer while a price index stays flat?</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<p>A household buys two loaves and one carton of milk each week. A loaf used to cost 3 units and milk cost 4, so the basket cost 10. Set the index to 100 for that week. Bread now costs 4. What milk price would keep the index at 100?</p>
+<h2 id="how-much-weight-does-each-price-carry">How much weight does each price carry?</h2>
+<p>An index of 120 means the basket costs 20% more than in the base week. To get the index, multiply the new basket cost by 100 and divide by the original cost of 10. Here that simplifies to multiplying by 10. For example, two loaves at 4 and milk at 4 cost 12, giving an index of 120.</p>
+<p>The first function uses two ways to get the same answer. Its body prices the basket. Its <code>ensures</code> clause starts at 100 and adds the effect of each price change. A one-unit rise in bread affects two loaves, so it adds 20 points. The same rise in milk adds 10.</p>
+<p>Read <code>i64</code> as a signed integer. The <code>requires</code> lines restrict each price to whole units from 0 to 1,000. The name <code>result</code> in a promise refers to the value returned by the last expression in the function.</p>
+<p><code>work/economics.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">index</span>(bread: <span class="tok-type">i64</span>, milk: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= bread &amp;&amp; bread &lt;= <span class="tok-number">1000</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= milk &amp;&amp; milk &lt;= <span class="tok-number">1000</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> == <span class="tok-number">100</span> + <span class="tok-number">20</span> * (bread - <span class="tok-number">3</span>) + <span class="tok-number">10</span> * (milk - <span class="tok-number">4</span>)
+    <span class="tok-keyword">ensures</span> <span class="tok-number">0</span> &lt;= <span class="tok-keyword">result</span> &amp;&amp; <span class="tok-keyword">result</span> &lt;= <span class="tok-number">30000</span>
+{
+    <span class="tok-comment">// The basket holds two loaves but only one carton.</span>
+    basket := <span class="tok-number">2</span> * bread + milk
+    <span class="tok-number">10</span> * basket
+}
+
+<span class="tok-comment">// Find the highest whole-unit milk price the original budget can cover.</span>
+<span class="tok-keyword">fn</span> <span class="tok-function">milk_limit</span>(bread: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= bread &amp;&amp; bread &lt;= <span class="tok-number">5</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> &gt;= <span class="tok-number">0</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">2</span> * bread + <span class="tok-keyword">result</span> &lt;= <span class="tok-number">10</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">2</span> * bread + <span class="tok-keyword">result</span> + <span class="tok-number">1</span> &gt; <span class="tok-number">10</span>
+{
+    <span class="tok-number">10</span> - <span class="tok-number">2</span> * bread
+}
+
+<span class="tok-function">print</span>(<span class="tok-function">index</span>(<span class="tok-number">3</span>, <span class="tok-number">4</span>))
+<span class="tok-function">print</span>(<span class="tok-function">index</span>(<span class="tok-number">4</span>, <span class="tok-number">4</span>))
+<span class="tok-function">print</span>(<span class="tok-function">index</span>(<span class="tok-number">3</span>, <span class="tok-number">5</span>))
+<span class="tok-comment">// First find the milk price, then check the index at that price.</span>
+<span class="tok-function">print</span>(<span class="tok-function">milk_limit</span>(<span class="tok-number">4</span>))
+<span class="tok-function">print</span>(<span class="tok-function">index</span>(<span class="tok-number">4</span>, <span class="tok-number">2</span>))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/economics.airr
+airr run --offline work/economics.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>100
+120
+110
+2
+100</code></pre></figure><table>
+<thead>
+<tr>
+<th>Bread</th>
+<th>Milk</th>
+<th>Basket</th>
+<th>Index</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>10</td>
+<td>100</td>
+<td>Base week</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>12</td>
+<td>120</td>
+<td>Bread alone rose</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+<td>11</td>
+<td>110</td>
+<td>Milk alone rose</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>10</td>
+<td>100</td>
+<td>Cheaper milk offset dearer bread</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-do-we-know-2-is-the-largest-affordable-price">How do we know 2 is the largest affordable price?</h2>
+<p>The fourth output comes from <code>milk_limit(4)</code>. For every admitted bread price the returned milk price fits the original budget. Raising it by one exceeds the budget. With integer prices these two inequalities establish the maximum.</p>
+<p>At a bread price of 5 the two loaves use the full budget. At 6 even free milk cannot make the basket affordable. That explains the second function's tighter precondition.</p>
+<h2 id="would-the-wrong-basket-still-look-reasonable">Would the wrong basket still look reasonable?</h2>
+<p>Replace <code>2 * bread + milk</code> with <code>bread + 2 * milk</code> and recheck. The range still holds. The change-from-base equation fails. At the original prices the new expression produces 110. Restore the quantities.</p>
+<p>This is a fixed basket. A different household or a switch to fewer loaves changes the weights and calls for a new contract.</p>
+<nav><a href="/use-cases/database/">Database development · Which rows belong to a duplicate key?</a> <a href="/use-cases/math/">Math education · From making ten to leap years</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>23 · Reach every member in two steps · AirR</title>
+  <meta name="description" content="Exercise 6.2.4a of Daniel J. Velleman's How To Prove It with Lean (book license) starts with a relation R. For each pair x and y, at least one of R(x, y) and R(y, x) holds. We…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="23 · Reach every member in two steps · AirR">
+  <meta property="og:description" content="Exercise 6.2.4a of Daniel J. Velleman's How To Prove It with Lean (book license) starts with a relation R. For each pair x and y, at least one of R(x, y) and R(y, x) holds. We…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/23-two-steps/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="23 · Reach every member in two steps · AirR">
+  <meta name="twitter:description" content="Exercise 6.2.4a of Daniel J. Velleman's How To Prove It with Lean (book license) starts with a relation R. For each pair x and y, at least one of R(x, y) and R(y, x) holds. We…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/23-two-steps/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"23 · Reach every member in two steps · AirR","url":"https://airr-lang.github.io/docs/proofs/23-two-steps/","description":"Exercise 6.2.4a of Daniel J. Velleman's How To Prove It with Lean (book license) starts with a relation R. For each pair x and y, at least one of R(x, y) and R(y, x) holds. We…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#strengthen-the-induction-hypothesis">Strengthen the induction hypothesis</a> <a href="#check-the-proof">Check the proof</a></aside><article><h1 id="reach-every-member-in-two-steps">23 · Reach every member in two steps</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#induction">Glossary</a> · Keep <code>work/counting.airr</code> from <a href="/docs/proofs/19-counting/">counting</a>. Review <a href="/docs/proofs/22-relation-witnesses/">predicate witnesses</a>. The check runs offline. For the query use the <a href="/docs/proofs/05-classical/#inspect-a-classical-goal">practice project settings</a>.</p>
+<p>Exercise 6.2.4a of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap6.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) starts with a relation R. For each pair x and y, at least one of <code>R(x, y)</code> and <code>R(y, x)</code> holds. We can have both. We have no transitivity assumption.</p>
+<p>Given a finite nonempty set B, find a member x from which every member y can be reached in two steps. The intermediate point z must satisfy <code>R(x, z)</code> and <code>R(z, y)</code>. A direct edge suffices too, since comparing x with itself gives <code>R(x, x)</code>.</p>
+<h2 id="strengthen-the-induction-hypothesis">Strengthen the induction hypothesis</h2>
+<p>Choose a member b. If <code>R(b, y)</code>, any x with <code>R(x, b)</code> reaches y through b. For the remaining targets y, we know <code>R(y, b)</code>. We would like to apply induction to just those members that point to b. Removing b gives us a count for the smaller set. We have no count for this more selective group.</p>
+<p>Let the induction hypothesis accept <strong>any predicate P</strong> on the counted set. It finds a starting point among members satisfying P and reaches every other member satisfying P. We must also supply a witness that at least one member qualifies.</p>
+<ol>
+<li>Pick a qualifying b.</li>
+<li>If another qualifying member points to b, remove b and pass <code>|t| P(t) &amp;&amp; R(t, b)</code> to the induction hypothesis. Its answer x points to b. Use b as the intermediate point for targets that b reaches directly. Use the smaller proof for the other targets.</li>
+<li>Otherwise choose b itself. A qualifying target that b could not reach directly would contradict the absence of another qualifying member pointing to b.</li>
+</ol>
+<p>Finally, <code>|a| a == a</code> selects every member, giving the original result.</p>
+<h2 id="check-the-proof">Check the proof</h2>
+<p>Save the declarations below. Combine them with the counting proofs, keeping a final newline in each file.</p>
+<p><code>work/king.part</code></p>
+<figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>proof <span class="tok-keyword">fn</span> selfEdge&lt;A: Type&gt;(<span class="tok-function">R</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(A, A) -&gt; Prop, a: A)
+    requires compare: forall |x: A, y: A| <span class="tok-function">R</span>(x, y) || <span class="tok-function">R</span>(y, x)
+    ensures R(a, a)
+<span class="tok-type">by</span> {
+    apply(Or::elim, <span class="tok-function">compare</span>(a, a))
+    intro(left)
+    exact(left)
+    intro(right)
+    exact(right)
+}
+
+proof <span class="tok-keyword">fn</span> twoStepsWhere&lt;A: Type&gt;(<span class="tok-function">R</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(A, A) -&gt; Prop)
+    requires compare: forall |x: A, y: A| <span class="tok-function">R</span>(x, y) || <span class="tok-function">R</span>(y, x)
+    ensures forall |n: Nat, B: Set&lt;A&gt;|
+        <span class="tok-type">numElts</span>(B, n) -&gt;
+        <span class="tok-type">forall</span> |P: <span class="tok-keyword">fn</span>(<span class="tok-type">A</span>) -&gt; <span class="tok-type">Prop</span>|
+            (exists |a: A| <span class="tok-function">member</span>(a, B) &amp;&amp; <span class="tok-function">P</span>(a)) -&gt;
+            exists |x: A|
+                (<span class="tok-function">member</span>(x, B) &amp;&amp; <span class="tok-function">P</span>(x)) &amp;&amp;
+                forall |y: A|
+                    <span class="tok-function">member</span>(y, B) -&gt; P(y) -&gt;
+                    exists |z: A| <span class="tok-function">R</span>(x, z) &amp;&amp; <span class="tok-function">R</span>(z, y)
+<span class="tok-type">by</span> {
+    intro(n)
+    induction(n) {
+        zero =&gt; {
+            <span class="tok-function">intro</span>(B)
+            intro(size)
+            intro(P)
+            intro(some)
+            empty: !(exists |x: A| <span class="tok-function">member</span>(x, B)) := Iff::mp(<span class="tok-function">zero_elts_iff_empty</span>(A, B), size)
+            apply(Exists::elim, some)
+            intro(a)
+            intro(found)
+            apply(False::elim)
+            exact(<span class="tok-function">empty</span>(Exists::intro(a, And::left(found))))
+        },
+        <span class="tok-function">succ</span>(k, ih) =&gt; {
+            <span class="tok-function">intro</span>(B)
+            intro(size)
+            intro(P)
+            intro(some)
+            apply(Exists::elim, some)
+            intro(b)
+            intro(first)
+            hb: member(b, B) := And::left(first)
+            split: (exists |c: A| <span class="tok-function">member</span>(c, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp; (<span class="tok-function">P</span>(c) &amp;&amp; <span class="tok-function">R</span>(c, b))) ||
+                !(exists |c: A| <span class="tok-function">member</span>(c, <span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b))) &amp;&amp; (<span class="tok-function">P</span>(c) &amp;&amp; <span class="tok-function">R</span>(c, b))) := Classical::em
+            apply(Or::elim, split)
+            intro(others)
+            smaller: numElts(<span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b)), k) := <span class="tok-function">remove_one_numElts</span>(A, B, k, b, size, hb)
+            apply(Exists::elim, <span class="tok-function">ih</span>(<span class="tok-function">diff</span>(B, <span class="tok-function">singleton</span>(b)), smaller, |t| <span class="tok-function">P</span>(t) &amp;&amp; <span class="tok-function">R</span>(t, b), others))
+            intro(x)
+            intro(best)
+            apply(Exists::intro, x)
+            apply(And::intro)
+            exact(And::intro(And::left(And::left(And::left(best))),
+                And::left(And::right(And::left(best)))))
+            intro(y)
+            intro(hy)
+            intro(py)
+            xb: R(x, b) := And::right(And::right(And::left(best)))
+            apply(Or::elim, <span class="tok-function">compare</span>(b, y))
+            intro(byEdge)
+            exact(Exists::intro(b, And::intro(xb, byEdge)))
+            intro(yb)
+            equal: y == b || !(y == b) := Classical::em
+            apply(Or::elim, equal)
+            intro(same)
+            rw(same)
+            exact(Exists::intro(b, And::intro(xb, <span class="tok-function">selfEdge</span>(A, R, b, compare))))
+            intro(ne)
+            exact(And::right(best, y, And::intro(hy, ne), And::intro(py, yb)))
+
+            intro(none)
+            apply(Exists::intro, b)
+            apply(And::intro)
+            exact(first)
+            intro(v)
+            intro(hv)
+            intro(pv)
+            apply(Exists::intro, b)
+            apply(And::intro)
+            exact(<span class="tok-function">selfEdge</span>(A, R, b, compare))
+            apply(Or::elim, <span class="tok-function">compare</span>(b, v))
+            intro(forward)
+            exact(forward)
+            intro(back)
+            apply(Classical::byContradiction)
+            intro(no)
+            apply(none)
+            apply(Exists::intro, v)
+            apply(And::intro)
+            apply(And::intro)
+            exact(hv)
+            intro(eq)
+            apply(no)
+            rw(eq)
+            exact(<span class="tok-function">selfEdge</span>(A, R, b, compare))
+            exact(And::intro(pv, back))
+        },
+    }
+}
+
+proof <span class="tok-keyword">fn</span> Exercise_6_2_4a&lt;A: Type&gt;(<span class="tok-function">R</span>:<span class="tok-function"> </span><span class="tok-keyword">fn</span>(A, A) -&gt; Prop)
+    requires compare: forall |x: A, y: A| <span class="tok-function">R</span>(x, y) || <span class="tok-function">R</span>(y, x)
+    ensures forall |n: Nat| Nat::succ(<span class="tok-number">0</span>) &lt;= n -&gt;
+        forall |B: Set&lt;A&gt;| <span class="tok-type">numElts</span>(B, n) -&gt;
+            <span class="tok-type">exists</span> |x: <span class="tok-type">A</span>| <span class="tok-function">member</span>(x, B) &amp;&amp;
+                forall |y: A| <span class="tok-function">member</span>(y, B) -&gt;
+                    exists |z: A| <span class="tok-function">R</span>(x, z) &amp;&amp; <span class="tok-function">R</span>(z, y)
+<span class="tok-type">by</span> {
+    intro(n)
+    cases(n) {
+        zero =&gt; {
+            <span class="tok-function">intro</span>(pos)
+            apply(False::elim)
+            exact(Nat::not_succ_le_zero(<span class="tok-number">0</span>, pos))
+        },
+        <span class="tok-function">succ</span>(k) =&gt; {
+            <span class="tok-function">intro</span>(pos)
+            intro(B)
+            intro(size)
+            apply(Exists::elim, <span class="tok-function">nonempty_of_pos_numElts</span>(A, B, Nat::succ(k), size, Nat::zero_lt_succ(k)))
+            intro(b)
+            intro(hb)
+            apply(Exists::elim, <span class="tok-function">twoStepsWhere</span>(A, R, compare, Nat::succ(k), B, size, |a| a == a,
+                Exists::intro(b, And::intro(hb, Eq::refl(b)))))
+            intro(x)
+            intro(best)
+            apply(Exists::intro, x)
+            apply(And::intro)
+            exact(And::left(And::left(best)))
+            intro(y)
+            intro(hy)
+            exact(And::right(best, y, hy, Eq::refl(y)))
+        },
+    }
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cat work/counting.airr work/king.part &gt; work/king.airr
+airr check --offline --proof-axioms=lean-compatible --proof-report work/king.airr
+airr query goal work/king.airr:210:5 --json
+airr query goal work/king.airr:240:13 --json</code></pre></figure><p>Before <code>intro(n)</code>, read the last three quantifiers in order. Choose a single <code>x</code> before considering any target <code>y</code>. The intermediate point <code>z</code> can depend on <code>y</code>. The query expands <code>numElts(B, n)</code> into its definition using a bijection.</p>
+<p>Before <code>intro(best)</code> the goal shows the promise returned by induction. Look for <code>P(x) &amp;&amp; R(x, b)</code>. Try replacing <code>R(t, b)</code> with <code>R(b, t)</code> in the closure. The witness <code>others</code> points the wrong way for that predicate. Restore the direction towards b.</p>
+<p>The helper <code>selfEdge</code> uses no axioms. The two other new proofs use <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+<p>Next, <a href="/docs/proofs/24-finite-functions/">find a preimage on a finite set</a>.</p>
+<nav><a href="/docs/proofs/22-relation-witnesses/">22 · Give a relation as a witness</a> <a href="/docs/proofs/24-finite-functions/">24 · Why must an injection hit every member of a finite closed set?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

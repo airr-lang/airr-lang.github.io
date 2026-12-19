@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Where should a sharded product add bias? · AirR</title>
+  <meta name="description" content="A dot product has 49 terms. Split it into two shards of 24 and 25 ones. Each worker can compute part of the sum. Should each also add the bias?">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Where should a sharded product add bias? · AirR">
+  <meta property="og:description" content="A dot product has 49 terms. Split it into two shards of 24 and 25 ones. Each worker can compute part of the sum. Should each also add the bias?">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/topics/gradients/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Where should a sharded product add bias? · AirR">
+  <meta name="twitter:description" content="A dot product has 49 terms. Split it into two shards of 24 and 25 ones. Each worker can compute part of the sum. Should each also add the bias?">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/topics/gradients/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Where should a sharded product add bias? · AirR","url":"https://airr-lang.github.io/docs/topics/gradients/","description":"A dot product has 49 terms. Split it into two shards of 24 and 25 ones. Each worker can compute part of the sum. Should each also add the bias?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#split-an-odd-dimension">Split an odd dimension</a> <a href="#differentiate-through-relu">Differentiate through ReLU</a> <a href="#compare-a-cuda-device">Compare a CUDA device</a></aside><article><h1 id="where-should-a-sharded-product-add-bias">Where should a sharded product add bias?</h1>
+<p>After <a href="/docs/topics/tensors/">Tensors</a> · <a href="/docs/#setup">Core setup</a>. Both programs run on the CPU. The last exercise needs <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#cuda">CUDA</a>.</p>
+<h2 id="split-an-odd-dimension">Split an odd dimension</h2>
+<p>A dot product has 49 terms. Split it into two <a href="/docs/glossary/#shard">shards</a> of 24 and 25 ones. Each worker can compute part of the sum. Should each also add the bias?</p>
+<p>The final lines use a <a href="/docs/glossary/#jvp-and-vjp">vector–Jacobian product</a> to compute how sensitive the output is to each input in the left shard.</p>
+<p><code>work/split.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::ops
+<span class="tok-keyword">fn</span> <span class="tok-function">product</span>(<span class="tok-keyword">ref</span> x, <span class="tok-keyword">ref</span> w) { x %*% w }
+g := <span class="tok-function">trace</span>(product, <span class="tok-function">tensor_spec</span>(f32, <span class="tok-number">1</span>, <span class="tok-number">49</span>), <span class="tok-function">tensor_spec</span>(f32, <span class="tok-number">49</span>, <span class="tok-number">1</span>))
+op := ops.<span class="tok-function">register</span>(<span class="tok-string">"demo.product"</span>, g)
+left := ops.<span class="tok-function">shard_k</span>(op, <span class="tok-number">2</span>, <span class="tok-number">0</span>)
+right := ops.<span class="tok-function">shard_k</span>(op, <span class="tok-number">2</span>, <span class="tok-number">1</span>)
+a := <span class="tok-function">jit</span>(left, device = <span class="tok-string">"cpu"</span>)
+b := <span class="tok-function">jit</span>(right, device = <span class="tok-string">"cpu"</span>)
+p := <span class="tok-function">a</span>(<span class="tok-function">ones</span>([<span class="tok-number">1</span>, <span class="tok-number">24</span>], dtype = f32), <span class="tok-function">ones</span>([<span class="tok-number">24</span>, <span class="tok-number">1</span>], dtype = f32))
+q := <span class="tok-function">b</span>(<span class="tok-function">ones</span>([<span class="tok-number">1</span>, <span class="tok-number">25</span>], dtype = f32), <span class="tok-function">ones</span>([<span class="tok-number">25</span>, <span class="tok-number">1</span>], dtype = f32))
+bias := <span class="tok-function">ones</span>([<span class="tok-number">1</span>, <span class="tok-number">1</span>], dtype = f32)
+full := <span class="tok-function">jit</span>(g, device = <span class="tok-string">"cpu"</span>)
+reference := <span class="tok-function">full</span>(<span class="tok-function">ones</span>([<span class="tok-number">1</span>, <span class="tok-number">49</span>], dtype = f32), <span class="tok-function">ones</span>([<span class="tok-number">49</span>, <span class="tok-number">1</span>], dtype = f32))
+<span class="tok-function">assert_eq</span>(p + q, reference)
+<span class="tok-function">print</span>(p + q + bias)
+<span class="tok-function">print</span>((p + bias) + (q + bias))
+dx := <span class="tok-function">jit</span>(ops.<span class="tok-function">vjp</span>(left, <span class="tok-number">0</span>), device = <span class="tok-string">"cpu"</span>)
+grad := <span class="tok-function">dx</span>(<span class="tok-function">ones</span>([<span class="tok-number">1</span>, <span class="tok-number">24</span>], dtype = f32), <span class="tok-function">ones</span>([<span class="tok-number">24</span>, <span class="tok-number">1</span>], dtype = f32), bias)
+<span class="tok-function">assert_eq</span>(grad, <span class="tok-function">ones</span>([<span class="tok-number">1</span>, <span class="tok-number">24</span>], dtype = f32))
+<span class="tok-function">print</span>(grad.shape)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/split.airr</code></pre></figure><p>The first assertion compares the partial sum with a full-width call. The correct result is <code>[[50.0]]</code>. Adding the same bias on each worker gives <code>[[51.0]]</code>. Combine the two partial products first and apply any bias or activation to the combined result.</p>
+<p><code>ops.vjp(left, 0)</code> computes a vector-Jacobian product for the first input of the left shard. Here the last argument supplies the upstream derivative, a one. Each input multiplies a unit weight, so every derivative is one. Checking the values catches mistakes a shape check alone would miss. The last line prints <code>[1, 24]</code>.</p>
+<h2 id="differentiate-through-relu">Differentiate through ReLU</h2>
+<p>What happens to the gradient where the activation clamps a negative value to zero?</p>
+<p><code>work/gradcpu.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::ops
+
+<span class="tok-keyword">fn</span> <span class="tok-function">dense</span>(<span class="tok-keyword">ref</span> x, <span class="tok-keyword">ref</span> w, <span class="tok-keyword">ref</span> b) { <span class="tok-function">relu</span>(x %*% w + b) }
+
+g := <span class="tok-function">trace</span>(dense, <span class="tok-function">tensor_spec</span>(f32, <span class="tok-number">2</span>, <span class="tok-number">4</span>), <span class="tok-function">tensor_spec</span>(f32, <span class="tok-number">4</span>, <span class="tok-number">2</span>), <span class="tok-function">tensor_spec</span>(f32, <span class="tok-number">2</span>))
+op := ops.<span class="tok-function">register</span>(<span class="tok-string">"example.dense.v1"</span>, forward = g)
+forward := <span class="tok-function">jit</span>(op, device = <span class="tok-string">"cpu"</span>)
+dx := <span class="tok-function">jit</span>(ops.<span class="tok-function">vjp</span>(op, input = <span class="tok-number">0</span>), device = <span class="tok-string">"cpu"</span>)
+dw := <span class="tok-function">jit</span>(ops.<span class="tok-function">vjp</span>(op, input = <span class="tok-number">1</span>, saved = <span class="tok-keyword">true</span>), device = <span class="tok-string">"cpu"</span>)
+db := <span class="tok-function">jit</span>(ops.<span class="tok-function">vjp</span>(op, input = <span class="tok-number">2</span>, saved = <span class="tok-keyword">true</span>), device = <span class="tok-string">"cpu"</span>)
+push := <span class="tok-function">jit</span>(ops.<span class="tok-function">jvp</span>(op, input = <span class="tok-number">2</span>), device = <span class="tok-string">"cpu"</span>)
+
+x := <span class="tok-function">tensor</span>([[<span class="tok-number">1</span>, <span class="tok-number">2</span>, -<span class="tok-number">1</span>, <span class="tok-number">1</span>], [<span class="tok-number">2</span>, <span class="tok-number">0</span>, <span class="tok-number">1</span>, -<span class="tok-number">1</span>]], dtype = f32, device = <span class="tok-string">"cpu"</span>)
+w := <span class="tok-function">tensor</span>([[<span class="tok-number">1</span>, <span class="tok-number">0</span>], [<span class="tok-number">0</span>, <span class="tok-number">2</span>], [<span class="tok-number">4</span>, -<span class="tok-number">1</span>], [<span class="tok-number">1</span>, <span class="tok-number">1</span>]], dtype = f32, device = <span class="tok-string">"cpu"</span>)
+b := <span class="tok-function">tensor</span>([<span class="tok-number">1</span>, -<span class="tok-number">2</span>], dtype = f32, device = <span class="tok-string">"cpu"</span>)
+seed := <span class="tok-function">ones</span>([<span class="tok-number">2</span>, <span class="tok-number">2</span>], dtype = f32, device = <span class="tok-string">"cpu"</span>)
+v := <span class="tok-function">tensor</span>([<span class="tok-number">2</span>, <span class="tok-number">3</span>], dtype = f32, device = <span class="tok-string">"cpu"</span>)
+
+y := <span class="tok-function">forward</span>(x, w, b)
+gx := <span class="tok-function">dx</span>(x, w, b, seed)
+gw := <span class="tok-function">dw</span>(x, w, b, y, seed)
+gb := <span class="tok-function">db</span>(x, w, b, y, seed)
+dy := <span class="tok-function">push</span>(x, w, b, v)
+<span class="tok-function">print</span>(<span class="tok-function">to_cpu</span>(y))
+<span class="tok-function">print</span>(<span class="tok-function">to_cpu</span>(gx))
+<span class="tok-function">print</span>(<span class="tok-function">to_cpu</span>(gw))
+<span class="tok-function">print</span>(<span class="tok-function">to_cpu</span>(gb))
+<span class="tok-function">print</span>(<span class="tok-function">to_cpu</span>(dy))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/gradcpu.airr</code></pre></figure><table>
+<thead>
+<tr>
+<th>Printed value</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output</td>
+<td><code>[[0, 4], [6, 0]]</code></td>
+</tr>
+<tr>
+<td>Gradient of the inputs</td>
+<td><code>[[0, 2, -1, 1], [1, 0, 4, 1]]</code></td>
+</tr>
+<tr>
+<td>Gradient of the weights</td>
+<td><code>[[2, 1], [0, 2], [1, -1], [-1, 1]]</code></td>
+</tr>
+<tr>
+<td>Gradient of the bias</td>
+<td><code>[1, 1]</code></td>
+</tr>
+<tr>
+<td>Output change along bias direction <code>[2, 3]</code></td>
+<td><code>[[0, 3], [2, 0]]</code></td>
+</tr>
+</tbody>
+</table>
+<p>The all-ones seed asks how the sum of outputs changes. Each bias affects one active output. The two calls marked <code>saved = true</code> take the saved forward value <code>y</code> before the seed. The last call uses a Jacobian-vector product to push one direction forward.</p>
+<h2 id="compare-a-cuda-device">Compare a CUDA device</h2>
+<p>In a copy of <code>work/gradcpu.airr</code>, change every <code>&quot;cpu&quot;</code> to <code>&quot;cuda:0&quot;</code>. Keep <code>to_cpu</code> for inspection. In a copy of <code>work/split.airr</code>, make the same device change and add <code>device = &quot;cuda:0&quot;</code> to <strong>every</strong> <code>ones</code> call, including the reference and the gradient assertion. Save the copies under the names below.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native work/backward.airr
+airr check --offline --vc=native work/devsplit.airr</code></pre></figure><p>These checks can run on core. With CUDA ready, replace <code>check --offline --vc=native</code> with <code>run --offline</code>. Compare the five outputs and keep both shard assertions enabled.</p>
+<nav><a href="/docs/topics/data/">Which shop earned the most?</a> <a href="/docs/topics/json/">Is a missing key the same as JSON null?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

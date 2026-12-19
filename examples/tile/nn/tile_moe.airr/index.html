@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>tile/nn/tile_moe.airr · AirR examples</title>
+  <meta name="description" content="Read the source for examples/tile/nn/tile_moe.airr in the AirR example library.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="tile/nn/tile_moe.airr · AirR examples">
+  <meta property="og:description" content="Read the source for examples/tile/nn/tile_moe.airr in the AirR example library.">
+  <meta property="og:url" content="https://airr-lang.github.io/examples/tile/nn/tile_moe.airr/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="tile/nn/tile_moe.airr · AirR examples">
+  <meta name="twitter:description" content="Read the source for examples/tile/nn/tile_moe.airr in the AirR example library.">
+  <link rel="canonical" href="https://airr-lang.github.io/examples/tile/nn/tile_moe.airr/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"tile/nn/tile_moe.airr · AirR examples","url":"https://airr-lang.github.io/examples/tile/nn/tile_moe.airr/","description":"Read the source for examples/tile/nn/tile_moe.airr in the AirR example library.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>tile_moe.airr</h1><pre class="file-lines"><span class="code-row" id="L1"><a href="#L1">1</a><code><span class="tok-keyword">use</span> std::gpu::tile</code></span><span class="code-row" id="L2"><a href="#L2">2</a><code></code></span><span class="code-row" id="L3"><a href="#L3">3</a><code><span class="tok-comment"># Each row represents a route and each column an expert. Fill misses with -1.</span></code></span><span class="code-row" id="L4"><a href="#L4">4</a><code><span class="tok-comment"># Group by expert in one block. Align group starts to four and preserve input order within each group.</span></code></span><span class="code-row" id="L5"><a href="#L5">5</a><code>#[tile]</code></span><span class="code-row" id="L6"><a href="#L6">6</a><code><span class="tok-keyword">fn</span> <span class="tok-function">align</span>(<span class="tok-keyword">ref</span> ids, <span class="tok-keyword">mut</span> out) {</code></span><span class="code-row" id="L7"><a href="#L7">7</a><code>    expert := tile.<span class="tok-function">broadcast</span>(ids, axis = <span class="tok-number">0</span>)</code></span><span class="code-row" id="L8"><a href="#L8">8</a><code>    chosen := tile.<span class="tok-function">logical_and</span>(tile.<span class="tok-function">valid</span>(expert), expert == tile.<span class="tok-function">coord</span>(expert, axis = <span class="tok-number">1</span>))</code></span><span class="code-row" id="L9"><a href="#L9">9</a><code>    one := tile.<span class="tok-function">where</span>(chosen, <span class="tok-number">1</span>, <span class="tok-number">0</span>)</code></span><span class="code-row" id="L10"><a href="#L10">10</a><code>    count := tile.<span class="tok-function">sum</span>(one, axis = <span class="tok-number">0</span>, keepdims = <span class="tok-keyword">true</span>)</code></span><span class="code-row" id="L11"><a href="#L11">11</a><code>    padded := tile.<span class="tok-function">ceil</span>(count / <span class="tok-number">4</span>) * <span class="tok-number">4</span></code></span><span class="code-row" id="L12"><a href="#L12">12</a><code>    start := tile.<span class="tok-function">cumsum</span>(padded, axis = <span class="tok-number">1</span>) - padded</code></span><span class="code-row" id="L13"><a href="#L13">13</a><code>    slot := tile.<span class="tok-function">cumsum</span>(one, axis = <span class="tok-number">0</span>) - <span class="tok-number">1</span></code></span><span class="code-row" id="L14"><a href="#L14">14</a><code>    tile.<span class="tok-function">store</span>(<span class="tok-keyword">mut</span> out, tile.<span class="tok-function">where</span>(chosen, start + slot, -<span class="tok-number">1</span>))</code></span><span class="code-row" id="L15"><a href="#L15">15</a><code>}</code></span><span class="code-row" id="L16"><a href="#L16">16</a><code></code></span><span class="code-row" id="L17"><a href="#L17">17</a><code><span class="tok-comment"># Expert 1 is empty. Skip negative and out-of-range IDs.</span></code></span><span class="code-row" id="L18"><a href="#L18">18</a><code>ids := <span class="tok-function">tensor</span>([<span class="tok-number">2</span>,<span class="tok-number">0</span>,<span class="tok-number">2</span>,<span class="tok-number">4</span>,<span class="tok-number">0</span>,<span class="tok-number">2</span>,<span class="tok-number">2</span>,-<span class="tok-number">1</span>,<span class="tok-number">5</span>,<span class="tok-number">4</span>,<span class="tok-number">3</span>,<span class="tok-number">2</span>], dtype = f32)</code></span><span class="code-row" id="L19"><a href="#L19">19</a><code><span class="tok-function">print</span>(<span class="tok-function">launch</span>(align, ids, tile_shape = [<span class="tok-number">16</span>,<span class="tok-number">8</span>], out_shape = [<span class="tok-number">12</span>,<span class="tok-number">5</span>], device = <span class="tok-string">"cuda:0"</span>))</code></span></pre><nav></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

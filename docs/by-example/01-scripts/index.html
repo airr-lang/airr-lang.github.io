@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>01 · Turn four orders into a tested program · AirR</title>
+  <meta name="description" content="A buyer hands you 50 for three items at 12 each. What should the register return? Follow setup once, then save each listing under its filename.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="01 · Turn four orders into a tested program · AirR">
+  <meta property="og:description" content="A buyer hands you 50 for three items at 12 each. What should the register return? Follow setup once, then save each listing under its filename.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/01-scripts/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="01 · Turn four orders into a tested program · AirR">
+  <meta name="twitter:description" content="A buyer hands you 50 for three items at 12 each. What should the register return? Follow setup once, then save each listing under its filename.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/01-scripts/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"01 · Turn four orders into a tested program · AirR","url":"https://airr-lang.github.io/docs/by-example/01-scripts/","description":"A buyer hands you 50 for three items at 12 each. What should the register return? Follow setup once, then save each listing under its filename.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#count-units-before-charging">Count units before charging</a></aside><article><h1 id="01--turn-four-orders-into-a-tested-program">01 · Turn four orders into a tested program</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/02-median/">02 Median →</a></p>
+<p>A buyer hands you 50 for three items at 12 each. What should the register return? Follow <a href="/docs/#setup">setup</a> once, then save each listing under its filename.</p>
+<p><code>work/change.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">let</span> unit_price = <span class="tok-number">12</span>
+quantity := <span class="tok-number">3</span>
+paid := <span class="tok-number">50</span>
+paid = paid - quantity * unit_price
+<span class="tok-function">print</span>(paid)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run work/change.airr</code></pre></figure><p>You should see <code>14</code>. Change <code>quantity</code> to 4 and you should see <code>2</code>.</p>
+<p>In Rust, the running balance would begin with <code>let mut paid = 50;</code>. In AirR, <code>:=</code> creates a binding and <code>=</code> updates an existing one. <code>let</code> declares a read-only binding. Try <code>paid := paid - quantity * unit_price</code> on the fourth line. AirR rejects the duplicate declaration. Restore <code>=</code>. A misspelling such as <code>piad = 0</code> also fails because no binding has that name.</p>
+<h2 id="count-units-before-charging">Count units before charging</h2>
+<p>The four orders contain 3, 1, 2 and 3 items. Ignore orders smaller than two units. Use the same rule in a script, a test and an executable.</p>
+<p><code>work/sales.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">bill</span>(units: <span class="tok-type">i64</span>, price: <span class="tok-type">i64</span> = <span class="tok-number">12</span>) <span class="tok-keyword">raises</span> OverflowError -&gt; <span class="tok-type">i64</span> {
+    units * price
+}
+
+qty := vec![<span class="tok-number">3</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>]
+kept := qty.<span class="tok-function">into_iter</span>().<span class="tok-function">filter</span>(|n| n &gt;= <span class="tok-number">2</span>).<span class="tok-function">collect</span>()
+units := kept.<span class="tok-function">iter</span>().<span class="tok-function">fold</span>(<span class="tok-number">0</span>, |sum, n| sum + n)
+<span class="tok-function">print</span>(units)
+<span class="tok-function">print</span>(<span class="tok-function">bill</span>(price = <span class="tok-number">12</span>, units = units)?)
+
+#[<span class="tok-keyword">test</span>]
+<span class="tok-keyword">fn</span> <span class="tok-function">invoice</span>() {
+    <span class="tok-function">assert_eq</span>(units, <span class="tok-number">8</span>)
+    <span class="tok-function">assert_eq</span>(<span class="tok-function">bill</span>(<span class="tok-number">8</span>), <span class="tok-function">Ok</span>(<span class="tok-number">96</span>))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check work/sales.airr
+airr run work/sales.airr
+airr test work/sales.airr
+airr build work/sales.airr -o work/sales
+./work/sales</code></pre></figure><p>The check succeeds. The script and executable both print</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>8
+96</code></pre></figure><p>The test reports <code>test sales.invoice ... ok</code> and <code>1 passed</code>. The top-level binding <code>units</code> is visible to the test. On Windows, use <code>-o work/sales.exe</code> and run <code>.\work\sales.exe</code>.</p>
+<ul>
+<li><code>vec![3, 1, 2, 3]</code> also has a shorter spelling, <code>c(3, 1, 2, 3)</code>. Filtering yields three <strong>orders</strong> but the fold sums eight <strong>units</strong>.</li>
+<li><code>bill(8)</code> uses the default price. At the other call site, named arguments use <code>=</code> and can appear in the opposite order from the parameters.</li>
+<li>The multiplication can overflow. <code>raises OverflowError</code> makes that failure part of the return type. The script propagates it with <code>?</code> and the test checks the result directly.</li>
+</ul>
+<p>Change <code>&gt;= 2</code> to <code>&gt; 2</code>. The script now prints <code>6</code> and <code>72</code>. The test catches the missing two-unit order. Restore the inclusive threshold.</p>
+<p>You can put statements directly at file scope for a script. If you define <code>fn main</code>, move executable statements inside it. The next chapter keeps the same input but asks a question a sum cannot answer.</p>
+<nav><a href="/docs/">AirR by Example</a> <a href="/docs/by-example/02-median/">02 · What is the median after filtering?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

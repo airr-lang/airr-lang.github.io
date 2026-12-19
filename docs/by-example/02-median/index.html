@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>02 · What is the median after filtering? · AirR</title>
+  <meta name="description" content="An order qualifies if it has at least two units. Find the median quantity without rearranging the qualifying orders. Use the same four rows as in chapter 01.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="02 · What is the median after filtering? · AirR">
+  <meta property="og:description" content="An order qualifies if it has at least two units. Find the median quantity without rearranging the qualifying orders. Use the same four rows as in chapter 01.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/by-example/02-median/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="02 · What is the median after filtering? · AirR">
+  <meta name="twitter:description" content="An order qualifies if it has at least two units. Find the median quantity without rearranging the qualifying orders. Use the same four rows as in chapter 01.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/02-median/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"02 · What is the median after filtering? · AirR","url":"https://airr-lang.github.io/docs/by-example/02-median/","description":"An order qualifies if it has at least two units. Find the median quantity without rearranging the qualifying orders. Use the same four rows as in chapter 01.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#raise-the-threshold">Raise the threshold</a></aside><article><h1 id="02--what-is-the-median-after-filtering">02 · What is the median after filtering?</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/by-example/01-scripts/">← 01 Scripts</a> · <a href="/docs/by-example/03-borrows/">03 Borrowing →</a></p>
+<p>An order qualifies if it has at least two units. Find the median quantity without rearranging the qualifying orders. Use the same four rows as in chapter 01.</p>
+<p><code>work/median.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::python::statistics::median
+
+qty := vec![<span class="tok-number">3</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>]
+kept := qty.<span class="tok-function">into_iter</span>().<span class="tok-function">filter</span>(|n| n &gt;= <span class="tok-number">2</span>).<span class="tok-function">collect</span>()
+<span class="tok-function">print</span>(kept)
+<span class="tok-function">print</span>(<span class="tok-function">median</span>(kept)?)
+<span class="tok-function">print</span>(kept)</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/median.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>[3, 2, 3]
+3.0
+[3, 2, 3]</code></pre></figure><p>The middle element in input order is 2. The middle of the <em>sorted</em> values <code>[2, 3, 3]</code> is 3. Printing the vector twice checks that the original order survives.</p>
+<p>The Rust filter would be <code>qty.into_iter().filter(|n| *n &gt;= 2).collect::&lt;Vec&lt;_&gt;&gt;()</code>. AirR reads <code>n</code> directly in the comparison. The <a href="https://github.com/airr-lang/airr/blob/main/std/src/python/statistics.airr">median declaration</a> takes <code>ref data: Vec&lt;T&gt;</code>. Pass <code>kept</code> directly, much as you would pass <code>&amp;kept</code> in Rust. The call borrows the vector and returns <code>Result&lt;f64, String&gt;</code>. The <code>std::python</code> module ships with AirR and this example runs without Python.</p>
+<h2 id="raise-the-threshold">Raise the threshold</h2>
+<p>Change <code>n &gt;= 2</code> to <code>n &gt;= 4</code> and run again. You get <code>[]</code>, then a nonzero exit with <code>ResultError</code> and <code>statistics requires at least one value</code>. The <code>?</code> propagates the failure before the second print.</p>
+<p>If an empty batch is normal, handle the error at the call site.</p>
+<p><code>work/empty.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> std::python::statistics::median
+
+qty := vec![<span class="tok-number">3</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>]
+kept := qty.<span class="tok-function">into_iter</span>().<span class="tok-function">filter</span>(|n| n &gt;= <span class="tok-number">4</span>).<span class="tok-function">collect</span>()
+<span class="tok-keyword">match</span> <span class="tok-function">median</span>(kept) {
+    <span class="tok-function">Ok</span>(value) =&gt; println!(<span class="tok-string">"{value}"</span>),
+    <span class="tok-function">Err</span>(message) =&gt; println!(<span class="tok-string">"{message:?}"</span>),
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --offline work/empty.airr</code></pre></figure><p>This time the program prints <code>&quot;statistics requires at least one value&quot;</code> and exits successfully. The <code>:?</code> keeps the quotes. Both <code>println!</code> calls return <code>()</code>, so the arms agree even though they display different types.</p>
+<p><code>print(x)</code> returns <code>x</code>. To keep using it, end each arm with <code>()</code>, as in <code>{ print(value); () }</code>. This also works inside a default <code>no_panic</code> function where <code>println!</code> would require permission to panic.</p>
+<p>Change the threshold back to 2 for <code>3</code>. For an even-length batch, use <code>vec![3, 2]</code> and expect <code>2.5</code>. The numeric adapter requires finite floats or integers exactly representable as <code>f64</code>.</p>
+<nav><a href="/docs/by-example/01-scripts/">01 · Turn four orders into a tested program</a> <a href="/docs/by-example/03-borrows/">03 · Which name changes the original?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

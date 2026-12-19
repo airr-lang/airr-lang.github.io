@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "AirR Editor and Proof Guides",
+  "short_name": "AirR",
+  "description": "Write AirR code, verify proofs and inspect Rust in the browser.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f9fd",
+  "theme_color": "#1758bf",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Proof tutorials", "url": "/proofs/gate/" },
+    { "name": "Theorem finder", "url": "/theorems/" },
+    { "name": "Rust guide", "url": "/rust/" },
+    { "name": "Lean guide", "url": "/lean/" }
+  ]
+}

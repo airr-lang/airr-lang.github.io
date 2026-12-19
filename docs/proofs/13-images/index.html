@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>13 · When do images preserve set operations? · AirR</title>
+  <meta name="description" content="Section 5.5 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how a function moves sets between its domain and codomain.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="13 · When do images preserve set operations? · AirR">
+  <meta property="og:description" content="Section 5.5 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how a function moves sets between its domain and codomain.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/13-images/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="13 · When do images preserve set operations? · AirR">
+  <meta name="twitter:description" content="Section 5.5 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how a function moves sets between its domain and codomain.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/13-images/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"13 · When do images preserve set operations? · AirR","url":"https://airr-lang.github.io/docs/proofs/13-images/","description":"Section 5.5 of Daniel J. Velleman's How To Prove It with Lean (book license) asks how a function moves sets between its domain and codomain.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#image-and-inverse-image">Image and inverse image</a> <a href="#share-one-witness">Share one witness</a> <a href="#combine-two-witnesses">Combine two witnesses</a> <a href="#test-the-difference-law">Test the difference law</a></aside><article><h1 id="when-do-images-preserve-set-operations">13 · When do images preserve set operations?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#image-and-preimage">Glossary</a> · Review <a href="/docs/proofs/11-functions/">injectivity</a> and <a href="/docs/proofs/06-set-equality/">set equality</a>. All checks run offline. The optional query shows two existential goals inside a conjunction.</p>
+<p>Section 5.5 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap5.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) asks how a function moves sets between its domain and codomain.</p>
+<h2 id="image-and-inverse-image">Image and inverse image</h2>
+<p>To put b in the image of X, supply an input from X and show that its value is b. To put a in the inverse image of Y, just check its value. An inverse image makes sense even when the function has no inverse.</p>
+<p><code>work/image.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> image_def&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, X: Set&lt;A&gt;, b: B)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(b, <span class="tok-function">image</span>(f, X)) &lt;-&gt; exists |x: A| <span class="tok-function">member</span>(x, X) &amp;&amp; <span class="tok-function">f</span>(x) == b
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(h)
+    <span class="tok-keyword">exact</span>(h)
+    <span class="tok-keyword">intro</span>(pair)
+    <span class="tok-keyword">exact</span>(pair)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/image.airr</code></pre></figure><p><code>work/preimage.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> inverse_image_def&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, Y: Set&lt;B&gt;, a: A)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>(a, <span class="tok-function">inverse_image</span>(f, Y)) &lt;-&gt; <span class="tok-function">member</span>(<span class="tok-function">f</span>(a), Y)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(h)
+    <span class="tok-keyword">exact</span>(h)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">exact</span>(hit)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/preimage.airr</code></pre></figure><h2 id="share-one-witness">Share one witness</h2>
+<p>In Theorem 5.5.2(1), an input a in both W and X can serve as the witness for each image.</p>
+<p><code>work/imageInter.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_5_2_1&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, W: Set&lt;A&gt;, X: Set&lt;A&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">subset</span>(<span class="tok-function">image</span>(f, <span class="tok-function">inter</span>(W, X)), <span class="tok-function">inter</span>(<span class="tok-function">image</span>(f, W), <span class="tok-function">image</span>(f, X)))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(both)
+    <span class="tok-keyword">apply</span>(Exists::elim, both)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(hit)), And::<span class="tok-function">right</span>(hit)))
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">right</span>(And::<span class="tok-function">left</span>(hit)), And::<span class="tok-function">right</span>(hit)))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/imageInter.airr
+airr query goal work/imageInter.airr:6:5 --json</code></pre></figure><p>At line 6 you need a witness in W and a witness in X, both mapping to y. Eliminate <code>both</code> once. The left half of <code>hit</code> proves the two memberships. Its right half proves the same output equation for both witnesses.</p>
+<h2 id="combine-two-witnesses">Combine two witnesses</h2>
+<p>The reverse direction gives you two possibly different inputs b and c. Theorem 5.5.2(2) assumes injectivity, so once you know <code>f(b) == f(c)</code> you can move membership in X from c to b.</p>
+<p><code>work/imageEq.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_5_2_2&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, W: Set&lt;A&gt;, X: Set&lt;A&gt;)
+    <span class="tok-keyword">requires</span> injective: forall |u: A, v: A| <span class="tok-function">f</span>(u) == <span class="tok-function">f</span>(v) -&gt; u == v
+    <span class="tok-keyword">ensures</span> <span class="tok-function">image</span>(f, <span class="tok-function">inter</span>(W, X)) == <span class="tok-function">inter</span>(<span class="tok-function">image</span>(f, W), <span class="tok-function">image</span>(f, X))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(both)
+    <span class="tok-keyword">apply</span>(Exists::elim, both)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(hit)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(hit)), And::<span class="tok-function">right</span>(hit)))
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">right</span>(And::<span class="tok-function">left</span>(hit)), And::<span class="tok-function">right</span>(hit)))
+
+    <span class="tok-keyword">intro</span>(two)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">left</span>(two))
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(left)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">right</span>(two))
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(right)
+    fb: <span class="tok-function">f</span>(b) == y := And::<span class="tok-function">right</span>(left)
+    fc: <span class="tok-function">f</span>(c) == y := And::<span class="tok-function">right</span>(right)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, b)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(left))
+    bc: b == c := <span class="tok-function">injective</span>(b, c, Eq::<span class="tok-function">trans</span>(fb, Eq::<span class="tok-function">symm</span>(fc)))
+    <span class="tok-keyword">rw</span>(bc)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(right))
+    <span class="tok-keyword">exact</span>(fb)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/imageEq.airr</code></pre></figure><p>Try <code>Eq::trans(fb, fc)</code>. Both equations end at y. Reverse the second one with <code>Eq::symm(fc)</code> so the chain goes from f(b) to y to f(c).</p>
+<p>You can name the middle term with <code>Eq::trans(fb, b = y, Eq::symm(fc))</code>. For a goal of <code>f(b) == f(c)</code>, <code>apply(Eq::trans(b = y))</code> leaves two goals, <code>f(b) == y</code> and <code>y == f(c)</code>. If you already have <code>fb</code>, use <code>apply(Eq::trans, fb)</code> to leave only the second goal.</p>
+<h2 id="test-the-difference-law">Test the difference law</h2>
+<p>Take W = {0}, X = {1} and a constant function with value 7. The image of W minus X contains 7. Taking the two images first and subtracting gives the empty set. This counterexample rules out the unrestricted image equality in the section's project.</p>
+<p>With injectivity, any input b in X mapping to the same output as a must equal a. That contradicts <code>outside</code>. In the reverse direction, membership of c in X would put the output in the image of X, contradicting <code>missing</code> directly.</p>
+<p><code>work/imageDiff.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> imageDiff&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, W: Set&lt;A&gt;, X: Set&lt;A&gt;)
+    <span class="tok-keyword">requires</span> injective: forall |u: A, v: A| <span class="tok-function">f</span>(u) == <span class="tok-function">f</span>(v) -&gt; u == v
+    <span class="tok-keyword">ensures</span> <span class="tok-function">image</span>(f, <span class="tok-function">diff</span>(W, X)) == <span class="tok-function">diff</span>(<span class="tok-function">image</span>(f, W), <span class="tok-function">image</span>(f, X))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(left)
+    <span class="tok-keyword">apply</span>(Exists::elim, left)
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">intro</span>(hit)
+    fa: <span class="tok-function">f</span>(a) == y := And::<span class="tok-function">right</span>(hit)
+    outside: !<span class="tok-function">member</span>(a, X) := And::<span class="tok-function">right</span>(And::<span class="tok-function">left</span>(hit))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, a)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(And::<span class="tok-function">left</span>(And::<span class="tok-function">left</span>(hit)), fa))
+    <span class="tok-keyword">intro</span>(inside)
+    <span class="tok-keyword">apply</span>(Exists::elim, inside)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(other)
+    fb: <span class="tok-function">f</span>(b) == y := And::<span class="tok-function">right</span>(other)
+    same: a == b := <span class="tok-function">injective</span>(a, b, Eq::<span class="tok-function">trans</span>(fa, Eq::<span class="tok-function">symm</span>(fb)))
+    <span class="tok-keyword">apply</span>(outside)
+    <span class="tok-keyword">rw</span>(same)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(other))
+
+    <span class="tok-keyword">intro</span>(right)
+    <span class="tok-keyword">apply</span>(Exists::elim, And::<span class="tok-function">left</span>(right))
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(w)
+    fc: <span class="tok-function">f</span>(c) == y := And::<span class="tok-function">right</span>(w)
+    missing: !<span class="tok-function">member</span>(y, <span class="tok-function">image</span>(f, X)) := And::<span class="tok-function">right</span>(right)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, c)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">left</span>(w))
+    <span class="tok-keyword">intro</span>(in_x)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">missing</span>(Exists::<span class="tok-keyword">intro</span>(c, And::<span class="tok-keyword">intro</span>(in_x, fc))))
+    <span class="tok-keyword">exact</span>(fc)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/imageDiff.airr</code></pre></figure><p>Both image equalities use set extensionality, which accounts for <code>Quot.sound</code> and <code>propext</code>.</p>
+<p>For inverse images, both sides reduce to the same condition on a, namely <code>member(f(a), Y) &amp;&amp; !member(f(a), Z)</code>. Reflexivity suffices. Try removing the injectivity premise from the previous file and find the step that has no counterpart here.</p>
+<p><code>work/preDiff.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> preimageDiff&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, Y: Set&lt;B&gt;, Z: Set&lt;B&gt;)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">inverse_image</span>(f, <span class="tok-function">diff</span>(Y, Z)) == <span class="tok-function">diff</span>(<span class="tok-function">inverse_image</span>(f, Y), <span class="tok-function">inverse_image</span>(f, Z))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(<span class="tok-function">inverse_image</span>(f, <span class="tok-function">diff</span>(Y, Z))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/preDiff.airr</code></pre></figure><p>Next, <a href="/docs/proofs/14-function-witnesses/">give a function as a witness</a>.</p>
+<nav><a href="/docs/proofs/12-inverses/">12 · When does a function undo another?</a> <a href="/docs/proofs/14-function-witnesses/">14 · How do I give a function as a witness?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

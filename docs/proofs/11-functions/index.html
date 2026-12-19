@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>11 · How do functions compose? · AirR</title>
+  <meta name="description" content="Suppose f maps each ticket to a seat and g maps each seat to a section. Two tickets can reach the same section by way of different seats. What would let us work backwards and…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="11 · How do functions compose? · AirR">
+  <meta property="og:description" content="Suppose f maps each ticket to a seat and g maps each seat to a section. Two tickets can reach the same section by way of different seats. What would let us work backwards and…">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/proofs/11-functions/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="11 · How do functions compose? · AirR">
+  <meta name="twitter:description" content="Suppose f maps each ticket to a seat and g maps each seat to a section. Two tickets can reach the same section by way of different seats. What would let us work backwards and…">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/11-functions/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"11 · How do functions compose? · AirR","url":"https://airr-lang.github.io/docs/proofs/11-functions/","description":"Suppose f maps each ticket to a seat and g maps each seat to a section. Two tickets can reach the same section by way of different seats. What would let us work backwards and…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-the-graph">Read the graph</a> <a href="#turn-pointwise-agreement-into-equality">Turn pointwise agreement into equality</a> <a href="#compose-functions-and-graphs">Compose functions and graphs</a> <a href="#cancel-two-injective-functions">Cancel two injective functions</a> <a href="#find-a-preimage-twice">Find a preimage twice</a></aside><article><h1 id="how-do-functions-compose">11 · How do functions compose?</h1>
+<p><a href="/docs/#setup">Core setup</a> · <a href="/docs/glossary/#bijection">Glossary</a> · Review <a href="/docs/proofs/08-relations/">ordered pairs</a>. All checks run offline. Install query to inspect the goals.</p>
+<p>Suppose f maps each ticket to a seat and g maps each seat to a section. Two tickets can reach the same section by way of different seats. What would let us work backwards and show that the tickets are the same?</p>
+<p>Sections 5.1 and 5.2 of Daniel J. Velleman's <a href="https://djvelleman.github.io/HTPIwL/Chap5.html">How To Prove It with Lean</a> (<a href="https://djvelleman.github.io/HTPIwL/#license">book license</a>) study functions through their graphs and through what they do to inputs.</p>
+<h2 id="read-the-graph">Read the graph</h2>
+<p>For <code>f: fn(A) -&gt; B</code>, the graph has type <code>Set&lt;(A, B)&gt;</code>. A pair belongs to it exactly when the second coordinate is the output for the first.</p>
+<p><code>work/graph.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> graph_def&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, a: A, b: B)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">member</span>((a, b), <span class="tok-function">graph</span>(f)) &lt;-&gt; <span class="tok-function">f</span>(a) == b
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(pair)
+    <span class="tok-keyword">exact</span>(pair)
+    <span class="tok-keyword">intro</span>(value)
+    <span class="tok-keyword">exact</span>(value)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/graph.airr</code></pre></figure><p>Both directions use the same evidence. The checker reduces membership in the graph to an equality.</p>
+<p>Each input has exactly one output. Supply f(a) as the witness. If c is another output, the edge gives <code>f(a) == c</code>. Reverse it to match the uniqueness goal.</p>
+<p><code>work/graphUnique.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> graphUnique&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B)
+    <span class="tok-keyword">ensures</span> forall |a: A| exists |b: B| <span class="tok-function">member</span>((a, b), <span class="tok-function">graph</span>(f)) &amp;&amp;
+        forall |c: B| <span class="tok-function">member</span>((a, c), <span class="tok-function">graph</span>(f)) -&gt; c == b
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(a)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">f</span>(a))
+    <span class="tok-keyword">apply</span>(And::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(<span class="tok-function">f</span>(a)))
+    <span class="tok-keyword">intro</span>(c)
+    <span class="tok-keyword">intro</span>(edge)
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">symm</span>(edge))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/graphUnique.airr</code></pre></figure><h2 id="turn-pointwise-agreement-into-equality">Turn pointwise agreement into equality</h2>
+<p>In Theorem 5.1.4 we know how to prove an equality for <em>each</em> input. To prove equality of the functions, apply function extensionality, then introduce one arbitrary input.</p>
+<p><code>work/pointwise.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_1_4&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(A) -&gt; B)
+    <span class="tok-keyword">ensures</span> (forall |a: A| <span class="tok-function">f</span>(a) == <span class="tok-function">g</span>(a)) -&gt; f == g
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(agree)
+    <span class="tok-keyword">apply</span>(funext)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">agree</span>(x))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/pointwise.airr</code></pre></figure><p>Try replacing the last three steps with <code>exact(agree)</code>. The checker expects <code>f == g</code>, while <code>agree</code> still takes an argument. Restore <code>apply(funext)</code> and the two steps that prove its premise. The report lists <code>Quot.sound</code> through <code>funext</code>.</p>
+<h2 id="compose-functions-and-graphs">Compose functions and graphs</h2>
+<p>For Theorem 5.1.5 the book asks for some function with the composite graph. Here we verify the particular choice <code>comp(g, f)</code> directly. The same spelling <code>comp</code> works for functions and for sets of pairs. In either case f comes first in the calculation.</p>
+<p><code>work/graphComp.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> graphComp&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>, C: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; C)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">graph</span>(<span class="tok-function">comp</span>(g, f)) == <span class="tok-function">comp</span>(<span class="tok-function">graph</span>(g), <span class="tok-function">graph</span>(f))
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">apply</span>(Set::ext)
+    <span class="tok-keyword">intro</span>(p)
+    <span class="tok-keyword">apply</span>(Iff::<span class="tok-keyword">intro</span>)
+    <span class="tok-keyword">intro</span>(<span class="tok-keyword">result</span>)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">f</span>(p.<span class="tok-number">0</span>))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(Eq::<span class="tok-function">refl</span>(<span class="tok-function">f</span>(p.<span class="tok-number">0</span>)), <span class="tok-keyword">result</span>))
+    <span class="tok-keyword">intro</span>(path)
+    <span class="tok-keyword">apply</span>(Exists::elim, path)
+    <span class="tok-keyword">intro</span>(b)
+    <span class="tok-keyword">intro</span>(edges)
+    <span class="tok-keyword">rw</span>(And::<span class="tok-function">left</span>(edges))
+    <span class="tok-keyword">exact</span>(And::<span class="tok-function">right</span>(edges))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/graphComp.airr</code></pre></figure><p>On the way out, choose f(p.0) as the middle coordinate. On the way back, <code>edges</code> gives <code>f(p.0) == b</code> and <code>g(b) == p.1</code>. Rewriting by the first equality makes the second one fit. The report lists <code>Quot.sound</code> and <code>propext</code> through set extensionality.</p>
+<p>Recall <a href="/docs/proofs/08-relations/">associativity for relations</a>. Both ways to compose three functions compute the very same expression <code>h(g(f(x)))</code>. Use reflexivity.</p>
+<p><code>work/fnAssoc.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> fnAssoc&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>, C: <span class="tok-type">Type</span>, D: <span class="tok-type">Type</span>&gt;(
+    f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; C, h: <span class="tok-keyword">fn</span>(C) -&gt; D)
+    <span class="tok-keyword">ensures</span> <span class="tok-function">comp</span>(h, <span class="tok-function">comp</span>(g, f)) == <span class="tok-function">comp</span>(<span class="tok-function">comp</span>(h, g), f)
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">refl</span>(<span class="tok-function">comp</span>(h, <span class="tok-function">comp</span>(g, f))))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/fnAssoc.airr</code></pre></figure><h2 id="cancel-two-injective-functions">Cancel two injective functions</h2>
+<p>A function is injective if equal outputs force equal inputs. In Theorem 5.2.5(1), work from the outer function g back to the inner function f.</p>
+<p><code>work/injective.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_2_5_1&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>, C: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; C)
+    <span class="tok-keyword">ensures</span> (forall |a: A, b: A| <span class="tok-function">f</span>(a) == <span class="tok-function">f</span>(b) -&gt; a == b) -&gt;
+        (forall |u: B, v: B| <span class="tok-function">g</span>(u) == <span class="tok-function">g</span>(v) -&gt; u == v) -&gt;
+            forall |x: A, y: A| <span class="tok-function">g</span>(<span class="tok-function">f</span>(x)) == <span class="tok-function">g</span>(<span class="tok-function">f</span>(y)) -&gt; x == y
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(first)
+    <span class="tok-keyword">intro</span>(second)
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(same)
+    mid: <span class="tok-function">f</span>(x) == <span class="tok-function">f</span>(y) := <span class="tok-function">second</span>(<span class="tok-function">f</span>(x), <span class="tok-function">f</span>(y), same)
+    <span class="tok-keyword">exact</span>(<span class="tok-function">first</span>(x, y, mid))
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/injective.airr
+airr query goal work/injective.airr:11:5 --json</code></pre></figure><p>At the query position the goal is <code>x == y</code>. We have <code>same: g(f(x)) == g(f(y))</code>. The inputs to g are seats, so pass <code>f(x)</code> and <code>f(y)</code> to <code>second</code>. The result <code>mid</code> is exactly the equality <code>first</code> needs.</p>
+<h2 id="find-a-preimage-twice">Find a preimage twice</h2>
+<p>A function is surjective if each output has at least one input. For Theorem 5.2.5(2), pick a section z. Use surjectivity of g to get a seat y in that section. Then use surjectivity of f to find a ticket x for that seat.</p>
+<p><code>work/surjective.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_2_5_2&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>, C: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; C)
+    <span class="tok-keyword">ensures</span> (forall |b: B| exists |a: A| <span class="tok-function">f</span>(a) == b) -&gt;
+        (forall |c: C| exists |b: B| <span class="tok-function">g</span>(b) == c) -&gt;
+            forall |z: C| exists |x: A| <span class="tok-function">g</span>(<span class="tok-function">f</span>(x)) == z
+<span class="tok-keyword">by</span> {
+    <span class="tok-keyword">intro</span>(first)
+    <span class="tok-keyword">intro</span>(second)
+    <span class="tok-keyword">intro</span>(z)
+    <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">second</span>(z))
+    <span class="tok-keyword">intro</span>(y)
+    <span class="tok-keyword">intro</span>(hy)
+    <span class="tok-keyword">apply</span>(Exists::elim, <span class="tok-function">first</span>(y))
+    <span class="tok-keyword">intro</span>(x)
+    <span class="tok-keyword">intro</span>(hx)
+    <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, x)
+    <span class="tok-keyword">rw</span>(hx)
+    <span class="tok-keyword">exact</span>(hy)
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/surjective.airr
+airr query goal work/surjective.airr:15:5 --json</code></pre></figure><p>At line 15 the goal is <code>exists |x: A| g(f(x)) == z</code>. The local x has type A. Try using y instead. It has type B, so it cannot serve as this witness. With x back in place, rewriting by <code>hx</code> leaves <code>g(y) == z</code>.</p>
+<p>Next, <a href="/docs/proofs/12-inverses/">use an inverse to recover an input</a>.</p>
+<nav><a href="/docs/proofs/10-partitions/">10 · Why do equivalence classes form a partition?</a> <a href="/docs/proofs/12-inverses/">12 · When does a function undo another?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

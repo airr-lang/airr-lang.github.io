@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Chemistry · Which coefficients balance the equation? · AirR</title>
+  <meta name="description" content="Write the equation for water as h H₂ + o O₂ → w H₂O. The lowercase letters are coefficients. They count molecules of hydrogen, oxygen and water. The small subscript in H₂…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Chemistry · Which coefficients balance the equation? · AirR">
+  <meta property="og:description" content="Write the equation for water as h H₂ + o O₂ → w H₂O. The lowercase letters are coefficients. They count molecules of hydrogen, oxygen and water. The small subscript in H₂…">
+  <meta property="og:url" content="https://airr-lang.github.io/use-cases/chemistry/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Chemistry · Which coefficients balance the equation? · AirR">
+  <meta name="twitter:description" content="Write the equation for water as h H₂ + o O₂ → w H₂O. The lowercase letters are coefficients. They count molecules of hydrogen, oxygen and water. The small subscript in H₂…">
+  <link rel="canonical" href="https://airr-lang.github.io/use-cases/chemistry/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Chemistry · Which coefficients balance the equation? · AirR","url":"https://airr-lang.github.io/use-cases/chemistry/","description":"Write the equation for water as h H₂ + o O₂ → w H₂O. The lowercase letters are coefficients. They count molecules of hydrogen, oxygen and water. The small subscript in H₂…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#which-atom-went-missing">Which atom went missing?</a> <a href="#can-one-rule-describe-every-solution">Can one rule describe every solution?</a> <a href="#why-is-the-smallest-positive-solution-2-1-2">Why is the smallest positive solution 2, 1, 2?</a> <a href="#would-checking-hydrogen-alone-work">Would checking hydrogen alone work?</a></aside><article><h1 id="chemistry--which-coefficients-balance-the-equation">Chemistry · Which coefficients balance the equation?</h1>
+<p><a href="/use-cases/">Use cases</a> · <a href="/use-cases/#setup">Core setup</a> · <a href="/use-cases/#reading-airr">Reading AirR</a></p>
+<p>Write the equation for water as <code>h H₂ + o O₂ → w H₂O</code>. The lowercase letters are <em>coefficients</em>. They count molecules of hydrogen, oxygen and water. The small subscript in <code>H₂</code> counts atoms in one molecule. So <code>3 H₂</code> means three molecules containing six hydrogen atoms in all.</p>
+<h2 id="which-atom-went-missing">Which atom went missing?</h2>
+<table>
+<thead>
+<tr>
+<th>Coefficients <code>(h, o, w)</code></th>
+<th>Hydrogen atoms, left and right</th>
+<th>Oxygen atoms, left and right</th>
+<th>Balanced?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(1, 1, 1)</code></td>
+<td>2 and 2</td>
+<td>2 and 1</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>(1, 1, 2)</code></td>
+<td>2 and 4</td>
+<td>2 and 2</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>(2, 1, 2)</code></td>
+<td>4 and 4</td>
+<td>2 and 2</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>(4, 2, 4)</code></td>
+<td>8 and 8</td>
+<td>4 and 4</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Fixing oxygen in the second row disturbed hydrogen. We need both equalities at once.</p>
+<h2 id="can-one-rule-describe-every-solution">Can one rule describe every solution?</h2>
+<p>Read <code>-&gt; bool</code> as a yes-or-no answer. The function returns <code>true</code> when both atom counts match. In the body, <code>==</code> tests equality and <code>&amp;&amp;</code> means both tests must pass.</p>
+<p>The <code>requires</code> lines allow each coefficient to range from 1 to 1,000. In an <code>ensures</code> line, read <code>A implies B</code> as “if A holds, B must hold.” For example, <code>result implies h == w</code> says that whenever the function accepts a row, its hydrogen and water coefficients must agree. To prove the rule works in both directions we need a second implication.</p>
+<p><code>work/chemistry.airr</code></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">balanced</span>(h: <span class="tok-type">i64</span>, o: <span class="tok-type">i64</span>, w: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">bool</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">1</span> &lt;= h &amp;&amp; h &lt;= <span class="tok-number">1000</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">1</span> &lt;= o &amp;&amp; o &lt;= <span class="tok-number">1000</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">1</span> &lt;= w &amp;&amp; w &lt;= <span class="tok-number">1000</span>
+    <span class="tok-comment">// Every accepted row must have the right proportions.</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> <span class="tok-keyword">implies</span> h == w &amp;&amp; w == <span class="tok-number">2</span> * o
+    <span class="tok-comment">// Every allowed row with those proportions must pass.</span>
+    <span class="tok-keyword">ensures</span> (h == w &amp;&amp; w == <span class="tok-number">2</span> * o) <span class="tok-keyword">implies</span> <span class="tok-keyword">result</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> <span class="tok-keyword">implies</span> h &gt;= <span class="tok-number">2</span> &amp;&amp; w &gt;= <span class="tok-number">2</span>
+{
+    <span class="tok-comment">// Compare hydrogen atoms first, then oxygen atoms.</span>
+    <span class="tok-number">2</span> * h == <span class="tok-number">2</span> * w &amp;&amp; <span class="tok-number">2</span> * o == w
+}
+
+<span class="tok-function">print</span>(<span class="tok-function">balanced</span>(<span class="tok-number">1</span>, <span class="tok-number">1</span>, <span class="tok-number">1</span>))
+<span class="tok-function">print</span>(<span class="tok-function">balanced</span>(<span class="tok-number">1</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>))
+<span class="tok-function">print</span>(<span class="tok-function">balanced</span>(<span class="tok-number">2</span>, <span class="tok-number">1</span>, <span class="tok-number">2</span>))
+<span class="tok-function">print</span>(<span class="tok-function">balanced</span>(<span class="tok-number">4</span>, <span class="tok-number">2</span>, <span class="tok-number">4</span>))</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --vc=native --vc-report work/chemistry.airr
+airr run --offline work/chemistry.airr</code></pre></figure><figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>false
+false
+true
+true</code></pre></figure><p>Read the first two promises in opposite directions.</p>
+<ol>
+<li>If the function accepts, equal hydrogen counts give <code>h = w</code> and equal oxygen counts give <code>w = 2o</code>. Every accepted triple has the form <code>(2o, o, 2o)</code>.</li>
+<li>If the triple has that form, the function must accept it. This rules out a checker that rejects everything.</li>
+</ol>
+<h2 id="why-is-the-smallest-positive-solution-2-1-2">Why is the smallest positive solution 2, 1, 2?</h2>
+<p>The input requires at least one oxygen molecule. The final promise gives lower bounds of two for hydrogen and water. The third row reaches all three bounds together. The fourth row shows why balance alone leaves a choice of scale.</p>
+<h2 id="would-checking-hydrogen-alone-work">Would checking hydrogen alone work?</h2>
+<p>Remove <code>&amp;&amp; 2 * o == w</code> from the body and rerun the check. The first row now passes the function even though an oxygen atom is missing on the right. AirR rejects the first implication. Restore the oxygen count.</p>
+<p>The proof checks conservation for the given molecular formulas. It does not predict whether a reaction occurs.</p>
+<nav><a href="/use-cases/biology/">Biology · Did the observer see no birds or stay home?</a> <a href="/use-cases/cryptography/">Cryptography · Where did the field boundary go?</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>
