@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="referrer" content="strict-origin">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"basics/strict-numbers.airr · AirR examples","url":"https://airr-lang.github.io/examples/basics/strict-numbers.airr/","description":"Read the source for examples/basics/strict-numbers.airr in the AirR example library.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-CBVC0-XI.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-Dj9poYA5.css">
+  <script type="module" crossorigin src="/assets/index-rIwAxg26.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-XcGisKTC.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>strict-numbers.airr</h1><pre class="file-lines"><span class="code-row" id="L1"><a href="#L1">1</a><code><span class="tok-comment"># Converting 2^53 + 1 to f64 rounds the value.</span></code></span><span class="code-row" id="L2"><a href="#L2">2</a><code>n := <span class="tok-number">9007199254740993</span></code></span><span class="code-row" id="L3"><a href="#L3">3</a><code>f := <span class="tok-number">9007199254740992.0</span></code></span><span class="code-row" id="L4"><a href="#L4">4</a><code><span class="tok-function">print</span>(n == <span class="tok-function">as_i64</span>(f))</code></span><span class="code-row" id="L5"><a href="#L5">5</a><code><span class="tok-function">print</span>(n &gt; <span class="tok-function">as_i64</span>(f))</code></span><span class="code-row" id="L6"><a href="#L6">6</a><code><span class="tok-function">print</span>(<span class="tok-function">as_i64</span>(f) &lt; n)</code></span><span class="code-row" id="L7"><a href="#L7">7</a><code><span class="tok-function">print</span>(-n &lt; -<span class="tok-function">as_i64</span>(f))</code></span><span class="code-row" id="L8"><a href="#L8">8</a><code><span class="tok-function">print</span>(<span class="tok-function">as_f64</span>(n) == f)</code></span><span class="code-row" id="L9"><a href="#L9">9</a><code><span class="tok-function">print</span>(n / <span class="tok-number">3</span> == <span class="tok-number">3002399751580331</span>)</code></span></pre><nav></nav></article></main></div>
