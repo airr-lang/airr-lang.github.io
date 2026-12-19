@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 80" font-family="Arial, 'Liberation Sans', sans-serif" font-size="15" text-anchor="middle">
+  <title>AirR contract verification</title>
+  <view id="wide" viewBox="0 0 864 80"/>
+  <view id="zh" viewBox="0 0 864 80"/>
+  <view id="compact" viewBox="0 100 320 256"/>
+  <view id="zh-compact" viewBox="0 100 320 256"/>
+  <style>
+    #zh:target ~ g, #zh-compact:target ~ g { --en: none; --zh: inline }
+    .en { display: var(--en, inline) }
+    .zh { display: var(--zh, none) }
+    .compact { display: none }
+    #compact:target ~ .compact, #zh-compact:target ~ .compact { display: inline }
+    #compact:target ~ .wide, #zh-compact:target ~ .wide { display: none }
+    .human { color: #2563eb; fill: #1e3a8a; --box: #eff6ff }
+    .agent { color: #7c3aed; fill: #4c1d95; --box: #f5f3ff }
+    .airr { color: #059669; fill: #064e3b; --box: #ecfdf5 }
+    .rust { color: #ea580c; fill: #7c2d12; --box: #fff7ed }
+    .node { fill: var(--box); stroke: currentColor; stroke-width: 2 }
+    .arrow { fill: none; stroke: #1f2240; stroke-width: 2; marker-end: url(#tip) }
+    .label { fill: #1f2240; font-size: 14px }
+    .label rect { fill: none; stroke: #1f2240 }
+    .role { font-weight: bold }
+  </style>
+  <defs>
+    <marker id="tip" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 9 5 0 10Z" fill="#1f2240"/>
+    </marker>
+    <text id="human" class="role"><tspan class="en">Human</tspan><tspan class="zh">人类</tspan></text>
+    <text id="define"><tspan class="en">Define the contract</tspan><tspan class="zh">定义契约</tspan></text>
+    <text id="agent" class="role"><tspan class="en">Agent</tspan><tspan class="zh">智能体</tspan></text>
+    <text id="airr" class="role">AirR</text>
+    <text id="check"><tspan class="en">Check the contract</tspan><tspan class="zh">检查契约</tspan></text>
+    <text id="rust" class="role"><tspan class="en">Rust compiler</tspan><tspan class="zh">Rust 编译器</tspan></text>
+    <text id="build"><tspan class="en">Build native code</tspan><tspan class="zh">生成原生代码</tspan></text>
+    <text id="retry"><tspan class="en">Unproved goal</tspan><tspan class="zh">目标未证明</tspan></text>
+    <text id="verified"><tspan class="en">Verified</tspan><tspan class="zh">验证通过</tspan></text>
+    <rect id="box" class="node" x="-72" y="-28" width="144" height="56" rx="4"/>
+    <rect id="row" class="node" x="4" y="-18" width="312" height="36" rx="4"/>
+  </defs>
+
+  <g class="wide">
+    <g class="human" transform="translate(76 40)">
+      <use href="#box"/>
+      <use href="#human" y="-4"/>
+      <use href="#define" y="15"/>
+    </g>
+    <g class="agent" transform="translate(252 40)">
+      <rect class="node" x="-72" y="-36" width="144" height="72" rx="4"/>
+      <use href="#agent" y="-13" class="en"/>
+      <text class="en"><tspan x="0" y="5">Write the</tspan><tspan x="0" y="22">function body</tspan></text>
+      <use href="#agent" y="-4" class="zh"/>
+      <text class="zh" y="15">编写函数体</text>
+    </g>
+    <g class="airr" transform="translate(546 40)">
+      <use href="#box"/>
+      <use href="#airr" y="-4"/>
+      <use href="#check" y="15"/>
+    </g>
+    <g class="rust" transform="translate(788 40)">
+      <use href="#box"/>
+      <use href="#rust" y="-4"/>
+      <use href="#build" y="15"/>
+    </g>
+    <path class="arrow" d="M149 40H175"/>
+    <path class="arrow" d="M325 28H469"/>
+    <path class="arrow" d="M473 53H459M349 53H329"/>
+    <path class="arrow" d="M619 40H631M697 40H711"/>
+    <g class="label">
+      <rect x="349" y="41" width="110" height="24" rx="6"/>
+      <use href="#retry" x="404" y="58"/>
+      <rect x="631" y="28" width="66" height="24" rx="6"/>
+      <use href="#verified" x="664" y="45"/>
+    </g>
+  </g>
+
+  <g class="compact" transform="translate(0 100)">
+    <g class="human" transform="translate(0 22)">
+      <use href="#row"/>
+      <use href="#human" x="64" y="5"/>
+      <use href="#define" x="214" y="5"/>
+    </g>
+    <g class="agent" transform="translate(0 84)">
+      <use href="#row"/>
+      <use href="#agent" x="64" y="5"/>
+      <text x="214" y="5"><tspan class="en">Write the function body</tspan><tspan class="zh">编写函数体</tspan></text>
+    </g>
+    <g class="airr" transform="translate(0 168)">
+      <use href="#row"/>
+      <use href="#airr" x="64" y="5"/>
+      <use href="#check" x="214" y="5"/>
+    </g>
+    <g class="rust" transform="translate(0 234)">
+      <use href="#row"/>
+      <use href="#rust" x="64" y="5"/>
+      <use href="#build" x="214" y="5"/>
+    </g>
+    <path class="arrow" d="M160 41V61"/>
+    <path class="arrow" d="M90 103V145"/>
+    <path class="arrow" d="M230 149V138M230 116V106"/>
+    <path class="arrow" d="M160 187V211"/>
+    <g class="label">
+      <rect x="175" y="116" width="110" height="22" rx="6"/>
+      <use href="#retry" x="230" y="132"/>
+      <use href="#verified" x="204" y="206"/>
+    </g>
+  </g>
+</svg>

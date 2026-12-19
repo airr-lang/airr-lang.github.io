@@ -32,11 +32,15 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"新时代的数学证明与编程——Lean 4 和 AirR · AirR","url":"https://airr-lang.github.io/zh/intro/","description":"数学圈有人会说：顶尖的数学家提出猜想，一流的数学家证明猜想，二流的数学家解决习题。","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"zh-Hans","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-rIwAxg26.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-XcGisKTC.css">
+  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/docs/">教程</a> <a href="/lean/">Lean 指南</a> <a href="/privacy/">隐私</a></nav><aside><a href="#one-plus-one">证明 1 + 1 = 2</a> <a href="#telephone">像传话一样的证明</a> <a href="#mistakes">证明错了会怎样</a> <a href="#lean">Lean 4 的双重身份：既是证明器，也是编程语言</a> <a href="#teacher">当数学老师：检查证明对不对</a> <a href="#assistant">当计算小助手：自动帮忙证明</a> <a href="#programs">当编程语言：写程序、算结果</a> <a href="#inspector">当检查员：验证程序的正确性</a> <a href="#mathlib">当一座数学图书馆 Mathlib</a> <a href="#proof-directed">从面向对象、函数式，到全新的“证明导向（Proof-Directed）”编程</a> <a href="#last-seat">第一步：人先定需求，这个产品到底需要实现什么功能？</a> <a href="#first-draft">第二步：智能体第一次交卷，不小心埋了个雷</a> <a href="#fix">第三步：智能体修正代码，唯有满足证明才能编译</a> <a href="#hardware">不止于业务防呆：站在 Lean 4 与异构算力的肩膀上</a> <a href="#next">结语：去亲手体验一下未来的编程方式吧</a></aside><article><h1 id="新时代的数学证明与编程lean-4-和-airr">新时代的数学证明与编程——Lean 4 和 AirR</h1>
+<picture class="intro-diagram">
+    <source media="(max-width: 679px), (min-width: 1000px) and (max-width: 1199px)" srcset="/intro.svg#zh-compact" width="320" height="256">
+    <img src="/intro.svg#zh" alt="人类定义契约，智能体编写函数体。AirR 将未证明的目标反馈给智能体。验证通过后，Rust 编译器生成原生代码。" width="864" height="80">
+  </picture>
 <p>数学圈有人会说：顶尖的数学家提出猜想，一流的数学家证明猜想，二流的数学家解决习题。</p>
 <p>猜想是什么？</p>
 <p>证明是什么？</p>
@@ -132,6 +136,10 @@ The left-hand side 1 + 3 is not definitionally equal to the right-hand side 2
 </ul>
 <p>这正是<strong>证明导向编程</strong>（Proof-Directed Programming）的核心思想，也是开源系统编程语言 <strong>AirR</strong> 正在做的事情。</p>
 <p>人写规格 → 智能体写实现 → AirR 检查契约 → 未通过时带着反例修改实现。</p>
+<picture class="intro-diagram">
+    <source media="(max-width: 679px), (min-width: 1000px) and (max-width: 1199px)" srcset="/intro.svg#zh-compact" width="320" height="256">
+    <img src="/intro.svg#zh" alt="人类定义契约，智能体编写函数体。AirR 将未证明的目标反馈给智能体。验证通过后，Rust 编译器生成原生代码。" width="864" height="80">
+  </picture>
 <p>假设一个活动，有三个名额，可以与周杰伦进行线下面对面交流，总共就开放 <strong>3 个位置</strong>。</p>
 <ul>
 <li>第一个人进来，订走了 2 个座位，还剩 1 个；</li>
