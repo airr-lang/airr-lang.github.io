@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"19 · How many elements does a set have? · AirR","url":"https://airr-lang.github.io/docs/proofs/19-counting/","description":"Section 8.1½ of Daniel J. Velleman's How To Prove It with Lean (book license) supplies the counting rules needed in section 6.2. We will prove all four.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-the-proof-in-four-steps">Read the proof in four steps</a> <a href="#check-the-four-rules">Check the four rules</a></aside><article><h1 id="how-many-elements-does-a-set-have">19 · How many elements does a set have?</h1>
@@ -277,7 +277,7 @@
     <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, Subtype::<span class="tok-function">mk</span>(<span class="tok-number">0</span>, <span class="tok-type">Nat</span>::<span class="tok-function">zero_lt_succ</span>(<span class="tok-number">0</span>)))
     <span class="tok-keyword">exact</span>(Eq::<span class="tok-function">symm</span>(hy))
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=lean-compatible --proof-report work/counting.airr
-airr query goal work/counting.airr:104:5 --json</code></pre></figure><p>The query stops just after introducing k. Its type restricts it to the old range, and the next premise says that f maps k to the member we are removing. Try changing <code>k.val</code> to <code>u.val</code> in the call to <a href="/theorems/#/Nat::skipAt_ne"><code>Nat::skipAt_ne</code></a>. The map now skips the wrong position. Restore k as the first argument.</p>
+airr query goal work/counting.airr:104:5 --json</code></pre></figure><p>The query stops just after introducing k. Its type restricts it to the old range, and the next premise says that f maps k to the member we are removing. Try changing <code>k.val</code> to <code>u.val</code> in the call to <a href="/theorems/Nat.skipAt_ne/"><code>Nat::skipAt_ne</code></a>. The map now skips the wrong position. Restore k as the first argument.</p>
 <p>Only <code>one_elt_iff_singleton</code> needs compatible mode. Its call to <code>Set::ext</code> uses <code>Quot.sound</code> and <code>propext</code>. You can check the first six declarations in strict mode by ending the file before that theorem.</p>
 <p>Next, <a href="/docs/proofs/20-finite-orders/">use the counting rules in a finite order</a>.</p>
 <nav><a href="/docs/proofs/18-subtypes/">18 · How do you carry a membership proof?</a> <a href="/docs/proofs/20-finite-orders/">20 · From a finite set to a minimal element</a></nav></article></main></div>

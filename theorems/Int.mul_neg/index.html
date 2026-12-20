@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Int::mul_neg · AirR theorem finder</title>
+  <meta name="description" content="Read the declaration and try a checked AirR example of Int::mul_neg.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Int::mul_neg · AirR theorem finder">
+  <meta property="og:description" content="Read the declaration and try a checked AirR example of Int::mul_neg.">
+  <meta property="og:url" content="https://airr-lang.github.io/theorems/Int.mul_neg/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Int::mul_neg · AirR theorem finder">
+  <meta name="twitter:description" content="Read the declaration and try a checked AirR example of Int::mul_neg.">
+  <link rel="canonical" href="https://airr-lang.github.io/theorems/Int.mul_neg/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Int::mul_neg · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Int.mul_neg/","description":"Read the declaration and try a checked AirR example of Int::mul_neg.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Int::mul_neg</h1><h2>Declaration</h2><pre><code>pub proof fn mul_neg(a: Int, b: Int) ensures a * -b == -(a * b)</code></pre><h2>Conclusion</h2><pre><code>a * -b == -(a * b)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Int::mul_neg
+
+proof fn demo(a: Int, b: Int)
+    ensures a * -b == -(a * b)
+by { exact(mul_neg(a, b)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

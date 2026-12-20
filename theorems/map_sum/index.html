@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>map_sum · AirR theorem finder</title>
+  <meta name="description" content="Read the declaration and try a checked AirR example of map_sum.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="map_sum · AirR theorem finder">
+  <meta property="og:description" content="Read the declaration and try a checked AirR example of map_sum.">
+  <meta property="og:url" content="https://airr-lang.github.io/theorems/map_sum/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="map_sum · AirR theorem finder">
+  <meta name="twitter:description" content="Read the declaration and try a checked AirR example of map_sum.">
+  <link rel="canonical" href="https://airr-lang.github.io/theorems/map_sum/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"map_sum · AirR theorem finder","url":"https://airr-lang.github.io/theorems/map_sum/","description":"Read the declaration and try a checked AirR example of map_sum.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>map_sum</h1><h2>Declaration</h2><pre><code>pub proof fn map_sum&lt;A: Type, B: Type&gt;(
+zero_a: A, zero_b: B, add_a: fn(A, A) -&gt; A, add_b: fn(B, B) -&gt; B,
+s: fn(fn(Nat) -&gt; A, Nat) -&gt; A, t: fn(fn(Nat) -&gt; B, Nat) -&gt; B,
+map: fn(A) -&gt; B, f: fn(Nat) -&gt; A
+)
+requires s0: forall |g: fn(Nat) -&gt; A| s(g, 0) == zero_a
+requires t0: forall |g: fn(Nat) -&gt; B| t(g, 0) == zero_b
+requires step_s: forall |g: fn(Nat) -&gt; A, k: Nat| s(g, Nat::succ(k)) == add_a(s(g, k), g(k))
+requires step_t: forall |g: fn(Nat) -&gt; B, k: Nat| t(g, Nat::succ(k)) == add_b(t(g, k), g(k))
+requires map_zero: map(zero_a) == zero_b
+requires map_add: forall |x: A, y: A| map(add_a(x, y)) == add_b(map(x), map(y))
+ensures forall |n: Nat| t(|i| map(f(i)), n) == map(s(f, n))</code></pre><h2>Assumptions</h2><pre><code>s0: forall |g: fn(Nat) -&gt; A| s(g, 0) == zero_a
+t0: forall |g: fn(Nat) -&gt; B| t(g, 0) == zero_b
+step_s: forall |g: fn(Nat) -&gt; A, k: Nat| s(g, Nat::succ(k)) == add_a(s(g, k), g(k))
+step_t: forall |g: fn(Nat) -&gt; B, k: Nat| t(g, Nat::succ(k)) == add_b(t(g, k), g(k))
+map_zero: map(zero_a) == zero_b
+map_add: forall |x: A, y: A| map(add_a(x, y)) == add_b(map(x), map(y))</code></pre><h2>Conclusion</h2><pre><code>forall |n: Nat| t(|i| map(f(i)), n) == map(s(f, n))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::map_sum
+
+proof fn demo&lt;A: Type, B: Type&gt;( zero_a: A, zero_b: B, add_a: fn(A, A) -&gt; A, add_b: fn(B, B) -&gt; B, s: fn(fn(Nat) -&gt; A, Nat) -&gt; A, t: fn(fn(Nat) -&gt; B, Nat) -&gt; B, map: fn(A) -&gt; B, f: fn(Nat) -&gt; A )
+    requires s0: forall |g: fn(Nat) -&gt; A| s(g, 0) == zero_a
+    requires t0: forall |g: fn(Nat) -&gt; B| t(g, 0) == zero_b
+    requires step_s: forall |g: fn(Nat) -&gt; A, k: Nat| s(g, Nat::succ(k)) == add_a(s(g, k), g(k))
+    requires step_t: forall |g: fn(Nat) -&gt; B, k: Nat| t(g, Nat::succ(k)) == add_b(t(g, k), g(k))
+    requires map_zero: map(zero_a) == zero_b
+    requires map_add: forall |x: A, y: A| map(add_a(x, y)) == add_b(map(x), map(y))
+    ensures forall |n: Nat| t(|i| map(f(i)), n) == map(s(f, n))
+by { exact(map_sum(A, B, zero_a, zero_b, add_a, add_b, s, t, map, f, s0, t0, step_s, step_t, map_zero, map_add)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>add_add_add_comm · AirR theorem finder</title>
+  <meta name="description" content="Read the declaration and try a checked AirR example of add_add_add_comm.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="add_add_add_comm · AirR theorem finder">
+  <meta property="og:description" content="Read the declaration and try a checked AirR example of add_add_add_comm.">
+  <meta property="og:url" content="https://airr-lang.github.io/theorems/add_add_add_comm/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="add_add_add_comm · AirR theorem finder">
+  <meta name="twitter:description" content="Read the declaration and try a checked AirR example of add_add_add_comm.">
+  <link rel="canonical" href="https://airr-lang.github.io/theorems/add_add_add_comm/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"add_add_add_comm · AirR theorem finder","url":"https://airr-lang.github.io/theorems/add_add_add_comm/","description":"Read the declaration and try a checked AirR example of add_add_add_comm.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>add_add_add_comm</h1><h2>Declaration</h2><pre><code>pub proof fn add_add_add_comm&lt;A: Type&gt;(add: fn(A, A) -&gt; A, a: A, b: A, c: A, d: A)
+requires assoc: forall |x: A, y: A, z: A| add(add(x, y), z) == add(x, add(y, z))
+requires comm: forall |x: A, y: A| add(x, y) == add(y, x)
+ensures add(add(a, b), add(c, d)) == add(add(a, c), add(b, d))</code></pre><h2>Assumptions</h2><pre><code>assoc: forall |x: A, y: A, z: A| add(add(x, y), z) == add(x, add(y, z))
+comm: forall |x: A, y: A| add(x, y) == add(y, x)</code></pre><h2>Conclusion</h2><pre><code>add(add(a, b), add(c, d)) == add(add(a, c), add(b, d))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::add_add_add_comm
+
+proof fn demo&lt;A: Type&gt;(add: fn(A, A) -&gt; A, a: A, b: A, c: A, d: A)
+    requires assoc: forall |x: A, y: A, z: A| add(add(x, y), z) == add(x, add(y, z))
+    requires comm: forall |x: A, y: A| add(x, y) == add(y, x)
+    ensures add(add(a, b), add(c, d)) == add(add(a, c), add(b, d))
+by { exact(add_add_add_comm(A, add, a, b, c, d, assoc, comm)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

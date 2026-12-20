@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"30 · Raise a real number to a natural power · AirR","url":"https://airr-lang.github.io/docs/proofs/30-real-powers/","description":"In repeated squaring the base was a natural number. Example 6.3.2 of Daniel J. Velleman's How To Prove It with Lean (license) asks for the exponent law for every real base.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#reuse-the-proof-from-airr_math_with_lean">Reuse the proof from airr_math_with_lean</a> <a href="#use-the-same-power-law-for-real-bases">Use the same power law for real bases</a></aside><article><h1 id="raise-a-real-number-to-a-natural-power">30 · Raise a real number to a natural power</h1>
@@ -59,7 +59,7 @@ airr query goal work/realpow.airr:13:13 --json</code></pre></figure><p>At line 1
 <p>Try changing m to type <code>Real</code>. The exponent still requires a natural number, so the checker rejects the sum. Restore <code>m: Nat</code>. The proof uses the same three axioms as the <a href="/docs/proofs/29-real-numbers/">previous page</a>.</p>
 <h2 id="reuse-the-proof-from-airr_math_with_lean">Reuse the proof from airr_math_with_lean</h2>
 <p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math_with_lean/src/Mathlib/Basic/Real/Basic.airr">real number extension</a> specializes the <a href="/docs/topics/airr-math/#reuse-power-and-sum-laws">monoid power law</a> to real multiplication. Add this line under <code>[dependencies]</code> in <code>work/AirR.toml</code>, keeping the existing <code>mathlib</code> entry.</p>
-<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>airr_math_with_lean = { path = "../airr_math_with_lean", features = ["real"] }</code></pre></figure><p>Take both exponents equal to k. The last argument of <a href="/theorems/#/pow_add"><code>pow_add</code></a> selects k for the universally quantified n.</p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>airr_math_with_lean = { path = "../airr_math_with_lean", features = ["real"] }</code></pre></figure><p>Take both exponents equal to k. The last argument of <a href="/theorems/pow_add/"><code>pow_add</code></a> selects k for the universally quantified n.</p>
 <p><code>work/double.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> mathlib::Real
 <span class="tok-keyword">use</span> airr_math_with_lean::Real::pow_add

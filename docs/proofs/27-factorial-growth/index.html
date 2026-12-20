@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"27 · Compare factorials with any fixed base · AirR","url":"https://airr-lang.github.io/docs/proofs/27-factorial-growth/","description":"For a fixed natural number k, how far must we go before n! is at least kⁿ? Exercises 6.3.13a and 6.3.13b in Daniel J. Velleman's How To Prove It with Lean (book license) give a…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#get-to-the-starting-point">Get to the starting point</a> <a href="#continue-from-there">Continue from there</a></aside><article><h1 id="compare-factorials-with-any-fixed-base">27 · Compare factorials with any fixed base</h1>
@@ -129,7 +129,7 @@ proof <span class="tok-keyword">fn</span> afterStart(k: Nat, m: Nat, d: Nat)
 <figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cat work/factorial.airr work/exponents.airr work/growth.part &gt; work/growth.airr
 airr check --offline --proof-axioms=airr-strict --proof-report work/growth.airr
 airr query goal work/growth.airr:130:13 --json
-airr query goal work/growth.airr:175:5 --json</code></pre></figure><p>At line 130 the induction hypothesis compares the first factors. Compare the second factors with <a href="/theorems/#/Nat::le_succ_of_le"><code>Nat::le_succ_of_le</code></a>. At line 175, look for <code>fact((Nat::pow(k, 2) + Nat::pow(k, 2)))</code> on the right. Try passing k as the last argument to <code>Exercise_6_3_13a</code>. This would only advance k steps. Restore <code>Nat::pow(k, 2)</code>.</p>
+airr query goal work/growth.airr:175:5 --json</code></pre></figure><p>At line 130 the induction hypothesis compares the first factors. Compare the second factors with <a href="/theorems/Nat.le_succ_of_le/"><code>Nat::le_succ_of_le</code></a>. At line 175, look for <code>fact((Nat::pow(k, 2) + Nat::pow(k, 2)))</code> on the right. Try passing k as the last argument to <code>Exercise_6_3_13a</code>. This would only advance k steps. Restore <code>Nat::pow(k, 2)</code>.</p>
 <p>All seven new proofs have empty axiom lists.</p>
 <p>Next, <a href="/docs/proofs/28-odd-squares/">sum the squares of the first odd numbers</a>.</p>
 <nav><a href="/docs/proofs/26-squaring/">26 · Square the previous value</a> <a href="/docs/proofs/28-odd-squares/">28 · Sum the squares of odd numbers</a></nav></article></main></div>

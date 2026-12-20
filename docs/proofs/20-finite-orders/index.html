@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"20 · From a finite set to a minimal element · AirR","url":"https://airr-lang.github.io/docs/proofs/20-finite-orders/","description":"Example 6.2.1 of Daniel J. Velleman's How To Prove It with Lean (book license) starts with just a partial order. For every positive n and every set B of that size, find a…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#supply-the-counting-predicate">Supply the counting predicate</a> <a href="#turn-a-minimal-element-into-a-least-one">Turn a minimal element into a least one</a> <a href="#run-the-combined-file">Run the combined file</a></aside><article><h1 id="from-a-finite-set-to-a-minimal-element">20 · From a finite set to a minimal element</h1>
@@ -102,7 +102,7 @@ proof <span class="tok-keyword">fn</span> Exercise_6_2_3&lt;A: Type&gt;(<span cl
 <p>Keep a final newline in each file. Run the commands from the directory containing <code>work</code>.</p>
 <figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cat work/finite.airr work/total.airr work/counting.airr work/finish.part &gt; work/finiteOrders.airr
 airr check --offline --proof-axioms=lean-compatible --proof-report work/finiteOrders.airr
-airr query goal work/finiteOrders.airr:365:13 --json</code></pre></figure><p>On the first <code>intro(S)</code> after <code>apply(minimalFromCount, ...)</code>, the first goal asks for the singleton rule. Try <a href="/theorems/#/Iff::mpr"><code>Iff::mpr</code></a> in place of <a href="/theorems/#/Iff::mp"><code>Iff::mp</code></a>. That direction expects a singleton and proves its size. Restore <a href="/theorems/#/Iff::mp"><code>Iff::mp</code></a> to use the size you have.</p>
+airr query goal work/finiteOrders.airr:365:13 --json</code></pre></figure><p>On the first <code>intro(S)</code> after <code>apply(minimalFromCount, ...)</code>, the first goal asks for the singleton rule. Try <a href="/theorems/Iff.mpr/"><code>Iff::mpr</code></a> in place of <a href="/theorems/Iff.mp/"><code>Iff::mp</code></a>. That direction expects a singleton and proves its size. Restore <a href="/theorems/Iff.mp/"><code>Iff::mp</code></a> to use the size you have.</p>
 <p>The last two reports list <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>. The earlier proofs in the combined file keep their own reports.</p>
 <p>Next, <a href="/docs/proofs/21-order-extension/">extend the order at a single point</a>.</p>
 <nav><a href="/docs/proofs/19-counting/">19 · How many elements does a set have?</a> <a href="/docs/proofs/21-order-extension/">21 · How can we make one element comparable with every other element?</a></nav></article></main></div>

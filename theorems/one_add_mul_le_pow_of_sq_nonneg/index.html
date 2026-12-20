@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>one_add_mul_le_pow_of_sq_nonneg · AirR theorem finder</title>
+  <meta name="description" content="Read the declaration and try a checked AirR example of one_add_mul_le_pow_of_sq_nonneg.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="one_add_mul_le_pow_of_sq_nonneg · AirR theorem finder">
+  <meta property="og:description" content="Read the declaration and try a checked AirR example of one_add_mul_le_pow_of_sq_nonneg.">
+  <meta property="og:url" content="https://airr-lang.github.io/theorems/one_add_mul_le_pow_of_sq_nonneg/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="one_add_mul_le_pow_of_sq_nonneg · AirR theorem finder">
+  <meta name="twitter:description" content="Read the declaration and try a checked AirR example of one_add_mul_le_pow_of_sq_nonneg.">
+  <link rel="canonical" href="https://airr-lang.github.io/theorems/one_add_mul_le_pow_of_sq_nonneg/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"one_add_mul_le_pow_of_sq_nonneg · AirR theorem finder","url":"https://airr-lang.github.io/theorems/one_add_mul_le_pow_of_sq_nonneg/","description":"Read the declaration and try a checked AirR example of one_add_mul_le_pow_of_sq_nonneg.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>one_add_mul_le_pow_of_sq_nonneg</h1><h2>Declaration</h2><pre><code>pub proof fn one_add_mul_le_pow_of_sq_nonneg&lt;A: Type&gt;(
+zero: A, one: A, add: fn(A, A) -&gt; A, mul: fn(A, A) -&gt; A, le: fn(A, A) -&gt; Prop,
+of_nat: fn(Nat) -&gt; A, pow: fn(A, Nat) -&gt; A, x: A
+)
+requires add_zero: forall |u: A| add(u, zero) == u
+requires add_comm: forall |u: A, v: A| add(u, v) == add(v, u)
+requires add_assoc: forall |u: A, v: A, w: A| add(add(u, v), w) == add(u, add(v, w))
+requires mul_assoc: forall |u: A, v: A, w: A| mul(mul(u, v), w) == mul(u, mul(v, w))
+requires zero_mul: forall |u: A| mul(zero, u) == zero
+requires one_mul: forall |u: A| mul(one, u) == u
+requires mul_one: forall |u: A| mul(u, one) == u
+requires add_mul: forall |u: A, v: A, w: A| mul(add(u, v), w) == add(mul(u, w), mul(v, w))
+requires mul_add: forall |u: A, v: A, w: A| mul(u, add(v, w)) == add(mul(u, v), mul(u, w))
+requires trans: forall |u: A, v: A, w: A| le(u, v) -&gt; le(v, w) -&gt; le(u, w)
+requires refl: forall |u: A| le(u, u)
+requires extend: forall |u: A, v: A| le(zero, v) -&gt; le(u, add(u, v))
+requires mono: forall |u: A, v: A, w: A| le(u, v) -&gt; le(zero, w) -&gt; le(mul(u, w), mul(v, w))
+requires cast_zero: of_nat(0) == zero
+requires cast_succ: forall |k: Nat| of_nat(Nat::succ(k)) == add(of_nat(k), one)
+requires pow_zero: forall |u: A| pow(u, 0) == one
+requires pow_succ: forall |u: A, k: Nat| pow(u, Nat::succ(k)) == mul(pow(u, k), u)
+requires sq_x: le(zero, mul(x, x))
+requires sq_base: le(zero, mul(add(one, x), add(one, x)))
+requires above: le(zero, add(one, add(one, x)))
+ensures forall |n: Nat| le(add(one, mul(of_nat(n), x)), pow(add(one, x), n))</code></pre><h2>Assumptions</h2><pre><code>add_zero: forall |u: A| add(u, zero) == u
+add_comm: forall |u: A, v: A| add(u, v) == add(v, u)
+add_assoc: forall |u: A, v: A, w: A| add(add(u, v), w) == add(u, add(v, w))
+mul_assoc: forall |u: A, v: A, w: A| mul(mul(u, v), w) == mul(u, mul(v, w))
+zero_mul: forall |u: A| mul(zero, u) == zero
+one_mul: forall |u: A| mul(one, u) == u
+mul_one: forall |u: A| mul(u, one) == u
+add_mul: forall |u: A, v: A, w: A| mul(add(u, v), w) == add(mul(u, w), mul(v, w))
+mul_add: forall |u: A, v: A, w: A| mul(u, add(v, w)) == add(mul(u, v), mul(u, w))
+trans: forall |u: A, v: A, w: A| le(u, v) -&gt; le(v, w) -&gt; le(u, w)
+refl: forall |u: A| le(u, u)
+extend: forall |u: A, v: A| le(zero, v) -&gt; le(u, add(u, v))
+mono: forall |u: A, v: A, w: A| le(u, v) -&gt; le(zero, w) -&gt; le(mul(u, w), mul(v, w))
+cast_zero: of_nat(0) == zero
+cast_succ: forall |k: Nat| of_nat(Nat::succ(k)) == add(of_nat(k), one)
+pow_zero: forall |u: A| pow(u, 0) == one
+pow_succ: forall |u: A, k: Nat| pow(u, Nat::succ(k)) == mul(pow(u, k), u)
+sq_x: le(zero, mul(x, x))
+sq_base: le(zero, mul(add(one, x), add(one, x)))
+above: le(zero, add(one, add(one, x)))</code></pre><h2>Conclusion</h2><pre><code>forall |n: Nat| le(add(one, mul(of_nat(n), x)), pow(add(one, x), n))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::one_add_mul_le_pow_of_sq_nonneg
+
+proof fn demo&lt;A: Type&gt;( zero: A, one: A, add: fn(A, A) -&gt; A, mul: fn(A, A) -&gt; A, le: fn(A, A) -&gt; Prop, of_nat: fn(Nat) -&gt; A, pow: fn(A, Nat) -&gt; A, x: A )
+    requires add_zero: forall |u: A| add(u, zero) == u
+    requires add_comm: forall |u: A, v: A| add(u, v) == add(v, u)
+    requires add_assoc: forall |u: A, v: A, w: A| add(add(u, v), w) == add(u, add(v, w))
+    requires mul_assoc: forall |u: A, v: A, w: A| mul(mul(u, v), w) == mul(u, mul(v, w))
+    requires zero_mul: forall |u: A| mul(zero, u) == zero
+    requires one_mul: forall |u: A| mul(one, u) == u
+    requires mul_one: forall |u: A| mul(u, one) == u
+    requires add_mul: forall |u: A, v: A, w: A| mul(add(u, v), w) == add(mul(u, w), mul(v, w))
+    requires mul_add: forall |u: A, v: A, w: A| mul(u, add(v, w)) == add(mul(u, v), mul(u, w))
+    requires trans: forall |u: A, v: A, w: A| le(u, v) -&gt; le(v, w) -&gt; le(u, w)
+    requires refl: forall |u: A| le(u, u)
+    requires extend: forall |u: A, v: A| le(zero, v) -&gt; le(u, add(u, v))
+    requires mono: forall |u: A, v: A, w: A| le(u, v) -&gt; le(zero, w) -&gt; le(mul(u, w), mul(v, w))
+    requires cast_zero: of_nat(0) == zero
+    requires cast_succ: forall |k: Nat| of_nat(Nat::succ(k)) == add(of_nat(k), one)
+    requires pow_zero: forall |u: A| pow(u, 0) == one
+    requires pow_succ: forall |u: A, k: Nat| pow(u, Nat::succ(k)) == mul(pow(u, k), u)
+    requires sq_x: le(zero, mul(x, x))
+    requires sq_base: le(zero, mul(add(one, x), add(one, x)))
+    requires above: le(zero, add(one, add(one, x)))
+    ensures forall |n: Nat| le(add(one, mul(of_nat(n), x)), pow(add(one, x), n))
+by { exact(one_add_mul_le_pow_of_sq_nonneg(A, zero, one, add, mul, le, of_nat, pow, x, add_zero, add_comm, add_assoc, mul_assoc, zero_mul, one_mul, mul_one, add_mul, mul_add, trans, refl, extend, mono, cast_zero, cast_succ, pow_zero, pow_succ, sq_x, sq_base, above)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

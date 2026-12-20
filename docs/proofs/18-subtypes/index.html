@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"18 · How do you carry a membership proof? · AirR","url":"https://airr-lang.github.io/docs/proofs/18-subtypes/","description":"Chapter 8 of Daniel J. Velleman's How To Prove It with Lean (book license) counts a set by numbering its members. A function that numbers the members of S needs a way to accept…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#pack-a-value">Pack a value</a> <a href="#unpack-a-member">Unpack a member</a> <a href="#compare-two-members">Compare two members</a> <a href="#pass-a-member-through-a-function">Pass a member through a function</a></aside><article><h1 id="how-do-you-carry-a-membership-proof">18 · How do you carry a membership proof?</h1>
@@ -64,7 +64,7 @@ for converting both kinds of quantifier.</p>
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/readMember.airr
 airr query goal work/readMember.airr:4:5 --json</code></pre></figure><p>The query shows <code>s: Subtype&lt;S&gt;</code> among the locals. The goal is <code>member(s.val, S)</code>. The field <code>s.val</code> gives the element and <code>s.property</code> proves that exact goal.</p>
 <h2 id="compare-two-members">Compare two members</h2>
-<p>Two members of the same subtype are equal when their underlying values are equal. Apply <a href="/theorems/#/Subtype::ext"><code>Subtype::ext</code></a> to ask for just that equality.</p>
+<p>Two members of the same subtype are equal when their underlying values are equal. Apply <a href="/theorems/Subtype.ext/"><code>Subtype::ext</code></a> to ask for just that equality.</p>
 <p><code>work/sameMember.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> sameMember&lt;A: <span class="tok-type">Type</span>&gt;(S: Set&lt;A&gt;, s: Subtype&lt;S&gt;, t: Subtype&lt;S&gt;)
     <span class="tok-keyword">requires</span> same: s.val == t.val

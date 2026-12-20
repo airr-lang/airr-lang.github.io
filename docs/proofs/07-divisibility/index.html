@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"07 · How do I prove that divisibility is transitive? · AirR","url":"https://airr-lang.github.io/docs/proofs/07-divisibility/","description":"If a divides b and b divides c, why does a divide c? Theorem 3.3.7 in section 3.7 of Daniel J. Velleman's How To Prove It with Lean (book license) asks this about integers.…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#see-the-factor-inside-a-divisibility-proof">See the factor inside a divisibility proof</a> <a href="#combine-two-known-factors">Combine two known factors</a> <a href="#prove-theorem-337">Prove Theorem 3.3.7</a> <a href="#change-the-question-to-a-sum">Change the question to a sum</a> <a href="#keep-the-factor-when-scaling-both-numbers">Keep the factor when scaling both numbers</a> <a href="#optional-imports-from-lean">Optional imports from Lean</a> <a href="#when-do-two-factors-give-six">When do two factors give six?</a> <a href="#what-does-x--x²-tell-us-about-x">What does x ≤ x² tell us about x?</a></aside><article><h1 id="how-do-i-prove-that-divisibility-is-transitive">07 · How do I prove that divisibility is transitive?</h1>
@@ -88,7 +88,7 @@
     <span class="tok-keyword">intro</span>(hn)
     <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, m + n)
     <span class="tok-keyword">rw</span>(hm, hn, Int::<span class="tok-function">mul_add</span>(a, m, n))
-}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/intsum.airr</code></pre></figure><p><code>Int::mul_add</code> uses no axioms. Try the same argument over <strong>natural numbers</strong> with <a href="/theorems/#/Nat::mul_add"><code>Nat::mul_add</code></a>.</p>
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/intsum.airr</code></pre></figure><p><code>Int::mul_add</code> uses no axioms. Try the same argument over <strong>natural numbers</strong> with <a href="/theorems/Nat.mul_add/"><code>Nat::mul_add</code></a>.</p>
 <p><code>work/divsum.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">dividesSum</span>(a: <span class="tok-type">Nat</span>, b: <span class="tok-type">Nat</span>, c: <span class="tok-type">Nat</span>)
     <span class="tok-keyword">requires</span> ab: exists |m: <span class="tok-type">Nat</span>| b == a * m
@@ -116,7 +116,7 @@
     <span class="tok-keyword">intro</span>(hm)
     <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, m)
     <span class="tok-keyword">rw</span>(hm, <span class="tok-type">Nat</span>::<span class="tok-function">mul_assoc</span>(n, a, m))
-}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/scale.airr</code></pre></figure><p>The witness is still m even when n is zero. <a href="/theorems/#/Nat::mul_assoc"><code>Nat::mul_assoc</code></a> also passes the strict check.</p>
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/scale.airr</code></pre></figure><p>The witness is still m even when n is zero. <a href="/theorems/Nat.mul_assoc/"><code>Nat::mul_assoc</code></a> also passes the strict check.</p>
 <h2 id="optional-imports-from-lean">Optional imports from Lean</h2>
 <p>The next two examples use Lean to write the proofs and AirR's kernel to verify the exported theorems and their dependencies. Use the <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#lean">Lean toolchain</a>. Run the commands from the AirR source root and save the files under <code>work</code>.</p>
 <h3 id="when-do-two-factors-give-six">When do two factors give six?</h3>

@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Reuse proofs and tactics from airr_math · AirR","url":"https://airr-lang.github.io/docs/topics/airr-math/","description":"Start with the core build and a fresh work directory. The airr_math package works offline with no Lean installation or Mathlib project. Its proofs and tactics pass the strict…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#combine-rewriting-and-search">Combine rewriting and search</a> <a href="#simplify-with-a-list-of-equalities">Simplify with a list of equalities</a> <a href="#combine-bounds-and-expand-a-square">Combine bounds and expand a square</a> <a href="#choose-weights-and-normalize-polynomials">Choose weights and normalize polynomials</a> <a href="#reuse-power-and-sum-laws">Reuse power and sum laws</a> <a href="#split-a-range-sum">Split a range sum</a> <a href="#distribute-a-factor-over-a-range-sum">Distribute a factor over a range sum</a> <a href="#cast-natural-numbers-into-another-type">Cast natural numbers into another type</a> <a href="#keep-exponents-natural">Keep exponents natural</a> <a href="#advance-the-index-by-two">Advance the index by two</a> <a href="#compute-exact-fractions">Compute exact fractions</a> <a href="#lift-a-natural-power-to-integers">Lift a natural power to integers</a> <a href="#expand-a-square-over-integers">Expand a square over integers</a> <a href="#split-a-power-of-an-arbitrary-integer">Split a power of an arbitrary integer</a> <a href="#prove-the-fraction-sum">Prove the fraction sum</a> <a href="#bound-a-power-with-a-negative-base">Bound a power with a negative base</a> <a href="#chain-two-inclusions">Chain two inclusions</a> <a href="#carry-a-window-bound-with-the-index">Carry a window bound with the index</a> <a href="#bound-an-insertion-position">Bound an insertion position</a> <a href="#divide-natural-numbers">Divide natural numbers</a> <a href="#compute-a-greatest-common-divisor">Compute a greatest common divisor</a> <a href="#find-the-block-containing-an-index">Find the block containing an index</a> <a href="#combine-congruences">Combine congruences</a> <a href="#when-does-narrowing-preserve-a-value">When does narrowing preserve a value?</a> <a href="#which-duplicate-did-the-search-find">Which duplicate did the search find?</a> <a href="#compose-two-extracts">Compose two extracts</a> <a href="#rearrange-a-list-with-repeated-elements">Rearrange a list with repeated elements</a> <a href="#count-comparisons-in-a-full-bubble-sort">Count comparisons in a full bubble sort</a> <a href="#find-a-lean-declaration">Find a Lean declaration</a></aside><article><h1 id="reuse-proofs-and-tactics-from-airr_math">Reuse proofs and tactics from airr_math</h1>
@@ -209,7 +209,7 @@ sides against the same polynomial. It accepts addition, multiplication,
 must fit in <code>u64</code>. The normal form has a nesting limit of 24.</li>
 </ul>
 <h2 id="reuse-power-and-sum-laws">Reuse power and sum laws</h2>
-<p>Import <a href="/theorems/#/pow_add"><code>pow_add</code></a> once. The type of its first argument selects a
+<p>Import <a href="/theorems/pow_add/"><code>pow_add</code></a> once. The type of its first argument selects a
 <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Group/Monoid.airr">Monoid</a>.
 In <code>split_power</code>, the bound <code>M: Monoid</code> supplies the operations and laws.
 In <code>client</code>, <code>a: Nat</code> selects <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Group/Nat/Defs.airr">Nat.instMonoid</a>.</p>
@@ -240,7 +240,7 @@ write <code>one_pow(M, n)</code> to select <code>M</code>. In program code, <cod
     <span class="tok-keyword">exact</span>(And::<span class="tok-keyword">intro</span>(<span class="tok-function">npow_eq_pow</span>(m + n, a),
         And::<span class="tok-keyword">intro</span>(Eq::<span class="tok-function">trans</span>(<span class="tok-function">pow_zero</span>(a), Eq::<span class="tok-function">symm</span>(<span class="tok-function">one_pow</span>(n))), <span class="tok-function">pow_succ</span>(a, n))))
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/power-laws.airr</code></pre></figure><p>To select an instance explicitly, pass its operations and evidence to
-<a href="/theorems/#/pow_add_of_monoid"><code>pow_add_of_monoid</code></a>. As in Lean, <code>npow</code> takes the exponent first, so
+<a href="/theorems/pow_add_of_monoid/"><code>pow_add_of_monoid</code></a>. As in Lean, <code>npow</code> takes the exponent first, so
 <code>|k| |x| Nat::pow(x, k)</code> reverses the arguments. If you supply the five
 laws by hand, group the two identity laws together as the evidence for
 <code>MulOneClass</code>. The library's <code>instMonoid</code> already does this.</p>
@@ -266,12 +266,12 @@ the bound on <code>R</code>. You can also use <code>CommMonoid</code> or <code>C
 <span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> client&lt;R: Semiring&gt;(a: R, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
     <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(a, m + n) == R::<span class="tok-function">pow</span>(a, m) * R::<span class="tok-function">pow</span>(a, n)
 <span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_add</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/semiring.airr</code></pre></figure><p>A direct local <code>Monoid</code> has priority. For a local <code>Semiring</code> and a separate
-<code>CommMonoid</code> on the same type, <a href="/theorems/#/pow_add"><code>pow_add</code></a> selects the <code>Semiring</code>. To choose
+<code>CommMonoid</code> on the same type, <a href="/theorems/pow_add/"><code>pow_add</code></a> selects the <code>Semiring</code>. To choose
 the other instance <code>c</code>, pass <code>c::one()</code>, <code>c::mul</code>, <code>c::npow</code> and
-<code>c::toMonoid</code> to <a href="/theorems/#/pow_add_of_monoid"><code>pow_add_of_monoid</code></a>.</p>
+<code>c::toMonoid</code> to <a href="/theorems/pow_add_of_monoid/"><code>pow_add_of_monoid</code></a>.</p>
 <p>In a proof with <code>R: Semiring</code>, <code>x * y</code> and <code>x + y</code> call <code>R::mul(x, y)</code>
 and <code>R::add(x, y)</code>. The exponents in <code>m + n</code> are still natural numbers.
-Multiplication uses the same instance as <a href="/theorems/#/pow_add"><code>pow_add</code></a>. If two instances
+Multiplication uses the same instance as <a href="/theorems/pow_add/"><code>pow_add</code></a>. If two instances
 tie, name the operation explicitly, for example <code>c::mul(x, y)</code>.</p>
 <p>The numeral in each argument takes its type from the operation. In
 <code>R::pow(x, 0) + 0 == 1</code>, the exponent is a <code>Nat</code>. The second zero and the
@@ -284,7 +284,7 @@ has type <code>R</code>.</p>
     <span class="tok-keyword">ensures</span> R::<span class="tok-function">pow</span>(x, <span class="tok-number">0</span>) + <span class="tok-number">0</span> == <span class="tok-number">1</span>
 <span class="tok-keyword">by</span> {
     <span class="tok-keyword">rw</span>(R::<span class="tok-function">npow_zero</span>(x), R::<span class="tok-function">add_zero</span>(<span class="tok-number">1</span>))
-}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/zero-power.airr</code></pre></figure><p>Use <a href="/theorems/#/pow_one"><code>pow_one</code></a> and <a href="/theorems/#/pow_two"><code>pow_two</code></a> with the same instance selection as <a href="/theorems/#/pow_add"><code>pow_add</code></a>.</p>
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/zero-power.airr</code></pre></figure><p>Use <a href="/theorems/pow_one/"><code>pow_one</code></a> and <a href="/theorems/pow_two/"><code>pow_two</code></a> with the same instance selection as <a href="/theorems/pow_add/"><code>pow_add</code></a>.</p>
 <p><code>work/small-powers.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::{Semiring, pow_one, pow_two}
 
@@ -309,7 +309,7 @@ to <code>n</code>. The argument order is the same for generic and natural bases.
 
 <span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> <span class="tok-function">client</span>(a: <span class="tok-type">Nat</span>, m: <span class="tok-type">Nat</span>, n: <span class="tok-type">Nat</span>)
     <span class="tok-keyword">ensures</span> <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m * n) == <span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(<span class="tok-type">Nat</span>::<span class="tok-function">pow</span>(a, m), n)
-<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_mul</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/nested-powers.airr</code></pre></figure><p>After the first rewrite below, the base for <a href="/theorems/#/pow_two"><code>pow_two</code></a> is the result
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">pow_mul</span>(a, m, n)) }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/nested-powers.airr</code></pre></figure><p>After the first rewrite below, the base for <a href="/theorems/pow_two/"><code>pow_two</code></a> is the result
 of <code>R::pow(x, m)</code>. AirR uses its return type to find the monoid.</p>
 <p><code>work/square-power.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::{Semiring, pow_mul, pow_two}
@@ -330,13 +330,13 @@ because a semiring need not have commutative multiplication.</p>
 <span class="tok-keyword">by</span> {
     <span class="tok-keyword">rw</span>(R::<span class="tok-function">right_distrib</span>(a, b, c + d),
         R::<span class="tok-function">left_distrib</span>(a, c, d), R::<span class="tok-function">left_distrib</span>(b, c, d))
-}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/expand-product.airr</code></pre></figure><p>The original explicit forms of <code>airr_math::pow_add</code> and <a href="/theorems/#/pow_mul"><code>pow_mul</code></a> take a type,
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/expand-product.airr</code></pre></figure><p>The original explicit forms of <code>airr_math::pow_add</code> and <a href="/theorems/pow_mul/"><code>pow_mul</code></a> take a type,
 a unit, multiplication and powers, followed by the values and the laws they need.
-For example, <a href="/theorems/#/pow_mul"><code>pow_mul</code></a> uses associativity and a right unit. To split a
-power of a product, <a href="/theorems/#/Commute::mul_pow"><code>Commute::mul_pow</code></a> also needs a left unit and a
+For example, <a href="/theorems/pow_mul/"><code>pow_mul</code></a> uses associativity and a right unit. To split a
+power of a product, <a href="/theorems/Commute.mul_pow/"><code>Commute::mul_pow</code></a> also needs a left unit and a
 proof that the two factors commute.</p>
 <p>Pass a binary operation as two nested closures, such as <code>|a| |b| a * b</code>.
-Pass a universally quantified law by name. For example, <a href="/theorems/#/Nat::mul_one"><code>Nat::mul_one</code></a>
+Pass a universally quantified law by name. For example, <a href="/theorems/Nat.mul_one/"><code>Nat::mul_one</code></a>
 supplies <code>x * 1 == x</code> for every <code>x</code> that the proof uses.</p>
 <p><code>work/algebra.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Monoid::pow_mul
@@ -370,11 +370,11 @@ supplies <code>x * 1 == x</code> for every <code>x</code> that the proof uses.</
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/algebra.airr</code></pre></figure><p>In <code>cost</code>, <code>sum(g, n)</code> covers indices from 0 up to but excluding <code>n</code>.
 At a fixed price you can add up the units before multiplying. Change
 <code>units(i)</code> to <code>units(Nat::succ(i))</code> on the left to see the off-by-one error.</p>
-<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Group/Finset/Defs.airr">sum proofs</a> use <a href="/theorems/#/map_sum"><code>map_sum</code></a>
+<p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Group/Finset/Defs.airr">sum proofs</a> use <a href="/theorems/map_sum/"><code>map_sum</code></a>
 for any map that preserves zero and addition. Multiplying on the left
 gives <code>mul_sum</code>. Multiplying on the right gives <code>sum_mul</code>.
 Neither step needs commutative multiplication.
-For a fixed charge <code>c</code> per item, <a href="/theorems/#/Finset::sum_const"><code>Finset::sum_const</code></a> gives <code>c * of_nat(n)</code>.
+For a fixed charge <code>c</code> per item, <a href="/theorems/Finset.sum_const/"><code>Finset::sum_const</code></a> gives <code>c * of_nat(n)</code>.
 Both the constant and mapped sum proofs use <code>sum_range_unique</code>. Two
 prefixes agree if they start at zero and add the same term at each step.</p>
 <h2 id="split-a-range-sum">Split a range sum</h2>
@@ -396,7 +396,7 @@ AirR represents a prefix by the operation <code>sum</code> and the proofs <code>
 <code>push</code>. Passing these three arguments specializes the result to that
 operation. You can also write <code>sum_range_add(f, n, m)(sum, empty, push)</code>.
 The result type of <code>f</code> selects the <code>AddCommMonoid</code> instance.
-For <code>f: fn(Nat) -&gt; Nat</code>, the library supplies <a href="/theorems/#/Nat::instAddCommMonoid"><code>Nat::instAddCommMonoid</code></a>.</p>
+For <code>f: fn(Nat) -&gt; Nat</code>, the library supplies <a href="/theorems/Nat.instAddCommMonoid/"><code>Nat::instAddCommMonoid</code></a>.</p>
 <p>The <a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Group/Finset/Basic.airr">explicit form</a>
 also works for noncommutative addition. It takes
 <code>zero</code>, <code>add</code>, a right identity law and associativity along with the prefix
@@ -592,7 +592,7 @@ sum costs zero by computation. Distributing the charge uses
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-report work/int/fees.airr</code></pre></figure><h2 id="split-a-power-of-an-arbitrary-integer">Split a power of an arbitrary integer</h2>
 <p>Use the <a href="#expand-a-square-over-integers">integer project</a> and import
 <a href="https://github.com/airr-lang/airr/blob/main/airr_math_with_lean/src/Mathlib/Algebra/Group/Int/Defs.airr"><code>instMonoid</code></a>
-in the caller. The same <a href="/theorems/#/pow_add"><code>pow_add</code></a> now accepts negative bases too. Both
+in the caller. The same <a href="/theorems/pow_add/"><code>pow_add</code></a> now accepts negative bases too. Both
 exponents still have type <code>Nat</code>.</p>
 <p><code>work/int/monoid.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::pow_add
@@ -745,9 +745,9 @@ code, <a href="/docs/by-example/09-search/">binary search</a> uses <code>Fin(n)<
 for a match and <code>Fin(n + 1)</code> for an insertion point. An insertion at <code>n</code>
 is valid even though the slice has no element at <code>n</code>.</p>
 <h2 id="bound-an-insertion-position">Bound an insertion position</h2>
-<p>For a slice of length <code>n</code>, <a href="/theorems/#/Fin::is_le"><code>Fin::is_le</code></a> proves that an insertion position
+<p>For a slice of length <code>n</code>, <a href="/theorems/Fin.is_le/"><code>Fin::is_le</code></a> proves that an insertion position
 is at most <code>n</code>. If a larger slice has length <code>m</code> with <code>n + 1 &lt;= m</code>,
-<a href="/theorems/#/Fin::val_lt_of_le"><code>Fin::val_lt_of_le</code></a> proves that the same position indexes an element in it.
+<a href="/theorems/Fin.val_lt_of_le/"><code>Fin::val_lt_of_le</code></a> proves that the same position indexes an element in it.
 The last position exists even for an empty slice.</p>
 <p><code>work/insertion.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">use</span> airr_math::Fin::{is_le, val_lt_of_le}
@@ -791,7 +791,7 @@ the nonzero premise of <code>mod_eq_iff_lt</code>.</p>
     <span class="tok-keyword">requires</span> nz: !(b == <span class="tok-number">0</span>)
     <span class="tok-keyword">ensures</span> a % b &lt; b
 <span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-type">Nat</span>::<span class="tok-function">mod_lt</span>(a, <span class="tok-type">Nat</span>::<span class="tok-function">pos_of_ne_zero</span>(nz))) }</code></pre></figure><p>Use the <a href="#expand-a-square-over-integers">extension project</a> for the next
-three theorems. They use <a href="/theorems/#/Nat::div_add_mod"><code>Nat::div_add_mod</code></a> to connect <code>a / b</code> and <code>a % b</code>
+three theorems. They use <a href="/theorems/Nat.div_add_mod/"><code>Nat::div_add_mod</code></a> to connect <code>a / b</code> and <code>a % b</code>
 to a split of <code>a</code>. All three proofs use no axioms. AirR infers the numbers
 from the goal and the premises.</p>
 <p><code>work/int/division.airr</code></p>
@@ -967,7 +967,7 @@ is in bounds and its key equals the target.</p>
     <span class="tok-keyword">requires</span> left: forall |k: <span class="tok-type">Nat</span>| k &lt; i -&gt; !<span class="tok-function">P</span>(k)
     <span class="tok-keyword">requires</span> right: forall |k: <span class="tok-type">Nat</span>| k &lt; j -&gt; !<span class="tok-function">P</span>(k)
     <span class="tok-keyword">ensures</span> i == j
-<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">first_match_unique</span>(P,i,j,found,again,left,right)) }</code></pre></figure><p>Use <code>List::IsPrefix::trans</code> for prefixes and <a href="/theorems/#/Monotone::comp"><code>Monotone::comp</code></a> for two
+<span class="tok-keyword">by</span> { <span class="tok-keyword">exact</span>(<span class="tok-function">first_match_unique</span>(P,i,j,found,again,left,right)) }</code></pre></figure><p>Use <code>List::IsPrefix::trans</code> for prefixes and <a href="/theorems/Monotone.comp/"><code>Monotone::comp</code></a> for two
 order-preserving maps.</p>
 <h2 id="compose-two-extracts">Compose two extracts</h2>
 <p>Lean's <code>Array.extract</code> clips the stop to the length of the array.
@@ -1089,17 +1089,17 @@ when you import a shorter name.</p>
 <tbody>
 <tr>
 <td><code>Nat.pow_add</code></td>
-<td><a href="/theorems/#/Nat::pow_add"><code>Nat::pow_add</code></a></td>
+<td><a href="/theorems/Nat.pow_add/"><code>Nat::pow_add</code></a></td>
 <td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Nat/Lemmas.airr">Init.Data.Nat.Lemmas</a></td>
 </tr>
 <tr>
-<td><a href="/theorems/#/pow_add"><code>pow_add</code></a></td>
-<td><a href="/theorems/#/pow_add"><code>pow_add</code></a></td>
+<td><a href="/theorems/pow_add/"><code>pow_add</code></a></td>
+<td><a href="/theorems/pow_add/"><code>pow_add</code></a></td>
 <td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/Group/Monoid.airr">Mathlib.Algebra.Group.Monoid</a></td>
 </tr>
 <tr>
 <td><code>Function.Injective.comp</code></td>
-<td><a href="/theorems/#/Function::Injective::comp"><code>Function::Injective::comp</code></a></td>
+<td><a href="/theorems/Function.Injective.comp/"><code>Function::Injective::comp</code></a></td>
 <td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Init/Data/Function.airr">Init.Data.Function</a></td>
 </tr>
 <tr>
@@ -1119,22 +1119,22 @@ when you import a shorter name.</p>
 </tr>
 <tr>
 <td><code>Finset.mul_sum</code></td>
-<td><a href="/theorems/#/Finset::mul_sum"><code>Finset::mul_sum</code></a></td>
+<td><a href="/theorems/Finset.mul_sum/"><code>Finset::mul_sum</code></a></td>
 <td><a href="https://github.com/airr-lang/airr/blob/main/airr_math/src/Mathlib/Algebra/BigOperators/Ring/Finset.airr">Mathlib.Algebra.BigOperators.Ring.Finset</a></td>
 </tr>
 </tbody>
 </table>
-<p>Earlier imports such as <code>nat::lt_add_right_of_lt</code>, <a href="/theorems/#/function::injective_comp"><code>function::injective_comp</code></a>
+<p>Earlier imports such as <code>nat::lt_add_right_of_lt</code>, <a href="/theorems/function.injective_comp/"><code>function::injective_comp</code></a>
 and <code>rat::Rat</code> still work. Check the signature before porting a proof.
 For example, <code>Nat::ModEq::add</code> takes explicit witnesses for equal residues,
-and <a href="/theorems/#/Finset::mul_sum"><code>Finset::mul_sum</code></a> takes a sum over a range and its recurrence laws.</p>
+and <a href="/theorems/Finset.mul_sum/"><code>Finset::mul_sum</code></a> takes a sum over a range and its recurrence laws.</p>
 <p>For a predicate <code>P: fn(Nat) -&gt; Prop</code> over <code>Subtype&lt;initial(n)&gt;</code>, replace
 <code>Nat::forall_lt_iff_fin(n, P)</code> with <code>Set::forall_lt_iff_initial(n, P)</code> and
 <code>Nat::exists_lt_iff_fin(n, P)</code> with <code>Set::exists_lt_iff_initial(n, P)</code>.
 The <a href="#carry-a-window-bound-with-the-index">finite index examples</a> show
 both forms.</p>
 <p>If you previously enabled <code>int-algebra</code>, use the <a href="#expand-a-square-over-integers">extension package</a>
-for <code>Int</code> and <code>rat::laws</code>. The real specialization of <a href="/theorems/#/pow_add"><code>pow_add</code></a> moved to
+for <code>Int</code> and <code>rat::laws</code>. The real specialization of <a href="/theorems/pow_add/"><code>pow_add</code></a> moved to
 <code>airr_math_with_lean::Real::pow_add</code>. The name <code>airr_math::pow_add</code> now
 selects the monoid law.</p>
 <nav><a href="/docs/topics/data/">Which shop earned the most?</a></nav></article></main></div>

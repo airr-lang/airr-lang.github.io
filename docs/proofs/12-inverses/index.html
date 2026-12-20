@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"12 · When does a function undo another? · AirR","url":"https://airr-lang.github.io/docs/proofs/12-inverses/","description":"For f: fn(A) -> B and g: fn(B) -> A, there are two round trips.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#find-the-unique-input-of-a-bijection">Find the unique input of a bijection</a> <a href="#read-an-equation-at-a-point">Read an equation at a point</a> <a href="#reverse-a-graph">Reverse a graph</a> <a href="#build-a-closure-by-intersection">Build a closure by intersection</a></aside><article><h1 id="when-does-a-function-undo-another">12 · When does a function undo another?</h1>
@@ -89,7 +89,7 @@
     <span class="tok-keyword">apply</span>(Exists::<span class="tok-keyword">intro</span>, <span class="tok-function">g</span>(b))
     <span class="tok-keyword">exact</span>(<span class="tok-function">congrFun</span>(undo, b))
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/rightInverse.airr
-airr query goal work/rightInverse.airr:7:5 --json</code></pre></figure><p>The remaining goal is <code>f(g(b)) == b</code>. Try <code>exact(undo)</code>. That gives equality of two functions. Restore <a href="/theorems/#/congrFun"><code>congrFun</code></a> to obtain equality of their values.</p>
+airr query goal work/rightInverse.airr:7:5 --json</code></pre></figure><p>The remaining goal is <code>f(g(b)) == b</code>. Try <code>exact(undo)</code>. That gives equality of two functions. Restore <a href="/theorems/congrFun/"><code>congrFun</code></a> to obtain equality of their values.</p>
 <p>For Theorem 5.3.3(1), rewrite a and b backwards to <code>g(f(a))</code> and <code>g(f(b))</code>. The hypothesis <code>same</code> now makes the two sides identical.</p>
 <p><code>work/leftInverse.airr</code></p>
 <figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">proof</span> <span class="tok-keyword">fn</span> Theorem_5_3_3_1&lt;A: <span class="tok-type">Type</span>, B: <span class="tok-type">Type</span>&gt;(f: <span class="tok-keyword">fn</span>(A) -&gt; B, g: <span class="tok-keyword">fn</span>(B) -&gt; A)

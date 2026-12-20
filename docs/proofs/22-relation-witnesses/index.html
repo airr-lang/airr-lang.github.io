@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"22 · Give a relation as a witness · AirR","url":"https://airr-lang.github.io/docs/proofs/22-relation-witnesses/","description":"Section 6.2 of Daniel J. Velleman's How To Prove It with Lean (book license) asks us to construct a new order. A binary relation on A is a function that takes two elements of A…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#start-with-one-comparison">Start with one comparison</a> <a href="#make-every-element-of-b-comparable-with-everything">Make every element of B comparable with everything</a> <a href="#get-a-total-order">Get a total order</a></aside><article><h1 id="give-a-relation-as-a-witness">22 · Give a relation as a witness</h1>
@@ -49,7 +49,7 @@
     <span class="tok-keyword">intro</span>(old)
     <span class="tok-keyword">exact</span>(Or::<span class="tok-function">inl</span>(old))
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check --offline --proof-axioms=airr-strict --proof-report work/expand.airr
-airr query goal work/expand.airr:6:5 --json</code></pre></figure><p>At line 6, T has disappeared. Its definition replaces <code>T(x, y)</code> in the goal. The old comparison is exactly the left branch of the disjunction, so <a href="/theorems/#/Or::inl"><code>Or::inl</code></a> suffices. This proof uses no axioms.</p>
+airr query goal work/expand.airr:6:5 --json</code></pre></figure><p>At line 6, T has disappeared. Its definition replaces <code>T(x, y)</code> in the goal. The old comparison is exactly the left branch of the disjunction, so <a href="/theorems/Or.inl/"><code>Or::inl</code></a> suffices. This proof uses no axioms.</p>
 <p>Try reversing x and y in the <strong>first</strong> call to R inside the closure. A proof of <code>R(u, v)</code> cannot establish <code>R(v, u)</code>. Restore the original order of the inputs.</p>
 <h2 id="make-every-element-of-b-comparable-with-everything">Make every element of B comparable with everything</h2>
 <p>Exercise 6.2.2 asks for more. Starting with a partial order R and a finite subset B, find a partial order T with two properties.</p>

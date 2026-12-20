@@ -29,8 +29,8 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Find a second way to make 1729 · AirR","url":"https://airr-lang.github.io/docs/topics/proof-search/","description":"You know that 1³ + 12³ = 1729. Can a search program find a different pair? Give it just the number 1729. The worker proposes a witness. AirR builds a proof from the answer and…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DonP6BNZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DVAzWHX3.css">
+  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#ask-twice-in-one-process">Ask twice in one process</a> <a href="#check-the-answer-against-the-original-goal">Check the answer against the original goal</a> <a href="#try-a-plausible-wrong-answer">Try a plausible wrong answer</a> <a href="#prove-that-the-pairs-exist">Prove that the pairs exist</a> <a href="#search-for-both-pairs-in-one-request">Search for both pairs in one request</a> <a href="#run-the-same-strategy-on-cuda">Run the same strategy on CUDA</a> <a href="#try-mapped-memory-on-gb10">Try mapped memory on GB10</a> <a href="#use-your-own-worker">Use your own worker</a> <a href="#check-a-worker-binding">Check a worker binding</a> <a href="#exchange-binary-candidates">Exchange binary candidates</a> <a href="#v2-wire-format">v2 wire format</a> <a href="#exact-rational-matrices">Exact rational matrices</a> <a href="#sparse-polynomials">Sparse polynomials</a> <a href="#typed-application-search">Typed application search</a></aside><article><h1 id="find-a-second-way-to-make-1729">Find a second way to make 1729</h1>
@@ -59,7 +59,7 @@ in its range. That answer proves nothing about larger inputs.</p>
 the right side of the equation. Its only request is</p>
 <figure class="listing"><figcaption>rust<span><button data-copy>Copy</button></span></figcaption><pre><code>code := goal.offload(<span class="tok-string">"cubes"</span>, total, device = <span class="tok-string">"auto"</span>)?</code></pre></figure><p>The strategy splits the answer into two natural numbers, constructs the
 two cubes with <code>mk_nat_mul</code>, then adds them with <code>mk_nat_add</code>. It returns
-<a href="/theorems/#/Eq::refl"><code>Eq::refl</code></a> applied to that sum. For the first goal the CPU kernel has to
+<a href="/theorems/Eq.refl/"><code>Eq::refl</code></a> applied to that sum. For the first goal the CPU kernel has to
 reduce <strong>9³ + 10³</strong> to the same value as <strong>both</strong> sides of <strong>1³ + 12³ = 1729</strong>.
 The exported theorem states that equality. Its proof records the second
 pair. It makes no claim about how many other pairs exist.</p>
@@ -115,7 +115,7 @@ the proof succeeds.</p>
 <h2 id="search-for-both-pairs-in-one-request">Search for both pairs in one request</h2>
 <p>The <a href="/examples/proof/cube_batch.airr/">batch strategy</a> sends one
 request while the conjunction is still the current goal. It reads the
-reply, applies <a href="/theorems/#/And::intro"><code>And::intro</code></a>, then proves each equality separately.
+reply, applies <a href="/theorems/And.intro/"><code>And::intro</code></a>, then proves each equality separately.
 An incorrect second answer makes the whole attempt fail.</p>
 <p>The <a href="/examples/proof/cubes.airr/">worker entry <code>solve_two</code></a> uses two
 seven-digit fields. Each total fits because <strong>2 × 128³ = 4,194,304</strong>.
