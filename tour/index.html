@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Beginner tour · AirR</title>
+  <meta name="description" content="Learn to code at the AirR bakery, from your first line to a daily sales report. Practice functions, data types and error handling in your browser. No programming experience needed.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Beginner tour · AirR">
+  <meta property="og:description" content="Learn to code at the AirR bakery, from your first line to a daily sales report. Practice functions, data types and error handling in your browser. No programming experience needed.">
+  <meta property="og:url" content="https://airr-lang.github.io/tour/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Beginner tour · AirR">
+  <meta name="twitter:description" content="Learn to code at the AirR bakery, from your first line to a daily sales report. Practice functions, data types and error handling in your browser. No programming experience needed.">
+  <link rel="canonical" href="https://airr-lang.github.io/tour/">
+  <link rel="alternate" hreflang="en" href="https://airr-lang.github.io/tour/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://airr-lang.github.io/zh/tour/">
+  <link rel="alternate" hreflang="x-default" href="https://airr-lang.github.io/tour/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"Beginner tour · AirR","url":"https://airr-lang.github.io/tour/","description":"Learn to code at the AirR bakery, from your first line to a daily sales report. Practice functions, data types and error handling in your browser. No programming experience needed.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><div><strong>Your first sale</strong> <a href="#print">Your first program</a> · <a href="#price">Calculate a price</a> · <a href="#names">Name a number</a> · <a href="#update">Change a value</a></div><div><strong>Making decisions</strong> <a href="#compare">Compare numbers</a> · <a href="#choose">Choose what to do</a></div><div><strong>A day of orders</strong> <a href="#orders">Keep a list</a> · <a href="#loop">Repeat a step</a> · <a href="#sum">Keep a running total</a> · <a href="#checkout">Close the register</a></div><div><strong>Printing receipts</strong> <a href="#text">Names and text</a> · <a href="#receipt">Fill in a receipt</a> · <a href="#remainder">Full boxes and extras</a> · <a href="#decimals">Divide a weight</a></div><div><strong>Packing orders</strong> <a href="#both">Check two conditions</a> · <a href="#delivery">Save an if result</a> · <a href="#pair">Unpack a pair</a> · <a href="#array">Update one slot</a></div><div><strong>Writing functions</strong> <a href="#function">Define a function</a> · <a href="#defaults">Use a default value</a> · <a href="#mut">Change the caller’s value</a> · <a href="#module">Share a price list</a></div><div><strong>Working in batches</strong> <a href="#range">Number a batch</a> · <a href="#while">Repeat while there’s room</a> · <a href="#push">Add a late order</a> · <a href="#slice">Sort and take a slice</a></div><div><strong>Describing an order</strong> <a href="#struct">Fields with names</a> · <a href="#method">Ask an order a question</a> · <a href="#enum">Choose a delivery type</a> · <a href="#match">Unpack a choice</a></div><div><strong>Missing or invalid data</strong> <a href="#option">When a value is missing</a> · <a href="#some">Match Some and None</a> · <a href="#result">Read a number from text</a> · <a href="#propagate">Pass an error back</a></div><div><strong>Reusing and checking rules</strong> <a href="#generic">One function, two types</a> · <a href="#trait">A shared counting rule</a> · <a href="#assert">Test a boundary</a> · <a href="#contract">Promise a result</a></div><div><strong>A daily sales report</strong> <a href="#map">Transform each order</a> · <a href="#filter">Keep matching orders</a> · <a href="#fold">Combine many into one</a> · <a href="#report">Build the sales report</a></div></aside><article><h1>AirR beginner tour</h1>
+    <p>Learn to code at the AirR bakery, from your first line to a daily sales report. Practice functions, data types and error handling in your browser. No programming experience needed.</p><section><h2 id="print">1 · Your first program</h2>
+    <p>Welcome to the AirR bakery! A customer wants two rolls. Let’s show the baker how many to pack.</p><p>A program gives the computer instructions. Here, <code>print</code> tells it to show the number inside the parentheses. The result below the code is called the output.</p><pre><code>print(2)</code></pre>
+    <p>The customer wants three rolls instead. In the code, change <code>2</code> to <code>3</code> and watch the output.</p><details><summary>Hint</summary><p>Keep the word <code>print</code> and both parentheses. You only need to type one digit.</p></details></section><section><h2 id="price">2 · Calculate a price</h2>
+    <p>Each roll costs 12 yuan. How much will three rolls cost?</p><p>Use the star <code>*</code> for multiplication. The computer works out <code>3 * 12</code> first. Then <code>print</code> shows the answer, <code>36</code>. You can also use <code>+</code> to add and <code>-</code> to subtract.</p><pre><code>print(3 * 12)</code></pre>
+    <p>Change the order to four rolls. Keep the price at 12 and predict the total before you edit.</p><details><summary>Hint</summary><p>Change the number before <code>*</code>.</p></details></section><section><h2 id="names">3 · Name a number</h2>
+    <p>Tomorrow the price changes. Can you tell which number is the price at a glance?</p><p>A variable is a name for a stored value. Use <code>:=</code> to create one. Read <code>price := 12</code> as “remember 12 as the price”. AirR works from top to bottom, so the last line can use both <code>count</code> and <code>price</code>.</p><pre><code>price := 12
+count := 4
+print(count * price)</code></pre>
+    <p>Set the price to 10 yuan. Leave the quantity and the calculation alone.</p><details><summary>Hint</summary><p>Find the line that starts with <code>price</code>. Change the number after <code>:=</code>.</p></details></section><section><h2 id="update">4 · Change a value</h2>
+    <p>The order starts at four rolls. The customer adds one more.</p><p>Use <code>:=</code> the first time you name a value. Use <code>=</code> to change it later. In <code>count = count + 1</code>, the computer reads the old count of 4, adds 1, then stores 5 under the same name.</p><pre><code>count := 4
+count = count + 1
+print(count)</code></pre>
+    <p>Start with four rolls again. Change the second line to take two away.</p><details><summary>Hint</summary><p>On the right of <code>=</code>, subtract 2 from the old count.</p></details></section><section><h2 id="compare">5 · Compare numbers</h2>
+    <p>The shop tracks orders of two rolls or more. Does an order of exactly two count?</p><p><code>count &gt; 2</code> asks “is the count greater than two?” The answer is either <code>true</code> for yes or <code>false</code> for no. Two is equal to two, so this program shows <code>false</code>.</p><pre><code>count := 2
+print(count &gt; 2)</code></pre>
+    <p>Keep the count at 2. Change the comparison to include orders of exactly two.</p><details><summary>Hint</summary><p>Type <code>&gt;=</code> for “greater than or equal to”. Keep the two symbols together.</p></details></section><section><h2 id="choose">6 · Choose what to do</h2>
+    <p>How much does one order contribute to sales of two or more rolls?</p><p><code>if</code> checks the question that follows it. When the answer is <code>true</code>, the computer runs the lines inside the first pair of braces <code>{ }</code>. Otherwise it runs the lines after <code>else</code>. Only one side runs.</p><pre><code>count := 1
+if count &gt;= 2 {
+    print(count * 12)
+} else {
+    print(0)
+}</code></pre>
+    <p>One roll contributes zero. Change the order to three and see which line prints.</p><details><summary>Hint</summary><p>Set <code>count</code> to 3 on the first line. Keep the rule at <code>&gt;= 2</code>.</p></details></section><section><h2 id="orders">7 · Keep a list</h2>
+    <p>Four customers bought 3, 1, 2 and 3 rolls. How many did the third customer buy?</p><p><code>c(3, 1, 2, 3)</code> groups the quantities into an ordered list called a vector. Square brackets select one position. Positions start at zero, so <code>orders[0]</code> gets the first order and <code>orders[1]</code> gets the second.</p><pre><code>orders := c(3, 1, 2, 3)
+print(orders[0])</code></pre>
+    <p>Change the position in the square brackets to show the third order.</p><details><summary>Hint</summary><p>Count the positions from the left. The first three are <code>0</code>, <code>1</code>, <code>2</code>.</p></details></section><section><h2 id="loop">8 · Repeat a step</h2>
+    <p>The baker needs a price for each order. Can one line do the work four times?</p><p>A loop repeats a set of instructions. Read <code>for (n in orders)</code> as “take each quantity in turn and call it n”. Inside the braces, <code>n</code> is first 3, then 1, then 2, then 3. Each <code>print</code> starts a new line.</p><pre><code>orders := c(3, 1, 2, 3)
+for (n in orders) {
+    print(n)
+}</code></pre>
+    <p>Show each order’s price at 12 yuan per roll. You only need to edit the line inside the loop.</p><details><summary>Hint</summary><p>Multiply <code>n</code> by 12 inside <code>print( )</code>.</p></details></section><section><h2 id="sum">9 · Keep a running total</h2>
+    <p>There were four customers. How many rolls did they buy altogether?</p><p>Start <code>total</code> at zero before the loop. Adding 1 each time counts customers. The last line sits outside the braces, so it shows the total just once, after the loop finishes.</p><pre><code>orders := c(3, 1, 2, 3)
+total := 0
+for (n in orders) {
+    total = total + 1
+}
+print(total)</code></pre>
+    <p>Count rolls instead. Add the quantity from each order to <code>total</code>.</p><details><summary>Hint</summary><p>The quantity changes each time. Use <code>n</code> in place of the fixed 1.</p></details></section><section><h2 id="checkout">10 · Close the register</h2>
+    <p>It’s closing time. The baker wants the sales total for orders of two rolls or more.</p><p>The loop visits each order. Inside it, <code>if</code> decides whether to add that quantity to <code>total</code>. The current rule accepts every positive quantity. After the loop we multiply by the price, 12 yuan.</p><pre><code>orders := c(3, 1, 2, 3)
+total := 0
+for (n in orders) {
+    if n &gt; 0 {
+        total = total + n
+    }
+}
+print(total * 12)</code></pre>
+    <p>Change only the rule after <code>if</code>. Count orders of at least two rolls. We’ll also try your rule on a second day of orders.</p><details><summary>Hint</summary><p>Use <code>n &gt;= 2</code>. The three qualifying orders contain 3, 2 and 3 rolls.</p></details></section><section><h2 id="text">11 · Names and text</h2>
+    <p>It’s a new morning. Mia and Leo each ordered a bag. Whose name goes on the second bag?</p><p>A string is a piece of text. Double quotes tell AirR where it starts and ends. In <code>print(first)</code>, AirR looks up the name <code>first</code> and shows the text it holds, including the quotes.</p><pre><code>second := &quot;Leo&quot;
+first := &quot;Mia&quot;
+print(first)</code></pre>
+    <p>Print the name on the second order. Use the variable so the label still works when the next customer arrives.</p><details><summary>Hint</summary><p>The two variables are <code>first</code> and <code>second</code>. Inside <code>print</code>, use the one you want without quotes.</p></details></section><section><h2 id="receipt">12 · Fill in a receipt</h2>
+    <p>Mia ordered three rolls. The printer left a blank where the quantity should go.</p><p><code>println!</code> prints a line of text without the surrounding quotes. Inside that text, <code>{name}</code> leaves a space for the value of <code>name</code>. AirR fills it in when the program runs.</p><pre><code>count := 3
+name := &quot;Mia&quot;
+println!(&quot;{name} ordered ? rolls&quot;)</code></pre>
+    <p>Replace the question mark so the receipt reads <code>Mia ordered 3 rolls</code>. Use the quantity in <code>count</code>.</p><details><summary>Hint</summary><p>Copy the shape of <code>{name}</code> and put <code>count</code> between the braces. Keep the <code>!</code> after <code>println</code>.</p></details></section><section><h2 id="remainder">13 · Full boxes and extras</h2>
+    <p>We have 14 rolls and four fit in a box. After packing all the full boxes, how many rolls are left?</p><p>With positive whole numbers, <code>/</code> gives the number of full groups. <code>14 / 4</code> gives 3. The percent sign <code>%</code> finds the remainder. For example, <code>9 % 4</code> gives 1 because two groups use up eight.</p><pre><code>rolls := 14
+print(rolls / 4)
+print(rolls)</code></pre>
+    <p>Keep the first line of output for full boxes. Make the second show the leftover rolls.</p><details><summary>Hint</summary><p>Use the same two numbers as the line above and switch the operator to <code>%</code>.</p></details></section><section><h2 id="decimals">14 · Divide a weight</h2>
+    <p>Two bakers share 2.5 kilograms of dough equally. A whole number won’t tell us how much to weigh out.</p><p>A decimal point lets us work with fractions of a unit. Here <code>2.0</code> means two written as a decimal. Dividing two decimal numbers keeps the fractional part of the answer.</p><pre><code>kg := 2.5
+print(kg)</code></pre>
+    <p>We have the total weight. Divide <code>kg</code> by <code>2.0</code> to show the weight of one share.</p><details><summary>Hint</summary><p>Put the division inside <code>print( )</code>. Use a dot between 2 and 0.</p></details></section><section><h2 id="both">15 · Check two conditions</h2>
+    <p>A small bag fits one to six rolls. The current rule accepts an empty order.</p><p><code>count &lt;= 6</code> asks whether the bag is big enough. Join two questions with <code>&amp;&amp;</code> when both answers must be true. For example, <code>x &gt; 1 &amp;&amp; x &lt; 4</code> accepts the whole numbers 2 and 3.</p><pre><code>count := 0
+print(count &lt;= 6)</code></pre>
+    <p>Add a condition to accept only quantities from 1 through 6, including both ends.</p><details><summary>Hint</summary><p>Keep <code>count &lt;= 6</code> and also require <code>count &gt;= 1</code>.</p></details></section><section><h2 id="delivery">16 · Save an if result</h2>
+    <p>Delivery costs 5 yuan. The bakery now delivers orders of three rolls or more for free.</p><p>An <code>if</code> can produce a value. Here the first pair of braces gives <code>0</code> and the second gives <code>5</code>. The selected number becomes <code>fee</code>. The next line adds it to the price of the rolls.</p><pre><code>count := 3
+fee := if count &gt;= 4 { 0 } else { 5 }
+print(count * 12 + fee)</code></pre>
+    <p>The old rule starts at four. Change the condition so three rolls cost just 36 yuan delivered.</p><details><summary>Hint</summary><p>Only the number after <code>&gt;=</code> needs to change.</p></details></section><section><h2 id="pair">17 · Unpack a pair</h2>
+    <p>A handwritten order has two numbers, quantity first and price second. This customer chose a more expensive roll.</p><p>A tuple keeps several values together in a fixed order. The comma in <code>(3, 15)</code> separates the two values. <code>let (count, price) = order</code> gives each one a name, from left to right.</p><pre><code>order := (3, 15)
+let (count, price) = order
+print(count * 12)</code></pre>
+    <p>Replace the old fixed price in the calculation. Use both values from the order to find the total.</p><details><summary>Hint</summary><p>Multiply <code>count</code> by <code>price</code>. The second number in the pair can change.</p></details></section><section><h2 id="array">18 · Update one slot</h2>
+    <p>A rack has three shelves. Two more rolls go onto the middle shelf.</p><p><code>[2, 3, 4]</code> creates an array with three slots. Its length stays fixed. Just like a vector, the first slot is <code>0</code>. A slot on the left of <code>=</code> tells AirR where to store the new value.</p><pre><code>rack := [2, 3, 4]
+rack[1] = rack[1] + 1
+print(rack)</code></pre>
+    <p>The middle shelf currently gets one extra roll. Update it to add two. Keep all three starting counts.</p><details><summary>Hint</summary><p><code>rack[1]</code> reads the old count on the middle shelf. Add 2 to it on the right of <code>=</code>.</p></details></section><section><h2 id="function">19 · Define a function</h2>
+    <p>The register and the delivery desk need the same free delivery rule. Let’s give that rule a name.</p><p>A function is a named calculation. <code>fn free</code> defines one. It takes a whole number <code>n</code> of type <code>i64</code>. The arrow points to the type of the answer, <code>bool</code>, meaning true or false. The last expression inside the braces gives that answer.</p><pre><code>count := 3
+fn free(n: i64) -&gt; bool {
+    n &gt;= 3
+}
+print(count)</code></pre>
+    <p>The last line still prints the quantity. Call <code>free</code> with <code>count</code> to show whether delivery is free.</p><details><summary>Hint</summary><p>Calling a function means writing its name with the input in parentheses. Put <code>free(count)</code> inside <code>print( )</code>.</p></details></section><section><h2 id="defaults">20 · Use a default value</h2>
+    <p>A second branch offers free delivery from two rolls on opening day. The original shop still requires three.</p><p>A name for an input, such as <code>limit</code>, is a parameter. <code>limit: i64 = 3</code> gives it a default value. The first call uses 3. The second call names <code>limit</code> to set a different value for that call alone.</p><pre><code>count := 2
+fn free(n: i64, limit: i64 = 3) -&gt; bool {
+    n &gt;= limit
+}
+print(free(count))
+print(free(count, limit = 4))</code></pre>
+    <p>Keep the default for the original shop. Set the second call’s limit to two.</p><details><summary>Hint</summary><p>Change <code>limit = 4</code> on the last line. Leave the definition alone.</p></details></section><section><h2 id="mut">21 · Change the caller’s value</h2>
+    <p>Each sample order can contain up to six rolls. Someone just asked for eight.</p><p><code>mut</code> signals that the function may change the original variable. Write it in both the definition and the call. When we call <code>cap</code> with <code>mut count</code>, changing <code>n</code> inside the function updates <code>count</code> too. A small enough order passes through unchanged.</p><pre><code>count := 8
+fn cap(mut n: i64) {
+    if n &gt; 6 { n = 6 }
+}
+// cap
+print(count)</code></pre>
+    <p>The line starting with <code>//</code> is a note that AirR skips. Replace it with a call to <code>cap</code> so the limit takes effect before printing.</p><details><summary>Hint</summary><p>Write <code>cap(mut count)</code> on its own line. Remove the two slashes so the line runs.</p></details></section><section><h2 id="module">22 · Share a price list</h2>
+    <p>Both shops use the same price list. The register still has yesterday’s price written into the calculation.</p><p>A module groups related definitions. <code>mod prices</code> holds a constant, a value that stays fixed during a run. <code>pub</code> lets other code see it. <code>use prices::ROLL</code> brings the name <code>ROLL</code> from that module into the calculation.</p><pre><code>mod prices { pub const ROLL: i64 = 12 }
+use prices::ROLL
+count := 2
+print(count * 10)</code></pre>
+    <p>Use the price list in the last line. Two rolls should now cost 24 yuan.</p><details><summary>Hint</summary><p>Replace <code>10</code> with the constant’s name <code>ROLL</code>. Use capital letters.</p></details></section><section><h2 id="range">23 · Number a batch</h2>
+    <p>Four identical bags are ready. Each needs its own pickup number, starting at 1.</p><p><code>1..bags</code> describes a range. A <code>for</code> loop visits each whole number starting at 1 and stops just before <code>bags</code>. If <code>bags</code> is 4, the loop prints 1, 2 and 3.</p><pre><code>bags := 4
+for (i in 1..bags) {
+    print(i)
+}</code></pre>
+    <p>Make a label for every bag, including the last one. Make the end of the range depend on <code>bags</code>.</p><details><summary>Hint</summary><p>To include 4, stop just before 5. Add one to <code>bags</code> at the end of the range.</p></details></section><section><h2 id="while">24 · Repeat while there’s room</h2>
+    <p>The oven bakes three rolls at a time. We want to run full batches and count what still needs baking.</p><p><code>while</code> checks a condition before each round. Each round takes three rolls off the waiting list. Eventually the condition becomes false and the loop stops. Keep the subtraction so the number keeps going down.</p><pre><code>waiting := 6
+while waiting &gt; 3 {
+    waiting = waiting - 3
+}
+print(waiting)</code></pre>
+    <p>There are six rolls waiting. The loop stops with exactly three left. Fix the condition to bake that last full batch.</p><details><summary>Hint</summary><p>A batch can start if <code>waiting</code> is greater than or equal to 3. Only edit the comparison.</p></details></section><section><h2 id="push">25 · Add a late order</h2>
+    <p>We counted the customers too early. One more person ordered five rolls.</p><p>A vector can grow. After the dot in <code>orders.push(5)</code>, <code>push</code> adds one value at the end. <code>orders.len()</code> counts the entries at the moment it runs. The value saved earlier in <code>before</code> stays the same.</p><pre><code>orders := c(2, 1, 4)
+before := orders.len()
+orders.push(5)
+print(before)</code></pre>
+    <p>Show how many customers there are after the late order. Count orders, regardless of how many rolls each contains.</p><details><summary>Hint</summary><p>Read the length again inside <code>print( )</code>, after <code>push</code> has run.</p></details></section><section><h2 id="slice">26 · Sort and take a slice</h2>
+    <p>The bakery offers two express slots to the smallest orders. Which quantities should the baker prepare first?</p><p><code>sort()</code> puts the smallest quantities first. A range inside square brackets selects a slice. <code>0..1</code> starts at position 0 and stops before 1, so it selects just one entry. <code>to_vec()</code> copies the selection into a new vector.</p><pre><code>orders := c(5, 1, 3, 2)
+orders.sort()
+print(orders[0..1].to_vec())</code></pre>
+    <p>Change the slice to take both of the smallest orders.</p><details><summary>Hint</summary><p>To get positions 0 and 1, stop before position 2.</p></details></section><section><h2 id="struct">27 · Fields with names</h2>
+    <p>Was the first number on that order the price or the quantity? Let’s label both.</p><p><code>struct</code> defines a new type of value. An <code>Order</code> has two named parts called fields, <code>qty</code> for quantity and <code>price</code> for unit price. <code>Order { ... }</code> fills in a particular order. A dot reads one field, as in <code>order.qty</code>.</p><pre><code>count := 3
+struct Order { qty: i64, price: i64 }
+order := Order { qty: count, price: 12 }
+print(order.qty)</code></pre>
+    <p>Calculate the bill from the two fields of <code>order</code>. The last line currently shows just the quantity.</p><details><summary>Hint</summary><p>Multiply <code>order.qty</code> by <code>order.price</code>. Read the field names after each dot.</p></details></section><section><h2 id="method">28 · Ask an order a question</h2>
+    <p>The shop marks orders of three rolls or more as large. Let’s put that rule next to the order itself.</p><p>A method is a function you call on a value. <code>impl Order</code> is where we add methods for orders. In <code>bulk</code>, <code>ref self</code> lets us read the current order. <code>self.qty</code> is its quantity. Call the method with a dot and parentheses.</p><pre><code>count := 3
+struct Order { qty: i64 }
+impl Order {
+    fn bulk(ref self) -&gt; bool {
+        self.qty &gt;= 3
+    }
+}
+order := Order { qty: count }
+print(order.qty)</code></pre>
+    <p>Use the new <code>bulk</code> method on <code>order</code> to show whether this is a large order.</p><details><summary>Hint</summary><p>Replace <code>order.qty</code> in the last line with <code>order.bulk()</code>. AirR supplies the current order as <code>self</code>.</p></details></section><section><h2 id="enum">29 · Choose a delivery type</h2>
+    <p>Customers can collect a bag at the counter or have it delivered by bike. Only bike orders pay a fee.</p><p><code>enum</code> lists the possible choices for a type. <code>Delivery::Bike</code> picks the bike choice. <code>match</code> looks at <code>kind</code> and follows the matching line. The value after <code>=&gt;</code> on that line becomes the fee. Each choice gets a line.</p><pre><code>kind := Delivery::Bike
+enum Delivery { Pickup, Bike }
+fee := match kind {
+    Delivery::Pickup =&gt; 0,
+    Delivery::Bike =&gt; 2,
+}
+print(fee)</code></pre>
+    <p>Charge 5 yuan for a bike delivery. Keep pickup free.</p><details><summary>Hint</summary><p>Find <code>Delivery::Bike</code> inside the braces after <code>match</code>. Change the number after its arrow.</p></details></section><section><h2 id="match">30 · Unpack a choice</h2>
+    <p>A sale tells us how many rolls to pack. A cancellation has no quantity. How much should we charge?</p><p>A choice can carry data. <code>Sale::Rolls(3)</code> carries 3. In <code>match</code>, the pattern <code>Sale::Rolls(n)</code> gives that number the local name <code>n</code>. Only this line can use it. The cancelled choice carries nothing.</p><pre><code>order := Sale::Rolls(3)
+enum Sale { Rolls(i64), Cancelled }
+bill := match order {
+    Sale::Rolls(n) =&gt; n,
+    Sale::Cancelled =&gt; 0,
+}
+print(bill)</code></pre>
+    <p>Make the first branch give the amount at 12 yuan per roll. A cancellation should still cost zero.</p><details><summary>Hint</summary><p>Use <code>n * 12</code> after the first arrow. Leave the <code>n</code> inside the pattern alone.</p></details></section><section><h2 id="option">31 · When a value is missing</h2>
+    <p>We pack the newest order first. Once that bag is ready, are there any more rolls to pack?</p><p><code>pop()</code> removes the last entry. It returns an optional value, called an <code>Option</code>. A successful removal gives <code>Some</code> with the quantity inside it. An empty list gives <code>None</code>. <code>unwrap_or(0)</code> takes the number out, using zero if there is none.</p><pre><code>orders := c(2, 5)
+packed := orders.pop()
+more := orders.pop()
+print(more)</code></pre>
+    <p>The first bag is packed. Display just the number for the second bag, or zero when there is no second bag.</p><details><summary>Hint</summary><p>Inside <code>print</code>, add <code>.unwrap_or(0)</code> after <code>more</code>.</p></details></section><section><h2 id="some">32 · Match Some and None</h2>
+    <p>Every bag needs a label. The printer currently produces a blank label even when the last bag is gone.</p><p><code>match</code> also works on an <code>Option</code>. The <code>Some(n)</code> branch runs when there is another order. The <code>None</code> branch runs when the list is empty. Here each branch decides how many labels to print.</p><pre><code>orders := c(5)
+packed := orders.pop()
+labels := match orders.pop() {
+    Some(n) =&gt; 1,
+    None =&gt; 1,
+}
+print(labels)</code></pre>
+    <p>Fix the empty case. Print zero labels when there is no order, and one label for any size of order.</p><details><summary>Hint</summary><p>The first <code>pop()</code> takes the only order. Look for the arrow after <code>None</code>.</p></details></section><section><h2 id="result">33 · Read a number from text</h2>
+    <p>An online order arrived as the text “12”. A customer could also type “two”. How can we tell them apart?</p><p><code>from_str</code> tries to read text as a whole number. It returns a <code>Result</code>. Success gives <code>Ok(n)</code> with the number. Failure gives <code>Err(e)</code> with information about the error. The <code>use</code> line brings this reader from AirR’s standard library.</p><pre><code>text := &quot;12&quot;
+use std::i64::from_str
+count := match from_str(text) {
+    Ok(n) =&gt; 1,
+    Err(e) =&gt; 0,
+}
+print(count)</code></pre>
+    <p>The register currently records every valid order as one roll. Keep the actual number on success. Use zero if the text cannot be read.</p><details><summary>Hint</summary><p>The name <code>n</code> in <code>Ok(n)</code> already holds the number. Return it after the arrow.</p></details></section><section><h2 id="propagate">34 · Pass an error back</h2>
+    <p>Someone typed “two” in the quantity box. Staff need to tell a typing mistake from a small order.</p><p><code>String</code> means text. Here <code>unwrap_or(0)</code> turns a reading error into zero, so the shop sees a small order. Put <code>?</code> after <code>from_str(s)</code> to take the number out of <code>Ok</code>. On <code>Err</code>, it ends the function immediately and sends the error back.</p><pre><code>text := &quot;two&quot;
+use std::i64::from_str
+use std::num::ParseIntError
+fn bulk(s: String) -&gt; Result&lt;bool, ParseIntError&gt; {
+    n := from_str(s).unwrap_or(0)
+    Ok(n &gt;= 3)
+}
+print(bulk(text))</code></pre>
+    <p>Pass the error back for “two”. Keep the discount rule for valid numbers. This time an output starting with <code>Err</code> is correct.</p><details><summary>Hint</summary><p>Replace all of <code>.unwrap_or(0)</code>, including the dot, with one question mark.</p></details></section><section><h2 id="generic">35 · One function, two types</h2>
+    <p>A customer changes both the quantity and the pickup preference. In each case we want the latest choice.</p><p><code>&lt;T&gt;</code> lets a function work with different types. Think of <code>T</code> as a blank filled in for each call. The two inputs and the answer share that type. Here one call uses whole numbers and the other uses true or false. This is a generic function.</p><pre><code>count := 4
+fn latest&lt;T&gt;(old: T, new: T) -&gt; T {
+    old
+}
+print(latest(1, count))
+print(latest(false, true))</code></pre>
+    <p>The function keeps returning the old choice. Fix the function body so both calls keep the new choice.</p><details><summary>Hint</summary><p>The first input is named <code>old</code> and the second is <code>new</code>. Return the second name.</p></details></section><section><h2 id="trait">36 · A shared counting rule</h2>
+    <p>Bags and boxes can both tell us how many rolls they contain. Let’s teach the counter to read a bag first.</p><p>A trait describes what a type can do. <code>Count</code> asks for a method called <code>units</code>. <code>impl Count for Bag</code> supplies that method for bags. In <code>read</code>, <code>T: Count</code> accepts any type with that ability. <code>ref</code> lets the function read the item.</p><pre><code>count := 4
+trait Count { fn units(ref self) -&gt; i64 }
+struct Bag { qty: i64 }
+impl Count for Bag {
+    fn units(ref self) -&gt; i64 { 1 }
+}
+fn read&lt;T: Count&gt;(ref item: T) -&gt; i64 {
+    item.units()
+}
+bag := Bag { qty: count }
+print(read(bag))</code></pre>
+    <p>The bag currently reports one, counting the bag itself. Make <code>units</code> return the quantity inside it.</p><details><summary>Hint</summary><p>Inside <code>impl</code>, replace the fixed number with <code>self.qty</code>. The counter already calls <code>units()</code> for you.</p></details></section><section><h2 id="assert">37 · Test a boundary</h2>
+    <p>Two rolls pay for delivery. Four rolls ship free. Both checks passed, but a customer who ordered three still paid a fee.</p><p><code>assert_eq</code> compares a calculation with the expected answer. If they differ, the program stops and reports the mismatch. If they agree it continues quietly. Our checks cover 2 and 4. The last line tries the missing boundary, 3.</p><pre><code>count := 3
+fn free(n: i64) -&gt; bool { n &gt; 3 }
+assert_eq(free(2), false)
+assert_eq(free(4), true)
+print(free(count))</code></pre>
+    <p>Fix the free delivery rule so it also covers three rolls. Keep both checks passing.</p><details><summary>Hint</summary><p>Use <code>&gt;= 3</code> in <code>free</code>. To keep the boundary as a test, try adding <code>assert_eq(free(3), true)</code> before the final line.</p></details></section><section><h2 id="contract">38 · Promise a result</h2>
+    <p>A box holds six rolls. Whatever we put in, the number inside plus the number of empty spaces should always be six.</p><p>A contract states a rule for every allowed input. <code>requires</code> limits <code>n</code> to 0 through 6. <code>ensures</code> says what must be true of the answer, called <code>result</code>. Here <code>==</code> checks equality. AirR checks that the calculation keeps this promise.</p><pre><code>count := 4
+fn left(n: i64) -&gt; i64
+    requires 0 &lt;= n &amp;&amp; n &lt;= 6
+    ensures n + result == 6
+{
+    6 - n
+}
+print(count)</code></pre>
+    <p>The register shows the number already packed. Call <code>left</code> on that number to show the empty spaces.</p><details><summary>Hint</summary><p>Put <code>left(count)</code> inside <code>print( )</code>. To explore the check, try changing <code>6 - n</code> to <code>5 - n</code> and then change it back.</p></details></section><section><h2 id="map">39 · Transform each order</h2>
+    <p>Remember the four customers from our first day? We need their bills in the same order.</p><p><code>into_iter()</code> lets us visit a vector one entry at a time. <code>map</code> applies a short function to each entry. In <code>|n| n</code>, the bars name the input and the part after them gives the new value. <code>collect()</code> gathers the results into a vector.</p><pre><code>orders := c(3, 1, 2, 3)
+items := orders.into_iter()
+bills := items.map(|n| n)
+print(bills.collect())</code></pre>
+    <p>Change the short function so it turns each quantity into a bill at 12 yuan per roll.</p><details><summary>Hint</summary><p>Keep <code>|n|</code> for the input. After the second bar, multiply that input by 12.</p></details></section><section><h2 id="filter">40 · Keep matching orders</h2>
+    <p>The shop wants a report for orders of two rolls or more. First we need to see which orders qualify.</p><p><code>filter</code> asks a yes or no question for each item. It keeps the original item when the answer is true. <code>|n| n &gt; 2</code> keeps both threes, but misses the order of exactly two.</p><pre><code>orders := c(3, 1, 2, 3)
+items := orders.into_iter()
+large := items.filter(|n| n &gt; 2)
+print(large.collect())</code></pre>
+    <p>Keep every order with at least two rolls. Preserve the order and any repeated quantities.</p><details><summary>Hint</summary><p>The question follows <code>|n|</code>. Include 2 by using <code>&gt;=</code>.</p></details></section><section><h2 id="fold">41 · Combine many into one</h2>
+    <p>We know how many people came in. How many rolls did we sell across all the orders?</p><p><code>fold</code> keeps a running value. The first input, <code>0</code>, is its starting point. In <code>|sum, n|</code>, <code>sum</code> is the total so far and <code>n</code> is the next quantity. The answer from each step becomes <code>sum</code> for the next one.</p><pre><code>orders := c(3, 1, 2, 3)
+items := orders.into_iter()
+total := items.fold(0, |sum, n| sum + 1)
+print(total)</code></pre>
+    <p>We’re adding one for each customer. Change the calculation to add the rolls in each order.</p><details><summary>Hint</summary><p>Add <code>n</code> to <code>sum</code>. Try tracing the first two steps on paper, starting at zero.</p></details></section><section><h2 id="report">42 · Build the sales report</h2>
+    <p>It’s closing time again. Can you reproduce the first day’s 96 yuan in sales from qualifying orders?</p><p>Follow each line in turn. <code>items</code> supplies the quantities. <code>filter</code> chooses orders, <code>map</code> converts them to prices, and <code>fold</code> adds the prices. <code>println!</code> fills the result into the report. There are two mistakes, one in the selection and one in the price.</p><pre><code>orders := c(3, 1, 2, 3)
+items := orders.into_iter()
+large := items.filter(|n| n &gt; 2)
+bills := large.map(|n| n * 10)
+sales := bills.fold(0, |sum, x| sum + x)
+println!(&quot;Sales {sales}&quot;)</code></pre>
+    <p>Keep orders of two rolls or more and charge 12 yuan per roll. The report must also work on days when no order qualifies.</p><details><summary>Hint</summary><p>First use <code>n &gt;= 2</code> in <code>filter</code>. The quantities left are 3, 2 and 3. Then use <code>n * 12</code> in <code>map</code>. The total starts at zero.</p></details></section></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

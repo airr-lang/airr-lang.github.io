@@ -4,6 +4,7 @@
 
 ## Start here
 
+- [Beginner tour](https://airr-lang.github.io/tour/)
 - [Language introduction](https://airr-lang.github.io/intro/)
 - [AirR by example](https://airr-lang.github.io/docs/)
 - [Proof guide](https://airr-lang.github.io/docs/proofs/01-implications/)
@@ -22,4 +23,5 @@
 ## Optional
 
 - [简体中文介绍](https://airr-lang.github.io/zh/intro/)
+- [零基础入门](https://airr-lang.github.io/zh/tour/)
 - [Privacy and cookies](https://airr-lang.github.io/privacy/)

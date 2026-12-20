@@ -29,11 +29,11 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"List::zip_nil_left · AirR theorem finder","url":"https://airr-lang.github.io/theorems/List.zip_nil_left/","description":"Read the declaration and try a checked AirR example of List::zip_nil_left.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DYWu73q6.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DjFcFRsb.css">
+  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>List::zip_nil_left</h1><h2>Declaration</h2><pre><code>pub proof fn zip_nil_left&lt;A: Type(_), B: Type(_)&gt;(ys: List&lt;B&gt;)
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>List::zip_nil_left</h1><h2>Declaration</h2><pre><code>pub proof fn zip_nil_left&lt;A: Type(_), B: Type(_)&gt;(ys: List&lt;B&gt;)
 ensures List::zip(List::nil(A), ys) == List::nil</code></pre><h2>Conclusion</h2><pre><code>List::zip(List::nil(A), ys) == List::nil</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::List::zip_nil_left
 
 proof fn demo&lt;A: Type(_), B: Type(_)&gt;(ys: List&lt;B&gt;)
