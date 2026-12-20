@@ -29,11 +29,11 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"Lean guide · AirR","url":"https://airr-lang.github.io/lean/","description":"Compare ten proofs in AirR and Lean 4 line by line. Practice applying theorems, rewriting equalities, splitting cases and proving by induction.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-BNOhaP-E.js"></script>
+  <script type="module" crossorigin src="/assets/index-MMMZXIH3.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-BHPLpJ8q.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#keep">01 · Use a premise</a> <a href="#equal-sum">02 · Reflexivity and computation</a> <a href="#read-a">03 · Apply a theorem</a> <a href="#lookup">04 · Reuse a proof</a> <a href="#mixed">05 · Find a matching assumption</a> <a href="#extend-bound">06 · Name an intermediate result</a> <a href="#move-bound">07 · Rewrite an equality</a> <a href="#align">08 · Rewrite backwards and simplify</a> <a href="#right-zero">09 · Split into cases</a> <a href="#zero-add">10 · Induction on natural numbers</a></aside><article><h1>Lean guide</h1><p>Compare ten proofs in AirR and Lean 4 line by line. Practice applying theorems, rewriting equalities, splitting cases and proving by induction.</p><section id="keep"><h2>01 · Use a premise</h2>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/intro/">Start here</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#keep">01 · Use a premise</a> <a href="#equal-sum">02 · Reflexivity and computation</a> <a href="#read-a">03 · Apply a theorem</a> <a href="#lookup">04 · Reuse a proof</a> <a href="#mixed">05 · Find a matching assumption</a> <a href="#extend-bound">06 · Name an intermediate result</a> <a href="#move-bound">07 · Rewrite an equality</a> <a href="#align">08 · Rewrite backwards and simplify</a> <a href="#right-zero">09 · Split into cases</a> <a href="#zero-add">10 · Induction on natural numbers</a></aside><article><h1>Lean guide</h1><p>Compare ten proofs in AirR and Lean 4 line by line. Practice applying theorems, rewriting equalities, splitting cases and proving by induction.</p><section><h2 id="keep">01 · Use a premise</h2>
       <p>In AirR, requires names the evidence h. In Lean, (h : P) does the same. Both goals are P, so exact can use h directly.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L5">AirR</a><pre><code># 1. A named premise can prove the goal directly.
 proof fn keep(P: Prop)
@@ -50,7 +50,7 @@ theorem keep (P : Prop)
     := by
   exact h
 
-</code></pre></div></div></section><section id="equal-sum"><h2>02 · Reflexivity and computation</h2>
+</code></pre></div></div></section><section><h2 id="equal-sum">02 · Reflexivity and computation</h2>
       <p>Both sides reduce to 5. AirR uses rfl() and Lean uses rfl to close the equality.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L13">AirR</a><pre><code># 2. Reflexivity also works after computation.
 proof fn equal_sum()
@@ -65,7 +65,7 @@ theorem equal_sum
     := by
   rfl
 
-</code></pre></div></div></section><section id="read-a"><h2>03 · Apply a theorem</h2>
+</code></pre></div></div></section><section><h2 id="read-a">03 · Apply a theorem</h2>
       <p>After apply uses active, the remaining goal is n ≤ len_a. Remove the last exact step in the editor to see it.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L20">AirR</a><pre><code># 3. Apply a theorem with the first premise already supplied.
 proof fn read_a(i: Nat, n: Nat, len_a: Nat)
@@ -92,7 +92,7 @@ theorem read_a (i n len_a : Nat)
 
 -- Inspect the remaining goal, then try removing exact ha.
 -- The goal on line 27 is n ≤ len_a.
-</code></pre></div></div></section><section id="lookup"><h2>04 · Reuse a proof</h2>
+</code></pre></div></div></section><section><h2 id="lookup">04 · Reuse a proof</h2>
       <p>The earlier proof read_a takes three numbers and two pieces of evidence. Both versions supply all five arguments in the same order.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L33">AirR</a><pre><code># 4. Reuse the proof without repeating the steps.
 proof fn lookup(i: Nat, n: Nat, size: Nat)
@@ -111,7 +111,7 @@ theorem lookup (i n size : Nat)
     :=
   read_a i n size inside fits
 
-</code></pre></div></div></section><section id="mixed"><h2>05 · Find a matching assumption</h2>
+</code></pre></div></div></section><section><h2 id="mixed">05 · Find a matching assumption</h2>
       <p>Applying read_a leaves two goals. AirR’s find_assumption() and Lean’s assumption both find inside for the first one.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L42">AirR</a><pre><code># 5. Let a strategy close the first goal, then supply the second proof.
 proof fn mixed(i: Nat, n: Nat, size: Nat)
@@ -138,7 +138,7 @@ theorem mixed (i n size : Nat)
 
 
 -- Compare the two goals before assumption with the one before exact.
-</code></pre></div></div></section><section id="extend-bound"><h2>06 · Name an intermediate result</h2>
+</code></pre></div></div></section><section><h2 id="extend-bound">06 · Name an intermediate result</h2>
       <p>After intro names the final premise, both proofs establish i &lt; m as an intermediate step. Lean uses have to name it bound.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L55">AirR</a><pre><code># 6. Name an intermediate result. A failed search leaves the goal open.
 proof fn extend_bound(i: Nat, n: Nat, m: Nat, cap: Nat)
@@ -165,7 +165,7 @@ theorem extend_bound (i n m cap : Nat)
   apply Nat.lt_of_lt_of_le bound
   exact last
 
-</code></pre></div></div></section><section id="move-bound"><h2>07 · Rewrite an equality</h2>
+</code></pre></div></div></section><section><h2 id="move-bound">07 · Rewrite an equality</h2>
       <p>Rewriting x as y turns x &lt; n into y &lt; n. The premise small now matches the goal.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L68">AirR</a><pre><code># 7. Rewrite using an equality before finishing with a local premise.
 proof fn move_bound(x: Nat, y: Nat, n: Nat)
@@ -186,7 +186,7 @@ theorem move_bound (x y n : Nat)
   rw [same]
   exact small
 
-</code></pre></div></div></section><section id="align"><h2>08 · Rewrite backwards and simplify</h2>
+</code></pre></div></div></section><section><h2 id="align">08 · Rewrite backwards and simplify</h2>
       <p>Use the equality from right to left to replace y with x. Compare same.symm() in AirR with ← same in Lean.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L78">AirR</a><pre><code># 8. Reverse a rewrite and simplify addition by zero.
 proof fn align(x: Nat, y: Nat)
@@ -203,7 +203,7 @@ theorem align (x y : Nat)
     := by
   simp [← same]
 -- All examples use Lean Init.
-</code></pre></div></div></section><section id="right-zero"><h2>09 · Split into cases</h2>
+</code></pre></div></div></section><section><h2 id="right-zero">09 · Split into cases</h2>
       <p>The cases step splits n into zero and a successor. Each branch can finish without an induction hypothesis.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L86">AirR</a><pre><code># 9. Split a natural number into zero and successor.
 proof fn right_zero(n: Nat)
@@ -224,7 +224,7 @@ theorem right_zero (n : Nat)
   | succ k =&gt; rfl
 
 
-</code></pre></div></div></section><section id="zero-add"><h2>10 · Induction on natural numbers</h2>
+</code></pre></div></div></section><section><h2 id="zero-add">10 · Induction on natural numbers</h2>
       <p>In the successor case, rewrite with add_succ, then use ih to replace 0 + k with k. The zero case has no ih.</p>
       <div class="static-pair"><div><a href="/examples/proof/tour.airr/#L96">AirR</a><pre><code># 10. Only the successor branch receives the induction hypothesis.
 proof fn zero_add(n: Nat)
