@@ -29,21 +29,21 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Set::union_subset · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Set.union_subset/","description":"Read the declaration and try a checked AirR example of Set::union_subset.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::union_subset</h1><h2>Declaration</h2><pre><code>pub proof fn union_subset&lt;U: Type&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
-requires ac: subset(A, C)
-requires bc: subset(B, C)
-ensures subset(union(A, B), C)</code></pre><h2>Assumptions</h2><pre><code>ac: subset(A, C)
-bc: subset(B, C)</code></pre><h2>Conclusion</h2><pre><code>subset(union(A, B), C)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::union_subset
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::union_subset</h1><h2>Declaration</h2><pre><code>pub proof fn union_subset&lt;α: Type(_)&gt;(implicit s: Set&lt;α&gt;, implicit t: Set&lt;α&gt;, implicit r: Set&lt;α&gt;)
+requires sr: subset(s, r)
+requires tr: subset(t, r)
+ensures subset(union(s, t), r)</code></pre><h2>Assumptions</h2><pre><code>sr: subset(s, r)
+tr: subset(t, r)</code></pre><h2>Conclusion</h2><pre><code>subset(union(s, t), r)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::union_subset
 
-proof fn demo&lt;U: Type&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
-    requires ac: subset(A, C)
-    requires bc: subset(B, C)
-    ensures subset(union(A, B), C)
-by { exact(union_subset(U, A, B, C, ac, bc)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+proof fn demo&lt;α: Type(_)&gt;(s: Set&lt;α&gt;, t: Set&lt;α&gt;, r: Set&lt;α&gt;)
+    requires sr: subset(s, r)
+    requires tr: subset(t, r)
+    ensures subset(union(s, t), r)
+by { exact(union_subset(sr, tr)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
   <script type="text/airr">let unit_price = 12
 quantity := 3
 paid := 50

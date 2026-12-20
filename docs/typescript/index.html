@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>TypeScript and Bun · AirR</title>
+  <meta name="description" content="The Rust backend is the default. Enable the optional ts Cargo feature to add TypeScript to the same compiler. Run these commands from the checkout root.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="TypeScript and Bun · AirR">
+  <meta property="og:description" content="The Rust backend is the default. Enable the optional ts Cargo feature to add TypeScript to the same compiler. Run these commands from the checkout root.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/typescript/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="TypeScript and Bun · AirR">
+  <meta name="twitter:description" content="The Rust backend is the default. Enable the optional ts Cargo feature to add TypeScript to the same compiler. Run these commands from the checkout root.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/typescript/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"TypeScript and Bun · AirR","url":"https://airr-lang.github.io/docs/typescript/","description":"The Rust backend is the default. Enable the optional ts Cargo feature to add TypeScript to the same compiler. Run these commands from the checkout root.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#run-a-script">Run a script</a> <a href="#export-a-module">Export a module</a> <a href="#choose-a-target">Choose a target</a></aside><article><h1 id="typescript-and-bun">TypeScript and Bun</h1>
+<p>The Rust backend is the default. Enable the optional <code>ts</code> Cargo feature to add
+TypeScript to the same compiler. Run these commands from the checkout root.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>./tools/build-airr.rs core --ts
+export PATH="$PWD/target/release:$PATH"
+mkdir -p work
+airr build examples/basics/change.airr --emit=ts --source-map -o work/change.ts</code></pre></figure><p>The last command writes <code>change.ts</code> and <code>change.ts.map</code>. Source generation
+works without Bun. For a debug build with the default CLI tools, use
+<code>cargo build --locked --features ts</code> and run <code>target/debug/airr</code>.</p>
+<h2 id="run-a-script">Run a script</h2>
+<p>With Bun 1.5 on your path, try the <a href="/examples/basics/change.airr/">change example</a>.
+Each run prints <code>14</code>. The build command produces a standalone executable.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr run --backend=bun examples/basics/change.airr
+airr build --backend=bun examples/basics/change.airr -o work/change
+./work/change
+airr repl --backend=bun --no-rc -e 'width := 12.5' -e 'width * 3.5'</code></pre></figure><p>For the browser, open the <a href="https://airr-lang.github.io/#/play">playground</a>,
+choose <strong>TS</strong> and select <strong>JS + proofs</strong> in the file menu. Try this script.
+Change <code>filled</code> to <code>6</code> and select <strong>Check</strong> to see why the call fails.</p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">fn</span> <span class="tok-function">empty_stars</span>(filled: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> <span class="tok-number">0</span> &lt;= filled &amp;&amp; filled &lt;= <span class="tok-number">5</span>
+    <span class="tok-keyword">ensures</span> <span class="tok-number">0</span> &lt;= <span class="tok-keyword">result</span> &amp;&amp; filled + <span class="tok-keyword">result</span> == <span class="tok-number">5</span>
+{ <span class="tok-number">5</span> - filled }
+
+filled := <span class="tok-number">4</span>
+empty := <span class="tok-function">empty_stars</span>(filled)
+stars := unsafe <span class="tok-function">ts</span>(filled, empty) -&gt; <span class="tok-type">String</span> {
+    <span class="tok-string">"★"</span>.<span class="tok-function">repeat</span>(<span class="tok-function">Number</span>(filled)) + <span class="tok-string">"☆"</span>.<span class="tok-function">repeat</span>(<span class="tok-function">Number</span>(empty))
+}
+<span class="tok-function">print</span>(stars)</code></pre></figure><p>AirR verifies the bounds and the total before passing the two counts to
+JavaScript. Treat the embedded TypeScript expression as trusted host code.
+AirR <code>i64</code> values cross the boundary as <code>bigint</code>. Here both counts fit exactly
+in a JS <code>number</code>.</p>
+<h2 id="export-a-module">Export a module</h2>
+<p>Save the following as <code>work/area.airr</code>. The parameters and return value of
+type <code>f64</code> become TypeScript <code>number</code> values.</p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">area</span>(width: <span class="tok-type">f64</span>, height: <span class="tok-type">f64</span>) -&gt; <span class="tok-type">f64</span> {
+    width * height
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build work/area.airr --emit=ts-module -o work/area.ts</code></pre></figure><p>Import <code>area</code> from <code>./area.ts</code> in a TypeScript app. The compiler also writes
+<code>area.d.ts</code>. An exported function with <code>requires</code> checks its preconditions at
+the JS entry point. Keep runtime checks for inputs from outside AirR.</p>
+<p>To build a local npm archive, put a <code>package.json</code> with <code>name</code> and <code>version</code>
+beside <code>area.airr</code> and run <code>airr build work/area.airr --emit=npm -o work/dist</code>.
+Bun packages the ES module and declarations into a <code>.tgz</code> file. Publishing
+to a registry is a separate step.</p>
+<h2 id="choose-a-target">Choose a target</h2>
+<ul>
+<li><code>--emit=ts</code>, <code>--emit=ts-module</code> and <code>--emit=npm</code> default to a portable JS target.
+Use <code>--backend=browser</code> or <code>--backend=bun</code> for a runtime-specific build.</li>
+<li>In AirR, select code with <code>#[cfg(target_backend = &quot;ts&quot;)]</code> or
+<code>#[cfg(target_runtime = &quot;browser&quot;)]</code>. The compiler's Cargo features and
+the application's configuration are independent.</li>
+<li>Use <code>std::compat</code> for shared collections, <code>std::js</code> for host objects and
+regular expressions, and the optional <a href="https://github.com/airr-lang/airr/blob/main/airr_web/README.md">airr_web</a>
+package for Web APIs such as URL and Fetch.</li>
+<li>For standalone browser bindings, <code>./tools/build-airr.rs wasm --ts</code> adds
+<code>preview_ts</code>. The hosted playground already includes both backends and
+opens in Rust mode.</li>
+</ul>
+<nav><a href="/docs/tools/">Try an expression, a notebook or a C caller</a> <a href="/docs/vscode/">Edit AirR beside the Rust it generates</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

@@ -29,16 +29,16 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Set::subset_refl · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Set.subset_refl/","description":"Read the declaration and try a checked AirR example of Set::subset_refl.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::subset_refl</h1><h2>Declaration</h2><pre><code>pub proof fn rfl&lt;U: Type&gt;(A: Set&lt;U&gt;)
-ensures subset(A, A)</code></pre><h2>Conclusion</h2><pre><code>subset(A, A)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::subset_refl
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::subset_refl</h1><h2>Declaration</h2><pre><code>pub proof fn rfl&lt;α: Type(_)&gt;(implicit s: Set&lt;α&gt;)
+ensures subset(s, s)</code></pre><h2>Conclusion</h2><pre><code>subset(s, s)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::subset_refl
 
-proof fn demo&lt;U: Type&gt;(A: Set&lt;U&gt;)
-    ensures subset(A, A)
-by { exact(subset_refl(U, A)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+proof fn demo&lt;α: Type(_)&gt;(s: Set&lt;α&gt;)
+    ensures subset(s, s)
+by { exact(subset_refl()) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
   <script type="text/airr">let unit_price = 12
 quantity := 3
 paid := 50

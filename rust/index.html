@@ -29,7 +29,7 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"Rust guide · AirR","url":"https://airr-lang.github.io/rust/","description":"Compare AirR with Rust line by line, from variable bindings and ownership to generics, concurrency and Rust interoperability.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
@@ -169,6 +169,8 @@ fn scalars() {
     closed := false
     ratio: f64 := 5.0 / 2.0
     assert(open &amp;&amp; !closed &amp;&amp; ratio == 2.5)
+    assert_eq(ratio as i32, 2)  // Float-to-integer casts truncate toward zero.
+    assert_eq(300_u16 as u8, 44)  // Narrowing keeps the low bits.
     assert_eq((-5 / 2, -5 % 2), (-2, -1))
     assert_eq((1 &lt;&lt; 3) | 2, 10)
     assert(Inf &gt; 0.0 &amp;&amp; -Inf &lt; 0.0)
@@ -188,6 +190,8 @@ fn scalars() {
     let closed = false;
     let ratio: f64 = 5.0 / 2.0;
     assert!(open &amp;&amp; !closed &amp;&amp; ratio == 2.5);
+    assert_eq!(ratio as i32, 2); // Float-to-integer casts truncate toward zero.
+    assert_eq!(300_u16 as u8, 44); // Narrowing keeps the low bits.
     assert_eq!((-5 / 2, -5 % 2), (-2, -1));
     assert_eq!((1 &lt;&lt; 3) | 2, 10);
     assert!(f64::INFINITY &gt; 0.0 &amp;&amp; f64::NEG_INFINITY &lt; 0.0);
@@ -201,7 +205,7 @@ fn scalars() {
 }
 </code></pre></div></div></section><section><h2 id="vectors">05 · Vectors, arrays and ranges</h2>
       <p>Sorting a borrowed slice changes the original vector. Compare ref tail in AirR with &amp;mut in Rust. The earlier to_vec() copy keeps its original order.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L85">AirR</a><pre><code>// 05 Vectors, arrays and ranges. Indices start at zero. The upper bound is exclusive.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L87">AirR</a><pre><code>// 05 Vectors, arrays and ranges. Indices start at zero. The upper bound is exclusive.
 #[test]
 fn vectors() {
     v := c(30, 20, 10)
@@ -218,7 +222,7 @@ fn vectors() {
     // s := v[0..2] fails. Use ref to borrow or .to_vec() to copy.
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L85">Rust</a><pre><code>// 05 Vectors, arrays and ranges. Indices start at zero. The upper bound is exclusive.
+      <div><a href="/examples/tour.rs/#L87">Rust</a><pre><code>// 05 Vectors, arrays and ranges. Indices start at zero. The upper bound is exclusive.
 #[test]
 fn vectors() {
     let mut v = vec![30, 20, 10];
@@ -236,7 +240,7 @@ fn vectors() {
 }
 </code></pre></div></div></section><section><h2 id="moves">06 · Moves, clones and local references</h2>
       <p>Moving source transfers ownership. After clone(), a write through ref cell in AirR or *cell in Rust changes owned[0] and leaves the backup intact.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L102">AirR</a><pre><code>// 06 Moves, clones and local references.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L104">AirR</a><pre><code>// 06 Moves, clones and local references.
 #[test]
 fn ownership() {
     source := vec![0; 3]
@@ -247,7 +251,7 @@ fn ownership() {
     assert_eq((owned[0], backup[0]), (7, 0))
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L102">Rust</a><pre><code>// 06 Moves, clones and local references.
+      <div><a href="/examples/tour.rs/#L104">Rust</a><pre><code>// 06 Moves, clones and local references.
 #[test]
 fn ownership() {
     let source = vec![0; 3];
@@ -259,7 +263,7 @@ fn ownership() {
 }
 </code></pre></div></div></section><section><h2 id="references">07 · Returning references</h2>
       <p>The result of larger can borrow either input. AirR records both possible origins in ref[a, b]. Rust relates the input and output lifetimes with 'a.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L113">AirR</a><pre><code>// 07 Return a reference. Use static for static data. A single borrowed input lets you omit the origin.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L115">AirR</a><pre><code>// 07 Return a reference. Use static for static data. A single borrowed input lets you omit the origin.
 pub fn unit_label() -&gt; ref[static] String {
     &quot;rpm&quot;
 }
@@ -285,7 +289,7 @@ fn origins() {
     assert_eq((saved, a), (2, 3))
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L113">Rust</a><pre><code>// 07 Return a reference. Use 'static for static data and 'a to relate the inputs to the result.
+      <div><a href="/examples/tour.rs/#L115">Rust</a><pre><code>// 07 Return a reference. Use 'static for static data and 'a to relate the inputs to the result.
 pub fn unit_label() -&gt; &amp;'static str {
     &quot;rpm&quot;
 }
@@ -312,7 +316,7 @@ fn origins() {
 }
 </code></pre></div></div></section><section><h2 id="slices">08 · Disjoint slices</h2>
       <p>To swap two elements, AirR borrows disjoint ranges of one vector. Rust uses split_at_mut to obtain two non-overlapping mutable slices.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L139">AirR</a><pre><code>// 08 Write to disjoint slices together. The iterator lends a different element each time.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L141">AirR</a><pre><code>// 08 Write to disjoint slices together. The iterator lends a different element each time.
 #[test]
 fn separate_places() {
     v := c(1, 2, 3, 4)
@@ -347,7 +351,7 @@ fn cursors() {
     assert_eq(v, c(5, 5, 5))
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L139">Rust</a><pre><code>// 08 Write to disjoint slices together. The iterator lends a different element each time.
+      <div><a href="/examples/tour.rs/#L141">Rust</a><pre><code>// 08 Write to disjoint slices together. The iterator lends a different element each time.
 #[test]
 fn separate_places() {
     let mut v = vec![1, 2, 3, 4];
@@ -383,7 +387,7 @@ fn cursors() {
 }
 </code></pre></div></div></section><section><h2 id="structs">09 · Structs, methods and partial moves</h2>
       <p>The set_qty method updates an Order in place. Compare mut self in AirR with &amp;mut self in Rust.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L174">AirR</a><pre><code>// 09 Structs, methods and partial moves.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L176">AirR</a><pre><code>// 09 Structs, methods and partial moves.
 #[derive(Clone)]
 pub struct Order {
     pub shop: String,
@@ -420,7 +424,7 @@ fn callable_field() {
     assert_eq((rule.apply)(-3), 0)  // Parenthesize a callable field. Call methods with a dot.
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L174">Rust</a><pre><code>// 09 Structs, methods and partial moves.
+      <div><a href="/examples/tour.rs/#L176">Rust</a><pre><code>// 09 Structs, methods and partial moves.
 #[derive(Clone)]
 pub struct Order {
     pub shop: String,
@@ -458,7 +462,7 @@ fn callable_field() {
 }
 </code></pre></div></div></section><section><h2 id="traits">10 · Traits and dispatch</h2>
       <p>Compare the generic count function with dynamic. Both use the Count trait, but dynamic takes a trait object with Output fixed to i64.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L211">AirR</a><pre><code>// 10 Traits, associated types, static dispatch and dynamic dispatch.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L213">AirR</a><pre><code>// 10 Traits, associated types, static dispatch and dynamic dispatch.
 pub trait Count {
     type Output;
     fn units(ref self) -&gt; Self::Output
@@ -504,7 +508,7 @@ fn boxed_borrow() {
     // Removing + ref[text] from the return type causes an error.
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L211">Rust</a><pre><code>// 10 Traits, associated types, static dispatch and dynamic dispatch.
+      <div><a href="/examples/tour.rs/#L213">Rust</a><pre><code>// 10 Traits, associated types, static dispatch and dynamic dispatch.
 pub trait Count {
     type Output;
     fn units(&amp;self) -&gt; Self::Output;
@@ -551,7 +555,7 @@ fn boxed_borrow() {
 }
 </code></pre></div></div></section><section><h2 id="generics">11 · Generics, patterns and control flow</h2>
       <p>The generic head function reads the first element. In the loop, let Some(n) skips missing values and match stops at zero.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L257">AirR</a><pre><code>// 11 Generics, fixed-size arrays, patterns and control flow.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L259">AirR</a><pre><code>// 11 Generics, fixed-size arrays, patterns and control flow.
 pub fn head&lt;T: std::marker::Copy, const N: usize&gt;(ref xs: Array&lt;T, N&gt;) -&gt; Option&lt;T&gt; {
     const if N == 0 { None } else { Some(xs[0]) }
 }
@@ -571,7 +575,7 @@ fn patterns() {
     assert_eq(kept, c(3))
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L257">Rust</a><pre><code>// 11 Generics, fixed-size arrays, patterns and control flow.
+      <div><a href="/examples/tour.rs/#L259">Rust</a><pre><code>// 11 Generics, fixed-size arrays, patterns and control flow.
 pub fn head&lt;T: Copy, const N: usize&gt;(xs: &amp;[T; N]) -&gt; Option&lt;T&gt; {
     xs.first().copied()
 }
@@ -592,7 +596,7 @@ fn patterns() {
 }
 </code></pre></div></div></section><section><h2 id="iterators">12 · Iterators and closures</h2>
       <p>Follow a closure returned by multiplier, then compare how map, collect and fold consume the input.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L277">AirR</a><pre><code>// 12 Lazy iteration, closures and explicit collection.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L279">AirR</a><pre><code>// 12 Lazy iteration, closures and explicit collection.
 pub fn multiplier(rate: i64) -&gt; impl Fn(i64) -&gt; i64 {
     move |n: i64| n.saturating_mul(rate)
 }
@@ -619,7 +623,7 @@ fn captures() {
     assert_eq(sum, 6)
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L277">Rust</a><pre><code>// 12 Lazy iteration, closures and explicit collection.
+      <div><a href="/examples/tour.rs/#L279">Rust</a><pre><code>// 12 Lazy iteration, closures and explicit collection.
 pub fn multiplier(rate: i64) -&gt; impl Fn(i64) -&gt; i64 {
     move |n: i64| n.saturating_mul(rate)
 }
@@ -647,7 +651,7 @@ fn captures() {
 }
 </code></pre></div></div></section><section><h2 id="modules">13 · Modules and visibility</h2>
       <p>Both modules re-export pricing::FLOOR. Compare how AirR and Rust import HashMap and rename max to higher.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L304">AirR</a><pre><code>// 13 Modules, visibility, imports and Rust interop.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L306">AirR</a><pre><code>// 13 Modules, visibility, imports and Rust interop.
 pub mod pricing {
     pub const FLOOR: i64 = 10
 }
@@ -665,7 +669,7 @@ fn imports() {
     assert_eq(string.len(&quot;☀&quot;), 3)
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L304">Rust</a><pre><code>// 13 Modules, visibility, imports and Rust interop.
+      <div><a href="/examples/tour.rs/#L306">Rust</a><pre><code>// 13 Modules, visibility, imports and Rust interop.
 pub mod pricing {
     pub const FLOOR: i64 = 10;
 }
@@ -684,7 +688,7 @@ fn imports() {
 }
 </code></pre></div></div></section><section><h2 id="threads">14 · Ownership across threads</h2>
       <p>A scoped thread borrows stock for an update. A separate thread takes ownership of name with a move closure and returns its byte length.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L322">AirR</a><pre><code>// 14 Move ownership across threads. The scope waits for its child threads.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L324">AirR</a><pre><code>// 14 Move ownership across threads. The scope waits for its child threads.
 #[test]
 fn threads() {
     use std::rust::thread
@@ -698,7 +702,7 @@ fn threads() {
     assert_eq(handle.join().ok(), Some(6))
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L322">Rust</a><pre><code>// 14 Move ownership across threads. The scope waits for its child threads.
+      <div><a href="/examples/tour.rs/#L324">Rust</a><pre><code>// 14 Move ownership across threads. The scope waits for its child threads.
 #[test]
 fn threads() {
     use std::thread;
@@ -713,7 +717,7 @@ fn threads() {
 }
 </code></pre></div></div></section><section><h2 id="parallel">15 · Parallel collection and reduction</h2>
       <p>Rayon maps quantities to prices with par_iter() and collects them in order. The parallel reduction finds the maximum price, 36.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L336">AirR</a><pre><code>// 15 Parallel collection preserves order. Reduction may regroup terms. Moving across threads requires Send, sharing requires Sync.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L338">AirR</a><pre><code>// 15 Parallel collection preserves order. Reduction may regroup terms. Moving across threads requires Send, sharing requires Sync.
 #[test]
 fn parallel() {
     use std::rayon::*
@@ -724,7 +728,7 @@ fn parallel() {
     assert_eq(max, 36)
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L336">Rust</a><pre><code>// 15 Parallel collection preserves order. Reduction may regroup terms. Moving across threads requires Send, sharing requires Sync.
+      <div><a href="/examples/tour.rs/#L338">Rust</a><pre><code>// 15 Parallel collection preserves order. Reduction may regroup terms. Moving across threads requires Send, sharing requires Sync.
 #[test]
 fn parallel() {
     use rayon::prelude::*;
@@ -736,7 +740,7 @@ fn parallel() {
 }
 </code></pre></div></div></section><section><h2 id="async">16 · Async and await</h2>
       <p>Both versions of checkout propagate a failure with pending.await?. AirR infers recoverable errors with ! while Rust declares Result&lt;i64, SaleError&gt;.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L347">AirR</a><pre><code>// 16 The await keyword is reserved. Name the future pending and wait with future.await.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L349">AirR</a><pre><code>// 16 The await keyword is reserved. Name the future pending and wait with future.await.
 async fn unit_price() -&gt; Result&lt;i64, SaleError&gt; {
     Ok(12)
 }
@@ -755,7 +759,7 @@ async fn checkout_total() {
     assert_eq(pending.await, Ok(96))
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L347">Rust</a><pre><code>// 16 The await keyword is reserved. Name the future pending and wait with future.await.
+      <div><a href="/examples/tour.rs/#L349">Rust</a><pre><code>// 16 The await keyword is reserved. Name the future pending and wait with future.await.
 async fn unit_price() -&gt; Result&lt;i64, SaleError&gt; {
     Ok(12)
 }
@@ -775,7 +779,7 @@ fn checkout_total() {
 }
 </code></pre></div></div></section><section><h2 id="interop">17 · Rust interoperability</h2>
       <p>In swap_pair, AirR tracks the origin of each Ref&lt;T&gt; field. Rust names two lifetimes and reverses their order in the return type.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L366">AirR</a><pre><code>// 17 Rust interop. Borrowed fields keep their origins and types retain their variance.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L368">AirR</a><pre><code>// 17 Rust interop. Borrowed fields keep their origins and types retain their variance.
 use std::rust::cell::Cell
 use std::rust::marker::PhantomData
 
@@ -803,7 +807,7 @@ fn bits() {
     assert_eq(ones, 3)
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L366">Rust</a><pre><code>// 17 Type aliases, borrowed fields and variance.
+      <div><a href="/examples/tour.rs/#L368">Rust</a><pre><code>// 17 Type aliases, borrowed fields and variance.
 use std::cell::Cell;
 use std::marker::PhantomData;
 
@@ -832,7 +836,7 @@ fn bits() {
 }
 </code></pre></div></div></section><section><h2 id="tests">18 · Conditional compilation and tests</h2>
       <p>The rounding test checks 0.1 + 0.2 with absolute, relative and ULP tolerances. Compare each AirR assertion with its Rust calculation.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L394">AirR</a><pre><code>// 18 Conditional compilation, tests and floating-point tolerances. Mark an expected error with #[should_error(OverflowError)].
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L396">AirR</a><pre><code>// 18 Conditional compilation, tests and floating-point tolerances. Mark an expected error with #[should_error(OverflowError)].
 #[cfg(test)]
 #[test]
 fn rounding() {
@@ -842,7 +846,7 @@ fn rounding() {
     assert_ulps_eq(x, 0.3, 1)
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L394">Rust</a><pre><code>// 18 Conditional compilation, tests and floating-point tolerances.
+      <div><a href="/examples/tour.rs/#L396">Rust</a><pre><code>// 18 Conditional compilation, tests and floating-point tolerances.
 #[cfg(test)]
 #[test]
 fn rounding() {
@@ -853,7 +857,7 @@ fn rounding() {
 }
 </code></pre></div></div></section><section><h2 id="ownership">19 · Shared ownership and cleanup</h2>
       <p>Arc shares ownership of the stock counter. A Mutex protects updates, and leaving the scope drops the guard and releases the lock.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L404">AirR</a><pre><code>// 19 Heap allocation, shared ownership and cleanup at scope exit.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L406">AirR</a><pre><code>// 19 Heap allocation, shared ownership and cleanup at scope exit.
 #[test]
 fn handles() {
     use std::rust::sync::{Arc, Mutex}
@@ -869,7 +873,7 @@ fn handles() {
     assert_eq(unit, 12)
 }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L404">Rust</a><pre><code>// 19 Heap allocation, shared ownership and cleanup at scope exit.
+      <div><a href="/examples/tour.rs/#L406">Rust</a><pre><code>// 19 Heap allocation, shared ownership and cleanup at scope exit.
 #[test]
 fn handles() {
     use std::sync::{Arc, Mutex};
@@ -886,7 +890,7 @@ fn handles() {
 }
 </code></pre></div></div></section><section><h2 id="tables">20 · Table queries · draft</h2>
       <p>This draft filters rows by quantity and sums revenue by shop. Compare the proposed AirR table syntax with the Rust loop.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L420">AirR</a><pre><code>// 20 Table queries (draft). Use := to add a column and = to update it. Here .qty names a column and limit names a variable.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L422">AirR</a><pre><code>// 20 Table queries (draft). Use := to add a column and = to update it. Here .qty names a column and limit names a variable.
 // use data_table
 // #[test]
 // fn sales() {
@@ -909,7 +913,7 @@ fn handles() {
 //     assert_eq(report.amount[0], 60)
 // }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L420">Rust</a><pre><code>// 20 Compute the same table query in Rust using one vector per column.
+      <div><a href="/examples/tour.rs/#L422">Rust</a><pre><code>// 20 Compute the same table query in Rust using one vector per column.
 // Each array represents one column.
 #[test]
 fn sales() {
@@ -933,7 +937,7 @@ fn sales() {
 }
 </code></pre></div></div></section><section><h2 id="missing">21 · Missing values · draft</h2>
       <p>This draft distinguishes missing data (NA) from NaN. Skipping NA still leaves a NaN in the sum.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L443">AirR</a><pre><code>// 21 Missing values (draft). NA marks missing data and NaN is a floating-point value.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L445">AirR</a><pre><code>// 21 Missing values (draft). NA marks missing data and NaN is a floating-point value.
 // #[test]
 // fn missing_values() {
 //     values := c(2.0, NA, NaN)
@@ -942,7 +946,7 @@ fn sales() {
 //     assert(is_nan(total))
 // }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L443">Rust</a><pre><code>// 21 Use Option for missing data. Some(NaN) still contributes to the sum.
+      <div><a href="/examples/tour.rs/#L445">Rust</a><pre><code>// 21 Use Option for missing data. Some(NaN) still contributes to the sum.
 #[test]
 fn missing_values() {
     let values = [Some(2.0), None, Some(f64::NAN)];
@@ -952,7 +956,7 @@ fn missing_values() {
 }
 </code></pre></div></div></section><section><h2 id="tensors">22 · Tensors, gradients and tiles · draft</h2>
       <p>The draft squares tensor elements and differentiates their sum of squares. Compare the proposed GPU tile with the Rust calculation.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L452">AirR</a><pre><code>// 22 Tensors, automatic differentiation and tiles (draft). Keep buffers alive until device work finishes.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L454">AirR</a><pre><code>// 22 Tensors, automatic differentiation and tiles (draft). Keep buffers alive until device work finishes.
 // use std::gpu::tile::*
 // #[tile]
 // fn square_tile(x, out) {
@@ -969,7 +973,7 @@ fn missing_values() {
 //     assert_eq(as_vector(gradient), c(4.0, 6.0))
 // }
 </code></pre></div>
-      <div><a href="/examples/tour.rs/#L452">Rust</a><pre><code>// 22 Tensors, automatic differentiation and tiles. Check the results on the CPU.
+      <div><a href="/examples/tour.rs/#L454">Rust</a><pre><code>// 22 Tensors, automatic differentiation and tiles. Check the results on the CPU.
 // Map over each array without changing its shape.
 #[cfg(test)]
 fn square_tile&lt;const N: usize&gt;(x: [f64; N]) -&gt; [f64; N] {
@@ -987,7 +991,7 @@ fn tensors() {
 }
 </code></pre></div></div></section><section><h2 id="exports">23 · Compile-time assertions and exports · draft</h2>
       <p>The draft illustrates a compile-time check on WIDTH and distinguishes public visibility from exporting a function through an ABI.</p>
-      <div class="static-pair"><div><a href="/examples/tour.airr/#L469">AirR</a><pre><code>// 23 Compile-time assertions and exports (draft). pub controls visibility and the ABI attribute controls external linkage.
+      <div class="static-pair"><div><a href="/examples/tour.airr/#L471">AirR</a><pre><code>// 23 Compile-time assertions and exports (draft). pub controls visibility and the ABI attribute controls external linkage.
 const WIDTH: usize = 4
 const assert WIDTH == 4
 
@@ -997,7 +1001,7 @@ const assert WIDTH == 4
 pub fn clamp_qty(n: i64) -&gt; i64 {
     n.max(0)
 }</code></pre></div>
-      <div><a href="/examples/tour.rs/#L469">Rust</a><pre><code>// 23 Compile-time checks and exports.
+      <div><a href="/examples/tour.rs/#L471">Rust</a><pre><code>// 23 Compile-time checks and exports.
 const WIDTH: usize = 4;
 const _: () = assert!(WIDTH.is_power_of_two());
 

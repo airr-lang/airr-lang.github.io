@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Slice::List::to_list_mk_slice_rcc · AirR theorem finder</title>
+  <meta name="description" content="Read the declaration and try a checked AirR example of Slice::List::to_list_mk_slice_rcc.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Slice::List::to_list_mk_slice_rcc · AirR theorem finder">
+  <meta property="og:description" content="Read the declaration and try a checked AirR example of Slice::List::to_list_mk_slice_rcc.">
+  <meta property="og:url" content="https://airr-lang.github.io/theorems/Slice.List.to_list_mk_slice_rcc/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Slice::List::to_list_mk_slice_rcc · AirR theorem finder">
+  <meta name="twitter:description" content="Read the declaration and try a checked AirR example of Slice::List::to_list_mk_slice_rcc.">
+  <link rel="canonical" href="https://airr-lang.github.io/theorems/Slice.List.to_list_mk_slice_rcc/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Slice::List::to_list_mk_slice_rcc · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Slice.List.to_list_mk_slice_rcc/","description":"Read the declaration and try a checked AirR example of Slice::List::to_list_mk_slice_rcc.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Slice::List::to_list_mk_slice_rcc</h1><h2>Declaration</h2><pre><code>pub proof fn to_list_mk_slice_rcc&lt;A: Type(_)&gt;(xs: List&lt;A&gt;, r: Rcc&lt;Nat&gt;)
+ensures Slice::data(Slice::slice(xs, r)) == List::drop(Rcc::lower(r), List::take(Rcc::upper(r) + 1, xs))</code></pre><h2>Conclusion</h2><pre><code>Slice::data(Slice::slice(xs, r)) == List::drop(Rcc::lower(r), List::take(Rcc::upper(r) + 1, xs))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Slice::List::to_list_mk_slice_rcc
+
+proof fn demo&lt;A: Type(_)&gt;(xs: List&lt;A&gt;, r: Rcc&lt;Nat&gt;)
+    ensures Slice::data(Slice::slice(xs, r)) == List::drop(Rcc::lower(r), List::take(Rcc::upper(r) + 1, xs))
+by { exact(to_list_mk_slice_rcc(xs, r)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

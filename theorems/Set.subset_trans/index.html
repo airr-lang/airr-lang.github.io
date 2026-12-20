@@ -29,21 +29,21 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Set::subset_trans · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Set.subset_trans/","description":"Read the declaration and try a checked AirR example of Set::subset_trans.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::subset_trans</h1><p>Chain two inclusions through a common set.</p><h2>Declaration</h2><pre><code>pub proof fn trans&lt;U: Type&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
-requires ab: subset(A, B)
-requires bc: subset(B, C)
-ensures subset(A, C)</code></pre><h2>Assumptions</h2><pre><code>ab: subset(A, B)
-bc: subset(B, C)</code></pre><h2>Conclusion</h2><pre><code>subset(A, C)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::subset_trans
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::subset_trans</h1><p>Chain two inclusions through a common set.</p><h2>Declaration</h2><pre><code>pub proof fn trans&lt;α: Type(_)&gt;(implicit a: Set&lt;α&gt;, implicit b: Set&lt;α&gt;, implicit c: Set&lt;α&gt;)
+requires ab: subset(a, b)
+requires bc: subset(b, c)
+ensures subset(a, c)</code></pre><h2>Assumptions</h2><pre><code>ab: subset(a, b)
+bc: subset(b, c)</code></pre><h2>Conclusion</h2><pre><code>subset(a, c)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::subset_trans
 
-proof fn demo&lt;U: Type&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;)
-    requires ab: subset(A, B)
-    requires bc: subset(B, C)
-    ensures subset(A, C)
-by { exact(subset_trans(U, A, B, C, ab, bc)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+proof fn demo&lt;α: Type(_)&gt;(a: Set&lt;α&gt;, b: Set&lt;α&gt;, c: Set&lt;α&gt;)
+    requires ab: subset(a, b)
+    requires bc: subset(b, c)
+    ensures subset(a, c)
+by { exact(subset_trans(ab, bc)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
   <script type="text/airr">let unit_price = 12
 quantity := 3
 paid := 50

@@ -29,21 +29,21 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Set::inter_subset_inter · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Set.inter_subset_inter/","description":"Read the declaration and try a checked AirR example of Set::inter_subset_inter.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::inter_subset_inter</h1><h2>Declaration</h2><pre><code>pub proof fn inter_subset_inter&lt;U: Type&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;, D: Set&lt;U&gt;)
-requires ac: subset(A, C)
-requires bd: subset(B, D)
-ensures subset(inter(A, B), inter(C, D))</code></pre><h2>Assumptions</h2><pre><code>ac: subset(A, C)
-bd: subset(B, D)</code></pre><h2>Conclusion</h2><pre><code>subset(inter(A, B), inter(C, D))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::inter_subset_inter
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Set::inter_subset_inter</h1><h2>Declaration</h2><pre><code>pub proof fn inter_subset_inter&lt;α: Type(_)&gt;(implicit s₁: Set&lt;α&gt;, implicit s₂: Set&lt;α&gt;, implicit t₁: Set&lt;α&gt;, implicit t₂: Set&lt;α&gt;)
+requires h₁: subset(s₁, t₁)
+requires h₂: subset(s₂, t₂)
+ensures subset(inter(s₁, s₂), inter(t₁, t₂))</code></pre><h2>Assumptions</h2><pre><code>h₁: subset(s₁, t₁)
+h₂: subset(s₂, t₂)</code></pre><h2>Conclusion</h2><pre><code>subset(inter(s₁, s₂), inter(t₁, t₂))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Set::inter_subset_inter
 
-proof fn demo&lt;U: Type&gt;(A: Set&lt;U&gt;, B: Set&lt;U&gt;, C: Set&lt;U&gt;, D: Set&lt;U&gt;)
-    requires ac: subset(A, C)
-    requires bd: subset(B, D)
-    ensures subset(inter(A, B), inter(C, D))
-by { exact(inter_subset_inter(U, A, B, C, D, ac, bd)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
+proof fn demo&lt;α: Type(_)&gt;(s₁: Set&lt;α&gt;, s₂: Set&lt;α&gt;, t₁: Set&lt;α&gt;, t₂: Set&lt;α&gt;)
+    requires h₁: subset(s₁, t₁)
+    requires h₂: subset(s₂, t₂)
+    ensures subset(inter(s₁, s₂), inter(t₁, t₂))
+by { exact(inter_subset_inter(h₁, h₂)) }</code></pre><a href="/theorems/">Find more theorems</a></article></main></div>
   <script type="text/airr">let unit_price = 12
 quantity := 3
 paid := 50

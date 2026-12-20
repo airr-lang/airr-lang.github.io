@@ -29,12 +29,12 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Edit AirR beside the Rust it generates · AirR","url":"https://airr-lang.github.io/docs/vscode/","description":"A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-DTLnhoy5.js"></script>
+  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#connect-the-editor">Connect the editor</a> <a href="#read-the-price-calculation">Read the price calculation</a> <a href="#preview-rust-side-by-side">Preview Rust side by side</a> <a href="#choose-a-rust-representation">Choose a Rust representation</a> <a href="#what-the-language-server-provides">What the language server provides</a> <a href="#follow-calls-across-files">Follow calls across files</a> <a href="#diagnose-a-failed-edit">Diagnose a failed edit</a> <a href="#editor-settings">Editor settings</a> <a href="#inlay-hints">Inlay hints</a> <a href="#format-on-save">Format on save</a> <a href="#share-the-compiler-cache-on-linux">Share the compiler cache on Linux</a></aside><article><h1 id="edit-airr-beside-the-rust-it-generates">Edit AirR beside the Rust it generates</h1>
-<p><a href="/docs/">Guide</a> · <a href="/docs/glossary/">Glossary</a> · <a href="https://github.com/airr-lang/airr/blob/main/vscode-airr/README.md">Extension overview</a> · <a href="#editor-settings">Settings</a></p>
+<p><a href="/docs/">Guide</a> · <a href="/docs/glossary/">Glossary</a> · <a href="https://github.com/airr-lang/airr/blob/main/vscode-airr/README.md">Extension overview</a> · <a href="#editor-settings">Settings</a> · <a href="/docs/lldb/#use-f5-in-vs-code">Debug with LLDB</a></p>
 <p>A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?</p>
 <h2 id="connect-the-editor">Connect the editor</h2>
 <p>The extension uses the <a href="/docs/glossary/#lsp">Language Server Protocol (LSP)</a> to ask the AirR compiler about open files. The extension starts the server for you.</p>
@@ -216,7 +216,7 @@ airr run --offline work/change.airr</code></pre></figure><table>
 <p>Run <code>airr server start</code> before opening the workspace to reuse standard library syntax across the editor and CLI. Use <strong>Developer: Reload Window</strong> to reconnect an open window. If the service stops, the editor continues locally with its open buffers. The CLI reads saved files.</p>
 <p>The machine setting <code>airr.server.cacheSizeMB</code> defaults to <code>&quot;auto&quot;</code>. It uses 1/64 of effective memory, up to 4096 MiB, and shrinks under memory pressure. A positive integer sets a limit in MiB. Zero disables caching. Connected windows share the smallest explicit limit unless the service was started with <code>--cache-size-mb N</code>. The limit covers cached data. Open buffers, active checks and other process memory are separate.</p>
 <p>Inspect <code>airr server status --json</code>. The counters <code>editorFunctionsReused</code> and <code>editorFunctionsChecked</code> track reuse and checks of top-level functions in open files. Only editor queries can reuse these results. CLI checks and Rust previews still check the source.</p>
-<nav><a href="/docs/tools/">Try an expression, a notebook or a C caller</a></nav></article></main></div>
+<nav><a href="/docs/typescript/">TypeScript and Bun</a></nav></article></main></div>
   <script type="text/airr">let unit_price = 12
 quantity := 3
 paid := 50
