@@ -29,11 +29,11 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Except::map_on_ok · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Except.map_on_ok/","description":"Read the declaration and try a checked AirR example of Except::map_on_ok.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
+  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Except::map_on_ok</h1><h2>Declaration</h2><pre><code>pub proof fn map_on_ok&lt;E: Type(_), A: Type(_), B: Type(_)&gt;(a: A, f: fn(A) -&gt; B)
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Except::map_on_ok</h1><h2>Declaration</h2><pre><code>pub proof fn map_on_ok&lt;E: Type(_), A: Type(_), B: Type(_)&gt;(a: A, f: fn(A) -&gt; B)
 ensures Except::map(f, Except::ok(E, a)) == Except::ok(E, f(a))</code></pre><h2>Conclusion</h2><pre><code>Except::map(f, Except::ok(E, a)) == Except::ok(E, f(a))</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Except::map_on_ok
 
 proof fn demo&lt;E: Type(_), A: Type(_), B: Type(_)&gt;(a: A, f: fn(A) -&gt; B)

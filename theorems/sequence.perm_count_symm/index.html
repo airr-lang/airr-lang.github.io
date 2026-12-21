@@ -29,11 +29,11 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"sequence::perm_count_symm · AirR theorem finder","url":"https://airr-lang.github.io/theorems/sequence.perm_count_symm/","description":"Read the declaration and try a checked AirR example of sequence::perm_count_symm.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
+  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>sequence::perm_count_symm</h1><h2>Declaration</h2><pre><code>pub proof fn count_symm&lt;A: Type&gt;(a: fn(A) -&gt; Nat, b: fn(A) -&gt; Nat)
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>sequence::perm_count_symm</h1><h2>Declaration</h2><pre><code>pub proof fn count_symm&lt;A: Type&gt;(a: fn(A) -&gt; Nat, b: fn(A) -&gt; Nat)
 requires same: forall |x: A| a(x) == b(x)
 ensures forall |x: A| b(x) == a(x)</code></pre><h2>Assumptions</h2><pre><code>same: forall |x: A| a(x) == b(x)</code></pre><h2>Conclusion</h2><pre><code>forall |x: A| b(x) == a(x)</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::sequence::perm_count_symm
 

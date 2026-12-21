@@ -29,11 +29,11 @@
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Nat::add_le_add_right · AirR theorem finder","url":"https://airr-lang.github.io/theorems/Nat.add_le_add_right/","description":"Read the declaration and try a checked AirR example of Nat::add_le_add_right.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-BfaVsBZl.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-o-XJtohm.css">
+  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/proofs/gate/">Proof tutorials</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Nat::add_le_add_right</h1><h2>Declaration</h2><pre><code>pub proof fn add_le_add_right(implicit n: Nat, implicit m: Nat)
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>Nat::add_le_add_right</h1><h2>Declaration</h2><pre><code>pub proof fn add_le_add_right(implicit n: Nat, implicit m: Nat)
 requires h: n &lt;= m
 ensures forall |k: Nat| n + k &lt;= m + k</code></pre><h2>Assumptions</h2><pre><code>h: n &lt;= m</code></pre><h2>Conclusion</h2><pre><code>forall |k: Nat| n + k &lt;= m + k</code></pre><h2>Checked example with import</h2><pre><code>use airr_math::Nat::add_le_add_right
 

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>GPU guide · AirR</title>
+  <meta name="description" content="Follow five additions through GPU threads and tiles, then trace a handoff between streams and replay a captured graph in AirR.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="GPU guide · AirR">
+  <meta property="og:description" content="Follow five additions through GPU threads and tiles, then trace a handoff between streams and replay a captured graph in AirR.">
+  <meta property="og:url" content="https://airr-lang.github.io/gpu/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="GPU guide · AirR">
+  <meta name="twitter:description" content="Follow five additions through GPU threads and tiles, then trace a handoff between streams and replay a captured graph in AirR.">
+  <link rel="canonical" href="https://airr-lang.github.io/gpu/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"GPU guide · AirR","url":"https://airr-lang.github.io/gpu/","description":"Follow five additions through GPU threads and tiles, then trace a handoff between streams and replay a captured graph in AirR.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#simt">Threads</a> <a href="#tile">Tiles</a> <a href="#streams">Streams</a> <a href="#graph">Graph replay</a></aside><article><h1>GPU guide</h1><p>Follow five additions through GPU threads and tiles, then trace a handoff between streams and replay a captured graph in AirR.</p>
+   <p>Check the examples from the public AirR repository without a GPU. To run them, follow the <a href="https://github.com/airr-lang/airr/blob/main/BUILD.md#cuda">CUDA setup</a>.</p>
+   <section><h2 id="simt">Eight threads, five sums</h2>
+    <p>In SIMT, you write the work of one thread. Launch two blocks of four threads. Each thread gets a unique index i, but only indices 0 through 4 have inputs.</p>
+    <a href="/examples/simt/simt_proof.airr/#L4">simt_proof.airr</a><pre><code>fn add(ref a, ref b, mut out, n) {
+    i := gpu.global_idx(0)
+    if i &lt; n { out[i] = a[i] + b[i] }
+    ()
+}
+
+fn expected(x, y) { x + y }
+
+gpu.launch(add, a, b, mut out, 5, grid_dim = 2, block_dim = 4, reference = expected)</code></pre>
+    
+    <p>The guard protects both input reads and the write. The last three slots in out keep their initial value of −1. AirR uses expected to check the addition for each active index.</p><pre><code>airr check --offline --vc=native --vc-report examples/simt/simt_proof.airr
+airr run --offline examples/simt/simt_proof.airr</code></pre></section><section><h2 id="tile">What fills the last tile?</h2>
+    <p>Add the same five pairs with cuTile. Each tile loads four values from each input. The first tile is full. The second has just one pair, 11 and −5.</p>
+    <a href="/examples/tile/tile_add.airr/#L3">tile_add.airr</a><pre><code>#[tile]
+fn add_tiles(ref x: Tensor&lt;f32&gt;, ref y: Tensor&lt;f32&gt;, mut out: Tensor&lt;f32&gt;) {
+    a := tile.load(x, like = out, padding = 0)
+    b := tile.load(y, like = out, padding = 0)
+    tile.store(mut out, a + b)
+}
+
+z := launch(add_tiles, x, y, tile_shape = [4], device = &quot;cuda:0&quot;, backend = &quot;cutile&quot;)
+assert_eq(z, add(x, y))</code></pre>
+    
+    <p>Padding supplies zeros for the three missing pairs. The store writes only the five sums [5, 1, 5, 4, 6]. The assertion compares the result with ordinary tensor addition.</p><pre><code>airr check --offline examples/tile/tile_add.airr
+airr run --offline examples/tile/tile_add.airr</code></pre></section><section><h2 id="streams">When can the next kernel start?</h2>
+    <p>Start with x = [−2, −1, 0, 1, 2] and five ones in y. Add y twice, then double the result. The first addition runs on stream a and the next two operations run on stream b.</p>
+    <a href="/examples/gpu/gpu_pipeline.airr/#L23">gpu_pipeline.airr</a><pre><code>u := f(x, y, stream = a)
+v := launch(add, u, y, tile_shape = [4], stream = b)
+gpu.launch(twice, v, mut out, 5, grid_dim = 2, block_dim = 4, stream = b)
+print(out.device)
+print(to_cpu(out))</code></pre>
+    <ol><li>Stream a · <code>u = [−1, 0, 1, 2, 3]</code> — The compiled function f adds x and y on stream a.</li><li>Stream b · <code>v = [0, 1, 2, 3, 4]</code> — Once u is ready, the tile kernel on b adds y again.</li><li>Stream b · <code>out = [0, 2, 4, 6, 8, −99, −99, −99]</code> — The SIMT kernel doubles v. The host reads out with to_cpu.</li></ol>
+    <p>Stream b waits for u from stream a. Within b, the launches run in order. Only the first five output slots change, so the last three keep −99.</p><pre><code>airr check --offline examples/gpu/gpu_pipeline.airr
+airr run --offline examples/gpu/gpu_pipeline.airr</code></pre></section><section><h2 id="graph">What changes on replay?</h2>
+    <p>The step function launches two kernels. The first adds one to x and writes a temporary value. The second doubles it and writes back to x. Capture this sequence once, then replay it twice.</p>
+    <a href="/examples/gpu/graphs/gpu_graph.airr/#L23">gpu_graph.airr</a><pre><code>x := tensor([1], dtype = f32, device = &quot;cuda:0&quot;)
+commands := gpu.capture(step, mut x, device = &quot;cuda:0&quot;)
+print(to_cpu(x))
+gpu.replay(commands, mut x)
+print(to_cpu(x))
+gpu.replay(commands, mut x)
+print(to_cpu(x))</code></pre>
+    <ol><li>Capture · <code>x = [1]</code> — The graph is ready. Neither kernel has run yet.</li><li>Replay 1 · <code>x = [4]</code> — Start from 1. The first kernel produces 2, then the second doubles it to 4.</li><li>Replay 2 · <code>x = [10]</code> — Start from 4. Adding one gives 5 and doubling gives 10.</li></ol>
+    <p>Capture records the launches and leaves x at 1. Each replay reads the previous result. The three prints show [1], [4] and [10].</p><pre><code>airr check --offline examples/gpu/graphs/gpu_graph.airr
+airr run --offline examples/gpu/graphs/gpu_graph.airr</code></pre></section><a href="/docs/topics/kernels/">Read the kernel tutorial</a></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))</script>
+</body>
+</html>

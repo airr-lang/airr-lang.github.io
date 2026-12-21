@@ -1,0 +1,1 @@
+import{j as i}from"./index-Bm18zy_l.js";import{b as m}from"./airr-Nek2Pch7.js";function p({children:s}){return Array.from(m(s),({text:r,style:o,offset:a})=>o?i.jsx("span",{className:o,children:r},a):r)}export{p as A};
