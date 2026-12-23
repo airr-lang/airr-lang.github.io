@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,9 +28,14 @@
   <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/10-partitions/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"10 · Why do equivalence classes form a partition? · AirR","url":"https://airr-lang.github.io/docs/proofs/10-partitions/","description":"Think of students grouped by their birth month. Write R(y, x) when y and x were born in the same month. Each student belongs to a group. If two groups share a student they are…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#read-the-statement">Read the statement</a> <a href="#prove-all-three-conditions">Prove all three conditions</a> <a href="#follow-the-witnesses">Follow the witnesses</a></aside><article><h1 id="why-do-equivalence-classes-form-a-partition">10 · Why do equivalence classes form a partition?</h1>
@@ -166,6 +171,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

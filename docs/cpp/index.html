@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <title>Generate C++ and call AirR from C · AirR</title>
+  <meta name="description" content="AirR checks your program and generates C++20 source. For local builds, we recommend Safe C++ for its additional checks. You can also use GCC or Clang with C++20 support.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AirR">
+  <meta property="og:title" content="Generate C++ and call AirR from C · AirR">
+  <meta property="og:description" content="AirR checks your program and generates C++20 source. For local builds, we recommend Safe C++ for its additional checks. You can also use GCC or Clang with C++20 support.">
+  <meta property="og:url" content="https://airr-lang.github.io/docs/cpp/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
+  <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
+  <meta name="twitter:title" content="Generate C++ and call AirR from C · AirR">
+  <meta name="twitter:description" content="AirR checks your program and generates C++20 source. For local builds, we recommend Safe C++ for its additional checks. You can also use GCC or Clang with C++20 support.">
+  <link rel="canonical" href="https://airr-lang.github.io/docs/cpp/">
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Generate C++ and call AirR from C · AirR","url":"https://airr-lang.github.io/docs/cpp/","description":"AirR checks your program and generates C++20 source. For local builds, we recommend Safe C++ for its additional checks. You can also use GCC or Clang with C++20 support.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
+  <link rel="icon" href="/airr.svg">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
+</head>
+<body>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#run-a-script">Run a script</a> <a href="#export-a-library">Export a library</a> <a href="#c-client">C++ client</a> <a href="#c-client-1">C client</a> <a href="#choose-a-layout">Choose a layout</a> <a href="#contracts-and-debugging">Contracts and debugging</a></aside><article><h1 id="generate-c-and-call-airr-from-c">Generate C++ and call AirR from C</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/vscode/#preview-typescript-or-c">VS Code preview</a> · <a href="/docs/lldb/#debug-airr-through-c">Debug with LLDB</a></p>
+<p>AirR checks your program and generates C++20 source. For local builds, we recommend <a href="https://github.com/safe-c-project/safe-c">Safe C++</a> for its additional checks. You can also use GCC or Clang with C++20 support.</p>
+<p>In the <a href="https://airr-lang.github.io/#/play">AirR playground</a>, select <strong>C++</strong> to preview the generated code. <strong>Check</strong> and <strong>Run</strong> use CPPBolt in your browser. CPPBolt supports a subset of C++17. If a feature is unavailable, download <code>main.cpp</code> from the preview and compile it locally.</p>
+<h2 id="run-a-script">Run a script</h2>
+<p>Run these commands from the checkout root.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>./tools/build-airr.rs core --cpp
+export PATH="$PWD/target/release:$PATH"
+mkdir -p work
+airr build examples/basics/change.airr --emit=cpp -o work/change.cpp
+c++ -std=c++20 work/change.cpp -o work/change
+work/change</code></pre></figure><p>Expect <code>14</code>. The generated program uses the C++ standard library. You can also build the compiler with <code>cargo build --locked --release --no-default-features --features cpp --bin airr</code>. Add <code>--ts</code> to the build script if you want both source backends.</p>
+<h2 id="export-a-library">Export a library</h2>
+<p>An item priced at 8 costs 9 after a 12.5% tax. Save the following three files under <code>work/shop/</code>. Create the directories with <code>mkdir -p work/shop/src</code>.</p>
+<p><strong><code>work/shop/AirR.toml</code></strong></p>
+<figure class="listing"><figcaption>toml<span><button data-copy>Copy</button></span></figcaption><pre><code>[package]
+name = "shop"
+version = "0.1.0"</code></pre></figure><p><strong><code>work/shop/src/lib.airr</code></strong></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">mod</span> orders
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">total</span>(price: <span class="tok-type">f64</span>) -&gt; <span class="tok-type">f64</span> {
+    orders::<span class="tok-function">with_tax</span>(price)
+}
+
+<span class="tok-keyword">pub</span> extern <span class="tok-string">"C"</span> <span class="tok-keyword">fn</span> <span class="tok-function">shop_total</span>(price: <span class="tok-type">f64</span>) -&gt; <span class="tok-type">f64</span> {
+    <span class="tok-function">total</span>(price)
+}</code></pre></figure><p><strong><code>work/shop/src/orders.airr</code></strong></p>
+<figure class="listing"><figcaption>AirR<span><button data-copy>Copy</button><button data-try>Open in editor ↗</button></span></figcaption><pre><code><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> <span class="tok-function">with_tax</span>(price: <span class="tok-type">f64</span>) -&gt; <span class="tok-type">f64</span> {
+    tax := price * <span class="tok-number">0.125</span>
+    price + tax
+}</code></pre></figure><p>Generate a source file per public module and two headers.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build work/shop --emit=cpp-split -o work/shop.cpp</code></pre></figure><table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shop.cpp</code></td>
+<td>Root definitions</td>
+</tr>
+<tr>
+<td><code>shop.orders.cpp</code></td>
+<td>Definitions in <code>shop::orders</code></td>
+</tr>
+<tr>
+<td><code>shop.hpp</code></td>
+<td>C++ declarations for <code>shop::total</code> and <code>shop::orders::with_tax</code></td>
+</tr>
+<tr>
+<td><code>shop.h</code></td>
+<td>C declaration for the global symbol <code>shop_total</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="c-client">C++ client</h3>
+<p>Save this as <code>work/client.cpp</code>.</p>
+<figure class="listing"><figcaption>cpp<span><button data-copy>Copy</button></span></figcaption><pre><code>#include "shop.hpp"
+#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; shop::total(8.0) &lt;&lt; '\n';
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>c++ -std=c++20 work/shop.cpp work/shop.orders.cpp work/client.cpp -o work/client
+work/client</code></pre></figure><p>Expect <code>9</code>. Try calling <code>shop::orders::with_tax(8.0)</code> directly. Ordinary <code>pub fn</code> exports use the C++ ABI. Build the client and the library with compatible C++ toolchains.</p>
+<h3 id="c-client-1">C client</h3>
+<p>Save this as <code>work/client.c</code>.</p>
+<figure class="listing"><figcaption>c<span><button data-copy>Copy</button></span></figcaption><pre><code>#include "shop.h"
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    double result = 0;
+    int status = shop_total(8.0, &amp;result);
+    if (status != 0) return 1;
+    printf("%.0f\n", result);
+    return 0;
+}</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>cc -std=c11 -c work/client.c -o work/client.o
+c++ -std=c++20 work/shop.cpp work/shop.orders.cpp work/client.o -o work/c-client
+work/c-client</code></pre></figure><p>Expect <code>9</code>. Only <code>pub extern &quot;C&quot; fn</code> declarations go in the C header. Compile the caller as C and link with the C++ driver. A C export returns a status and writes the result through its last argument only on success. Check for zero before reading it. Invalid arguments and evaluation failures return a nonzero status.</p>
+<h2 id="choose-a-layout">Choose a layout</h2>
+<p>Use the same input directory with one of these options. AirR omits empty headers.</p>
+<table>
+<thead>
+<tr>
+<th>Options</th>
+<th>Output for this library</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--emit=cpp</code></td>
+<td>Root exports only, <code>total</code> and <code>shop_total</code>, with headers</td>
+</tr>
+<tr>
+<td><code>--emit=cpp-single</code></td>
+<td>One self-contained source including the public module tree</td>
+</tr>
+<tr>
+<td><code>--emit=cpp-single --cpp-headers</code></td>
+<td>The single source plus <code>.hpp</code> and <code>.h</code></td>
+</tr>
+<tr>
+<td><code>--emit=cpp-split</code></td>
+<td>A source per exported module and shared headers</td>
+</tr>
+</tbody>
+</table>
+<p>The last three forms preserve the crate and module namespaces for C++. Use <code>--entry orders::with_tax</code> to select one public function. In split builds you can compile the sources in parallel and reuse unchanged object files. Compile each source once. Keep your edited files separate from the generated files.</p>
+<h2 id="contracts-and-debugging">Contracts and debugging</h2>
+<p>AirR verifies <code>ensures</code> when you build. Exported functions check <code>requires</code> at entry. A failed precondition throws <code>std::runtime_error</code> containing <code>ContractError</code> in C++ and returns status 1 through the C interface. Guards involving wide integer arithmetic or vector lengths need <code>__int128_t</code>, which MSVC does not provide.</p>
+<p>To follow a call through the two AirR files, rebuild the split example with source locations.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build work/shop --emit=cpp-split --source-map -o work/shop.cpp
+c++ -std=c++20 -g -O0 work/shop.cpp work/shop.orders.cpp work/client.cpp -o work/client
+lldb-23 -x work/client</code></pre></figure><p>At the LLDB prompt, enter</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>breakpoint set --file orders.airr --line 2
+run
+bt
+next
+frame variable price tax
+continue</code></pre></figure><p>Look for <code>orders.airr</code>, <code>lib.airr</code> and <code>client.cpp</code> in the stack. After the step, <code>price</code> is 8 and <code>tax</code> is 1. Several entry points can share the same AirR line, so one breakpoint may have several locations. See <a href="/docs/lldb/#debug-airr-through-c">LLDB and VS Code</a> for script debugging, local paths and the F5 configuration.</p>
+<nav><a href="/docs/glossary/">AirR glossary</a></nav></article></main></div>
+  <script type="text/airr">let unit_price = 12
+quantity := 3
+paid := 50
+paid = paid - quantity * unit_price
+print(paid)</script>
+  <script type="text/airr">let candies = 17
+friends := 5
+print(candies / friends)
+print(candies % friends)</script>
+  <script type="text/airr">fn missing(filled: i64) -> i64
+    requires 0 <= filled && filled <= 10
+    ensures filled + result == 10
+{
+    10 - filled
+}
+
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
+</body>
+</html>

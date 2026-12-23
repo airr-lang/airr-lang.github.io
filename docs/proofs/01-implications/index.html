@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,9 +28,14 @@
   <link rel="canonical" href="https://airr-lang.github.io/docs/proofs/01-implications/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"01 · How do I use a proof as a function? · AirR","url":"https://airr-lang.github.io/docs/proofs/01-implications/","description":"Suppose a valid ticket opens a gate. The gate stayed shut. Can the ticket have been valid? We will prove a more general version of this argument, then add a second condition.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#start-with-one-fact">Start with one fact</a> <a href="#chapter-1--chain-two-implications">Chapter 1 · Chain two implications</a> <a href="#sections-31-and-32--prove-a-negation">Sections 3.1 and 3.2 · Prove a negation</a> <a href="#example-324--work-backward-from-a-contradiction">Example 3.2.4 · Work backward from a contradiction</a> <a href="#what-if-i-get-stuck">What if I get stuck?</a></aside><article><h1 id="how-do-i-use-a-proof-as-a-function">01 · How do I use a proof as a function?</h1><a class="tour-invite proof-invite" href="/proofs/gate/"><strong>Proof tutorials</strong><span>Try six proofs, starting at the gate</span></a>
@@ -154,6 +159,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

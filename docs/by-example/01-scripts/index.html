@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,9 +28,14 @@
   <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/01-scripts/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"01 · Turn four orders into a tested program · AirR","url":"https://airr-lang.github.io/docs/by-example/01-scripts/","description":"A buyer hands you 50 for three items at 12 each. What should the register return? Follow setup once, then save each listing under its filename.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#count-units-before-charging">Count units before charging</a></aside><article><h1 id="01--turn-four-orders-into-a-tested-program">01 · Turn four orders into a tested program</h1>
@@ -59,7 +64,7 @@ units := kept.<span class="tok-function">iter</span>().<span class="tok-function
 #[<span class="tok-keyword">test</span>]
 <span class="tok-keyword">fn</span> <span class="tok-function">invoice</span>() {
     <span class="tok-function">assert_eq</span>(units, <span class="tok-number">8</span>)
-    <span class="tok-function">assert_eq</span>(<span class="tok-function">bill</span>(<span class="tok-number">8</span>), <span class="tok-function">Ok</span>(<span class="tok-number">96</span>))
+    <span class="tok-function">assert_eq</span>(<span class="tok-function">bill</span>(<span class="tok-number">8</span>)?, <span class="tok-number">96</span>)
 }</code></pre></figure><figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr check work/sales.airr
 airr run work/sales.airr
 airr test work/sales.airr
@@ -70,7 +75,7 @@ airr build work/sales.airr -o work/sales
 <ul>
 <li><code>vec![3, 1, 2, 3]</code> also has a shorter spelling, <code>c(3, 1, 2, 3)</code>. Filtering yields three <strong>orders</strong> but the fold sums eight <strong>units</strong>.</li>
 <li><code>bill(8)</code> uses the default price. At the other call site, named arguments use <code>=</code> and can appear in the opposite order from the parameters.</li>
-<li>The multiplication can overflow. <code>raises OverflowError</code> makes that failure part of the return type. The script propagates it with <code>?</code> and the test checks the result directly.</li>
+<li>The multiplication can overflow. <code>raises OverflowError</code> makes that failure part of the return type. Both calls use <code>?</code> to propagate an error. On success, the test compares the amount with <code>96</code>.</li>
 </ul>
 <p>Change <code>&gt;= 2</code> to <code>&gt; 2</code>. The script now prints <code>6</code> and <code>72</code>. The test catches the missing two-unit order. Restore the inclusive threshold.</p>
 <p>You can put statements directly at file scope for a script. If you define <code>fn main</code>, move executable statements inside it. The next chapter keeps the same input but asks a question a sum cannot answer.</p>
@@ -91,6 +96,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

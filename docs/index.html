@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,13 +28,18 @@
   <link rel="canonical" href="https://airr-lang.github.io/docs/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"AirR by Example · AirR","url":"https://airr-lang.github.io/docs/","description":"Can you break a sort without changing a single output price? Four orders arrive as A20 B10 C20 D10. Lower prices go first. If prices tie, arrival order decides who gets served…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#setup">Setup</a> <a href="#follow-the-orders">Follow the orders</a> <a href="#choose-a-task">Choose a task</a></aside><article><h1 id="airr-by-example">AirR by Example</h1><a class="tour-invite" href="/tour/"><strong>New to programming?</strong><span>Start the beginner tour</span></a>
-<p><a href="#setup">Set up AirR</a> · <a href="/docs/vscode/">Edit in VS Code</a> · <a href="/docs/glossary/">Glossary</a> · <a href="/docs/rust/">Rust quick reference</a> · <a href="/docs/typescript/">TypeScript and Bun</a></p>
+<p><a href="#setup">Set up AirR</a> · <a href="/docs/vscode/">Edit in VS Code</a> · <a href="/docs/glossary/">Glossary</a> · <a href="/docs/rust/">Rust quick reference</a> · <a href="/docs/typescript/">TypeScript and Bun</a> · <a href="/docs/cpp/">C++</a></p>
 <p><strong>Can you break a sort without changing a single output price?</strong> Four orders arrive as <code>A20 B10 C20 D10</code>. Lower prices go first. If prices tie, arrival order decides who gets served first.</p>
 <ol>
 <li>Complete <a href="#setup">setup</a>. Save the first listing in <a href="/docs/by-example/06-sort/#try-the-complete-sort">06 · Stable sort</a> as <code>work/sort.airr</code>.</li>
@@ -154,7 +159,12 @@ airr -c "print(6 * 7)"</code></pre></figure><p>Expect <code>42</code>. Each comp
 <td>VS Code extension and <a href="/docs/glossary/#lsp">LSP</a> support</td>
 </tr>
 <tr>
-<td><a href="/docs/lldb/">Debug AirR and Rust with LLDB</a></td>
+<td><a href="/docs/cpp/">Export a library for C++ and C</a></td>
+<td>Setup</td>
+<td>AirR with <code>--cpp</code> and a C++20 compiler</td>
+</tr>
+<tr>
+<td><a href="/docs/lldb/">Debug AirR, C++ and Rust with LLDB</a></td>
 <td>Setup</td>
 <td>LLDB and optionally the LLDB DAP extension for VS Code</td>
 </tr>
@@ -403,6 +413,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

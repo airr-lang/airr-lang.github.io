@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,9 +28,14 @@
   <link rel="canonical" href="https://airr-lang.github.io/use-cases/cryptography/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Cryptography · Where did the field boundary go? · AirR","url":"https://airr-lang.github.io/use-cases/cryptography/","description":"A file catalog uses SHA-256 to turn the bytes of each record into a fixed-length value called a digest. One record has the fields (\"ab\", \"c\"). Another has (\"a\", \"bc\"). The…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#what-bytes-reach-sha-256">What bytes reach SHA-256?</a> <a href="#can-the-reader-always-recover-both-lengths">Can the reader always recover both lengths?</a> <a href="#why-use-256-when-the-largest-count-is-255">Why use 256 when the largest count is 255?</a></aside><article><h1 id="cryptography--where-did-the-field-boundary-go">Cryptography · Where did the field boundary go?</h1>
@@ -119,6 +124,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

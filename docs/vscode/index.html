@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -8,11 +8,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-  <title>Edit AirR beside the Rust it generates · AirR</title>
+  <title>Edit AirR beside the code it generates · AirR</title>
   <meta name="description" content="A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AirR">
-  <meta property="og:title" content="Edit AirR beside the Rust it generates · AirR">
+  <meta property="og:title" content="Edit AirR beside the code it generates · AirR">
   <meta property="og:description" content="A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?">
   <meta property="og:url" content="https://airr-lang.github.io/docs/vscode/">
   <meta property="og:locale" content="en_US">
@@ -23,17 +23,22 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
   <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
-  <meta name="twitter:title" content="Edit AirR beside the Rust it generates · AirR">
+  <meta name="twitter:title" content="Edit AirR beside the code it generates · AirR">
   <meta name="twitter:description" content="A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?">
   <link rel="canonical" href="https://airr-lang.github.io/docs/vscode/">
-  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Edit AirR beside the Rust it generates · AirR","url":"https://airr-lang.github.io/docs/vscode/","description":"A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Edit AirR beside the code it generates · AirR","url":"https://airr-lang.github.io/docs/vscode/","description":"A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#connect-the-editor">Connect the editor</a> <a href="#read-the-price-calculation">Read the price calculation</a> <a href="#preview-rust-side-by-side">Preview Rust side by side</a> <a href="#choose-a-rust-representation">Choose a Rust representation</a> <a href="#what-the-language-server-provides">What the language server provides</a> <a href="#follow-calls-across-files">Follow calls across files</a> <a href="#diagnose-a-failed-edit">Diagnose a failed edit</a> <a href="#editor-settings">Editor settings</a> <a href="#inlay-hints">Inlay hints</a> <a href="#format-on-save">Format on save</a> <a href="#share-the-compiler-cache-on-linux">Share the compiler cache on Linux</a></aside><article><h1 id="edit-airr-beside-the-rust-it-generates">Edit AirR beside the Rust it generates</h1>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#connect-the-editor">Connect the editor</a> <a href="#read-the-price-calculation">Read the price calculation</a> <a href="#preview-rust-side-by-side">Preview Rust side by side</a> <a href="#preview-typescript-or-c">Preview TypeScript or C++</a> <a href="#choose-a-rust-representation">Choose a Rust representation</a> <a href="#what-the-language-server-provides">What the language server provides</a> <a href="#follow-calls-across-files">Follow calls across files</a> <a href="#diagnose-a-failed-edit">Diagnose a failed edit</a> <a href="#editor-settings">Editor settings</a> <a href="#inlay-hints">Inlay hints</a> <a href="#format-on-save">Format on save</a> <a href="#share-the-compiler-cache-on-linux">Share the compiler cache on Linux</a></aside><article><h1 id="edit-airr-beside-the-code-it-generates">Edit AirR beside the code it generates</h1>
 <p><a href="/docs/">Guide</a> · <a href="/docs/glossary/">Glossary</a> · <a href="https://github.com/airr-lang/airr/blob/main/vscode-airr/README.md">Extension overview</a> · <a href="#editor-settings">Settings</a> · <a href="/docs/lldb/#use-f5-in-vs-code">Debug with LLDB</a></p>
 <p>A buyer pays 50 for three items at 12 each. Change the quantity to four. Can you see the new value in Rust while the terminal still prints the old change of 14?</p>
 <h2 id="connect-the-editor">Connect the editor</h2>
@@ -99,6 +104,15 @@ airr run --offline work/change.airr</code></pre></figure><table>
 </tbody>
 </table>
 <p>The live preview also uses unsaved changes in imported AirR files open in the same window. No executable is built by opening the preview.</p>
+<h2 id="preview-typescript-or-c">Preview TypeScript or C++</h2>
+<p>For breakpoints in <code>.airr</code> files, use the <a href="/docs/lldb/#debug-airr-through-c">C++ launch configuration</a>. The <a href="/docs/cpp/">C++ guide</a> shows how to compile the generated sources and call exported functions.</p>
+<p>Build the language server with the backends you need. For both, run <code>./tools/build-airr.rs core --ts --cpp</code> and point <code>airr.server.path</code> at the resulting executable. Reload the window if you replaced the running compiler.</p>
+<p>Open an AirR file and select the preview icon in the editor title bar or run <strong>AirR: Preview Generated Code</strong>. The menu shows which backends the running compiler supports. With a preview focused, click its status bar item to switch files or choose <strong>Preview options</strong>.</p>
+<ul>
+<li><strong>AirR: Preview TypeScript</strong> opens a script for the price calculation. A file with public functions and no script or main opens as a module with a <code>.d.ts</code> file. The options let you override that choice and select Portable, Browser or Bun.</li>
+<li><strong>AirR: Preview C++</strong> opens the <code>.cpp</code> file. <strong>Headers</strong> exports root functions. To preserve public module namespaces, choose <strong>Single file</strong> for a standalone source, <strong>Single file with headers</strong> for one source plus headers, or <strong>Split by module</strong> for separate sources with shared headers. The status bar lists <code>.hpp</code> for C++ functions and <code>.h</code> for C exports when generated. Enter a path such as <code>orders::amount</code> to preview one entry, or clear the name to restore all entries.</li>
+</ul>
+<p><strong>AirR: Reveal AirR Source</strong> and <strong>AirR: Copy Build Command</strong> also work from generated declarations and headers.</p>
 <h2 id="choose-a-rust-representation">Choose a Rust representation</h2>
 <p>A <a href="/docs/glossary/#lowering">lowering</a> is how the compiler translates a program into a simpler representation. Focus the preview and run <strong>AirR: Select Rust Lowering</strong>. Choose any build options first, then select a mode.</p>
 <table>
@@ -129,7 +143,7 @@ airr run --offline work/change.airr</code></pre></figure><table>
 </table>
 <p>For structured code, <strong>Switch to Release</strong> exposes <strong>Choose integer rewrites</strong>. Choose <code>direct</code> to keep expressions, <code>known</code> to apply known identities or <code>search</code> to search for and verify equivalent expressions. Hiding location comments keeps source navigation available.</p>
 <p>Try <strong>AirR: Compare Rust Lowerings</strong>. Choose <strong>Structured</strong> on the left and <strong>Checked IR</strong> on the right. The diff captures one version of the source. Repeat the command to compare a later edit. Use <strong>AirR: Preview Rust</strong> from the source for a live view again.</p>
-<p>To reproduce the chosen options outside VS Code, focus the Rust preview and run <strong>AirR: Copy Rust Build Command</strong>. Save the inputs first, then review and run the copied command in a POSIX shell. For GPU code the preview shows the host side of the launch.</p>
+<p>To reproduce the chosen options outside VS Code, focus the Rust preview and run <strong>AirR: Copy Build Command</strong>. Save the inputs first, then review and run the copied command in a POSIX shell. For GPU code the preview shows the host side of the launch.</p>
 <h2 id="what-the-language-server-provides">What the language server provides</h2>
 <p>These actions use the current editor contents. Use the command names if your key bindings differ.</p>
 <table>
@@ -233,6 +247,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

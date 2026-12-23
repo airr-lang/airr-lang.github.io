@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,9 +28,14 @@
   <link rel="canonical" href="https://airr-lang.github.io/docs/by-example/05-contracts/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"05 · What can the caller safely read? · AirR","url":"https://airr-lang.github.io/docs/by-example/05-contracts/","description":"Only the first n entries of a buffer are ready. Can we read entry i? There are two facts to check. The index must be inside the ready prefix, and the prefix must fit in the…","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#how-much-of-the-slice-is-left">How much of the slice is left?</a> <a href="#what-happens-at-255">What happens at 255?</a> <a href="#which-arithmetic-can-disappear">Which arithmetic can disappear?</a> <a href="#is-the-contract-strong-enough">Is the contract strong enough?</a> <a href="#can-multiplying-two-remainders-overflow">Can multiplying two remainders overflow?</a> <a href="#how-does-signed-division-round">How does signed division round?</a> <a href="#what-survives-a-failed-lookup">What survives a failed lookup?</a> <a href="#which-elements-survive-a-push">Which elements survive a push?</a> <a href="#how-many-pages-fit">How many pages fit?</a></aside><article><h1 id="05--what-can-the-caller-safely-read">05 · What can the caller safely read?</h1>
@@ -311,6 +316,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -31,9 +31,14 @@
   <link rel="alternate" hreflang="x-default" href="https://airr-lang.github.io/tour/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"LearningResource","name":"零基础编程入门 · AirR","url":"https://airr-lang.github.io/zh/tour/","description":"在 AirR 面包店从第一行代码学到制作营业报表。在浏览器里练习函数、数据类型和错误处理，边改边看结果。无需安装，也不需要编程经验。","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"zh-Hans","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/zh/tour/">零基础入门</a> <a href="/zh/intro/">博客</a> <a href="/docs/">教程</a> <a href="/docs/proofs/01-implications/">证明教材</a> <a href="/lean/">Lean 指南</a> <a href="/gpu/">GPU 指南</a> <a href="/privacy/">隐私</a></nav><aside><div><strong>第一笔生意</strong> <a href="#print">第一行代码</a> · <a href="#price">算一算总价</a> · <a href="#names">给数字起名字</a> · <a href="#update">更新数量</a></div><div><strong>让程序做判断</strong> <a href="#compare">判断够不够</a> · <a href="#choose">按条件选一条路</a></div><div><strong>处理一天的订单</strong> <a href="#orders">记下多笔订单</a> · <a href="#loop">逐笔处理</a> · <a href="#sum">把数量加起来</a> · <a href="#checkout">结算今天的订单</a></div><div><strong>打印小票</strong> <a href="#text">用文字写名字</a> · <a href="#receipt">把数字填进小票</a> · <a href="#remainder">整盒和余数</a> · <a href="#decimals">用小数分面团</a></div><div><strong>打包订单</strong> <a href="#both">同时满足两个条件</a> · <a href="#delivery">保存判断的结果</a> · <a href="#pair">拆开一对数据</a> · <a href="#array">修改数组里的一个位置</a></div><div><strong>把规则写成函数</strong> <a href="#function">定义一个函数</a> · <a href="#defaults">给参数设置默认值</a> · <a href="#mut">在函数里改订单</a> · <a href="#module">共用一张价目表</a></div><div><strong>批量处理</strong> <a href="#range">用范围给袋子编号</a> · <a href="#while">用条件控制循环</a> · <a href="#push">在末尾追加订单</a> · <a href="#slice">排序后取一段</a></div><div><strong>描述一笔订单</strong> <a href="#struct">给订单的每一项起名</a> · <a href="#method">给订单添加方法</a> · <a href="#enum">用枚举表示取餐方式</a> · <a href="#match">匹配时取出数量</a></div><div><strong>缺失与错误</strong> <a href="#option">可能没有下一笔</a> · <a href="#some">分别处理有和无</a> · <a href="#result">从文字里读出数字</a> · <a href="#propagate">用问号传回错误</a></div><div><strong>复用与检查规则</strong> <a href="#generic">一个函数处理多种类型</a> · <a href="#trait">约定统一的计数方法</a> · <a href="#assert">检查边界值</a> · <a href="#contract">用契约检查结果</a></div><div><strong>制作营业报表</strong> <a href="#map">逐笔换算金额</a> · <a href="#filter">筛选符合条件的订单</a> · <a href="#fold">把多笔合成一个总数</a> · <a href="#report">完成营业报表</a></div></aside><article><h1>AirR 零基础编程入门</h1>
@@ -292,6 +297,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

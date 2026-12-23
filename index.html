@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -28,9 +28,14 @@
   <link rel="canonical" href="https://airr-lang.github.io/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/","description":"Humans specify. Agents implement. AirR verifies. Rust speed without rewrite. Run AirR in WebAssembly, check proofs, and compare code with Rust and Lean.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","alternateName":"AirR - A Proof-Directed Systems Programming Language for Heterogeneous Computing"}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><article><h1>AirR A Proof-Directed Systems Programming Language for Heterogeneous Computing</h1>
@@ -42,7 +47,7 @@
 <h2><a href="/intro/">Math Proofs and Programming in a New Era — Lean 4 and AirR</a></h2>
 <p><a href="/zh/intro/">简体中文</a></p>
 <h2>Run and check AirR</h2>
-<p>Write code in your browser, verify its contracts with WebAssembly and inspect the generated Rust. This function calculates how many more items will make ten.</p>
+<p>Check how many more items will make ten, then compare the vector returned by <code>demo()</code> in the generated Rust, TypeScript and C++.</p>
 <pre><code>fn missing(filled: i64) -&gt; i64
     requires 0 &lt;= filled &amp;&amp; filled &lt;= 10
     ensures filled + result == 10
@@ -50,7 +55,11 @@
     10 - filled
 }
 
-print(missing(7))</code></pre>
+print(missing(7))
+
+pub fn demo() -&gt; Vec&lt;i64&gt; {
+    vec![1, 2, 3]
+}</code></pre>
 <p><a href="/examples/proof/lower_bound.airr/">Explore binary search with loop invariants</a> or <a href="/docs/proofs/01-implications/">start the proof guide</a>.</p>
 <noscript>Enable JavaScript for the editor and interactive exercises. The guides and examples are available as HTML.</noscript></article></main></div>
   <script type="text/airr">let unit_price = 12
@@ -69,6 +78,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

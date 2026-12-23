@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -31,9 +31,14 @@
   <link rel="alternate" hreflang="x-default" href="https://airr-lang.github.io/intro/">
   <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Math Proofs and Programming in a New Era — Lean 4 and AirR · AirR","url":"https://airr-lang.github.io/intro/","description":"In the math world, people like to say: top-tier mathematicians propose conjectures, first-rate mathematicians prove them, and second-rate mathematicians solve exercises.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
   <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#one-plus-one">Proving 1 + 1 = 2</a> <a href="#telephone">A Proof Like a Game of Telephone</a> <a href="#mistakes">What Happens When a Proof Is Wrong?</a> <a href="#lean">Lean 4's Double Identity: Theorem Prover and Programming Language</a> <a href="#teacher">As a Math Teacher: Checking Your Proofs</a> <a href="#assistant">As a Math Assistant: Automating Proofs</a> <a href="#programs">As a Programming Language: Writing Code and Computing Results</a> <a href="#inspector">As an Inspector: Verifying Program Correctness</a> <a href="#mathlib">As a Mathematical Library: Mathlib</a> <a href="#proof-directed">From Object-Oriented and Functional to &quot;Proof-Directed&quot; Programming</a> <a href="#last-seat">Step 1: Humans Define the Requirements—What Should This Feature Actually Do?</a> <a href="#first-draft">Step 2: The Agent's First Draft Accidentally Plants a Bug</a> <a href="#fix">Step 3: The Agent Fixes the Code—Only Proven Code Compiles</a> <a href="#hardware">Beyond Foolproofing Business Logic: Standing on the Shoulders of Lean 4 and Heterogeneous Computing</a> <a href="#next">Conclusion: Try the Future of Programming Yourself</a></aside><article><h1 id="math-proofs-and-programming-in-a-new-era--lean-4-and-airr">Math Proofs and Programming in a New Era — Lean 4 and AirR</h1>
@@ -261,6 +266,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>

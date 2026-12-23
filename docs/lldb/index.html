@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -8,11 +8,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-  <title>Debug AirR and Rust with LLDB · AirR</title>
+  <title>Debug AirR, C++ and Rust with LLDB · AirR</title>
   <meta name="description" content="A customer pays 50 for three items at 12 each. Stop just before the subtraction in change.airr. Can you see all three inputs? Step over the calculation and look for change = 14.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AirR">
-  <meta property="og:title" content="Debug AirR and Rust with LLDB · AirR">
+  <meta property="og:title" content="Debug AirR, C++ and Rust with LLDB · AirR">
   <meta property="og:description" content="A customer pays 50 for three items at 12 each. Stop just before the subtraction in change.airr. Can you see all three inputs? Step over the calculation and look for change = 14.">
   <meta property="og:url" content="https://airr-lang.github.io/docs/lldb/">
   <meta property="og:locale" content="en_US">
@@ -23,20 +23,25 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://airr-lang.github.io/airr-cover.png">
   <meta name="twitter:image:alt" content="AirR · Humans specify. Agents implement. AirR verifies.">
-  <meta name="twitter:title" content="Debug AirR and Rust with LLDB · AirR">
+  <meta name="twitter:title" content="Debug AirR, C++ and Rust with LLDB · AirR">
   <meta name="twitter:description" content="A customer pays 50 for three items at 12 each. Stop just before the subtraction in change.airr. Can you see all three inputs? Step over the calculation and look for change = 14.">
   <link rel="canonical" href="https://airr-lang.github.io/docs/lldb/">
-  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Debug AirR and Rust with LLDB · AirR","url":"https://airr-lang.github.io/docs/lldb/","description":"A customer pays 50 for three items at 12 each. Stop just before the subtraction in change.airr. Can you see all three inputs? Step over the calculation and look for change = 14.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
+  <script type="application/ld+json" id="page-schema">{"@context":"https://schema.org","@type":"TechArticle","name":"Debug AirR, C++ and Rust with LLDB · AirR","url":"https://airr-lang.github.io/docs/lldb/","description":"A customer pays 50 for three items at 12 each. Stop just before the subtraction in change.airr. Can you see all three inputs? Step over the calculation and look for change = 14.","image":"https://airr-lang.github.io/airr-cover.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AirR","url":"https://airr-lang.github.io/"}}</script>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    try {
+      if (localStorage.getItem('airr.theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
+  </script>
   <link rel="icon" href="/airr.svg">
-  <script type="module" crossorigin src="/assets/index-Bm18zy_l.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CESbC3NM.css">
+  <script type="module" crossorigin src="/assets/index-DyaQprXy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-j97unFfp.css">
 </head>
 <body>
-  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#debug-the-generated-rust">Debug the generated Rust</a> <a href="#debug-an-existing-rust-project">Debug an existing Rust project</a> <a href="#stop-in-airr-source">Stop in AirR source</a> <a href="#use-f5-in-vs-code">Use F5 in VS Code</a> <a href="#launch-configurations">Launch configurations</a> <a href="#optional-airr-task">Optional AirR task</a> <a href="#stop-inspect-and-step">Stop, inspect and step</a></aside><article><h1 id="debug-airr-and-rust-with-lldb">Debug AirR and Rust with LLDB</h1>
-<p><a href="/docs/">Guide</a> · <a href="/docs/vscode/">VS Code setup</a> · <a href="/docs/rust/#read-the-generated-rust">Generated Rust</a></p>
+  <div id="root"><main id="static-reader"><nav><a href="/">AirR</a> <a href="/tour/">Beginner tour</a> <a href="/intro/">Blog</a> <a href="/docs/">Tutorials</a> <a href="/examples/proof/tour.airr/">Examples</a> <a href="/use-cases/">Use cases</a> <a href="/garden/ten/">Proof Garden</a> <a href="/docs/proofs/01-implications/">Proof guide</a> <a href="/rust/">Rust guide</a> <a href="/lean/">Lean guide</a> <a href="/gpu/">GPU guide</a> <a href="/theorems/">Theorems</a> <a href="/privacy/">Privacy</a></nav><aside><a href="#debug-airr-through-c">Debug AirR through C++</a> <a href="#debug-the-generated-rust">Debug the generated Rust</a> <a href="#debug-an-existing-rust-project">Debug an existing Rust project</a> <a href="#stop-in-airr-source">Stop in AirR source</a> <a href="#use-f5-in-vs-code">Use F5 in VS Code</a> <a href="#launch-configurations">Launch configurations</a> <a href="#build-tasks">Build tasks</a> <a href="#stop-inspect-and-step">Stop, inspect and step</a></aside><article><h1 id="debug-airr-c-and-rust-with-lldb">Debug AirR, C++ and Rust with LLDB</h1>
+<p><a href="/docs/">Guide</a> · <a href="/docs/vscode/">VS Code setup</a> · <a href="/docs/cpp/">Generated C++</a> · <a href="/docs/rust/#read-the-generated-rust">Generated Rust</a></p>
 <p>A customer pays 50 for three items at 12 each. Stop just before the subtraction in <a href="/examples/basics/change.airr/">change.airr</a>. Can you see all three inputs? Step over the calculation and look for <code>change = 14</code>.</p>
-<p>Choose the source file where you want to stop. You can keep all three launch configurations in one workspace and switch between them in <strong>Run and Debug</strong>.</p>
+<p>Choose the source file where you want to stop. You can keep the launch configurations together and switch between them in <strong>Run and Debug</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -46,6 +51,16 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="#debug-airr-through-c">AirR through C++</a></td>
+<td>C++ output with <code>--source-map</code>, compiled with <code>-g -O0</code></td>
+<td>AirR · C++</td>
+</tr>
+<tr>
+<td><a href="#debug-airr-through-c">Generated C++</a></td>
+<td>Plain C++ output compiled with <code>-g -O0</code></td>
+<td>C++ · change</td>
+</tr>
 <tr>
 <td><a href="#debug-the-generated-rust">Generated Rust</a></td>
 <td>An exported Cargo project</td>
@@ -57,7 +72,7 @@
 <td>Rust · tour</td>
 </tr>
 <tr>
-<td><a href="#stop-in-airr-source">AirR source</a></td>
+<td><a href="#stop-in-airr-source">AirR through Rust</a></td>
 <td>A compiler with <code>airr dap</code> and <code>--lldb</code></td>
 <td>AirR · current file</td>
 </tr>
@@ -65,6 +80,20 @@
 </table>
 <p>Use <a href="https://lldb.llvm.org/use/tutorial.html">LLDB</a> for a terminal session. In VS Code, install <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.lldb-dap">LLVM's LLDB DAP extension</a>. It starts the debugger for you. With Remote SSH, install the extension and the tools on the workspace host.</p>
 <p>These examples use Linux, LLDB 23 and extension 0.4.1. Run commands from the checkout root after <a href="/docs/#setup">setup</a>. Check <code>lldb-23 --version</code> and <code>lldb-dap-23 --version</code>. Adjust the executable paths below if your installation uses different names.</p>
+<h2 id="debug-airr-through-c">Debug AirR through C++</h2>
+<p>Build the CLI with <code>./tools/build-airr.rs core --cpp</code>. The C++ compiler turns AirR's <code>#line</code> directives into native debug information. LLDB and LLVM's <code>lldb-dap</code> read it directly. This works in the public build without the optional AirR adapter.</p>
+<figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>target/release/airr build examples/basics/change.airr --emit=cpp --source-map -o target/change.cpp
+c++ -std=c++20 -g -O0 target/change.cpp -o target/change
+lldb-23 -x target/change</code></pre></figure><p>In LLDB, enter</p>
+<figure class="listing"><figcaption>text<span><button data-copy>Copy</button></span></figcaption><pre><code>breakpoint set --file change.airr --line 5
+run
+frame variable paid unit_price quantity
+next
+frame variable change
+continue</code></pre></figure><p>Expect 50, 12 and 3 at line 5, then <code>change = 14</code> at line 6. If two modules share a filename, use the absolute path in the breakpoint command. Try the <a href="/docs/cpp/#contracts-and-debugging">two-module library</a> to inspect a mixed AirR and C++ stack.</p>
+<p>The same flag works with <code>--emit=cpp-single</code> and <code>--emit=cpp-split</code>. Compile every generated source with debug information. The paths in these sources are absolute and local to your build machine. Rebuild after moving the files and omit <code>--source-map</code> before distributing generated sources. C++ needs no separate map file. Headers stay unchanged.</p>
+<p>AirR keeps local and parameter names when they are valid and unique in the generated function. Reserved names, repeated assignments and compiler temporaries can appear as <code>v3</code> or similar. Simple by-value calls can have separate stack frames with names such as <code>airr_frame_1_0_with_tax</code>. Specialized or inlined calls may share their caller's frame. Only executable lines can stop, and columns refer to generated C++.</p>
+<p><strong>To debug the generated C++</strong>, repeat the two build commands without <code>--source-map</code>. Set the breakpoint in <code>target/change.cpp</code> on the subtraction. For VS Code, duplicate <strong>AirR · C++</strong>, name it <strong>C++ · change</strong> and remove <code>preLaunchTask</code> so it uses your manually built executable.</p>
 <h2 id="debug-the-generated-rust">Debug the generated Rust</h2>
 <p>Start with a fresh export directory. The exported crate includes the dependencies of the generated program.</p>
 <figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>airr build --emit=cargo examples/basics/change.airr -o work/change-rs</code></pre></figure><p>In <code>work/change-rs/Cargo.toml</code>, change only <code>name</code> under <code>[[bin]]</code> to <code>&quot;change&quot;</code>. This gives the executable a predictable path. Leave <code>[package]</code> unchanged. Build with full debug information so LLDB can read local variables.</p>
@@ -91,7 +120,7 @@ frame variable qty
 continue
 quit</code></pre></figure><p>The vector grows from <code>[3, 1, 2]</code> to <code>[3, 1, 2, 3]</code>. For your own binary, use <code>cargo rustc --bin my_app -- -C debuginfo=2</code> and open <code>target/debug/my_app</code>. Replace <code>my_app</code> with your binary target name. This workflow needs only Rust and LLDB.</p>
 <h2 id="stop-in-airr-source">Stop in AirR source</h2>
-<p>This optional workflow requires a build that lists <code>dap</code> in <code>airr --help</code> and <code>--lldb</code> in <code>airr build --help</code>. If either is missing, use the <a href="#debug-the-generated-rust">Cargo export</a>. The configurations below use a compiler built at <code>target/debug/airr</code>. Set both the task command and the adapter path to your compiler if it lives elsewhere.</p>
+<p>This optional Rust workflow requires a build that lists <code>dap</code> in <code>airr --help</code> and <code>--lldb</code> in <code>airr build --help</code>. If either is missing, <a href="#debug-airr-through-c">set AirR breakpoints through C++</a> or <a href="#debug-the-generated-rust">debug the Rust export</a>. The configuration for this workflow uses a compiler built at <code>target/debug/airr</code>. Set both the task command and the adapter path to your compiler if it lives elsewhere.</p>
 <figure class="listing"><figcaption>sh<span><button data-copy>Copy</button></span></figcaption><pre><code>./target/debug/airr dap --help
 ./target/debug/airr build examples/basics/change.airr --lldb -o target/airr-lldb-change</code></pre></figure><p>Keep the executable, <code>.lldb.rs</code> and <code>.lldb.rs.map</code> together. Rebuild after moving or editing the source. These local debug files can contain machine paths.</p>
 <p>If your checkout includes <code>tools/airr_lldb.py</code>, load it in LLDB to set AirR breakpoints and inspect the original source at the selected frame.</p>
@@ -110,10 +139,20 @@ quit</code></pre></figure><p><code>airr-where</code> should show lines 5 and 6. 
 <h2 id="use-f5-in-vs-code">Use F5 in VS Code</h2>
 <p>Open the checkout root as a folder. Merge the entries below into existing files under <code>.vscode/</code>. The adapter choice applies to each launch configuration separately. You can keep your existing Rust debugger settings.</p>
 <h3 id="launch-configurations">Launch configurations</h3>
-<p>Save this as <code>.vscode/launch.json</code>. Build the two Rust examples above before launching them. The third configuration uses the optional AirR task below.</p>
+<p>Save this as <code>.vscode/launch.json</code>. The C++ configuration uses LLVM's adapter directly. Build the two Rust examples above before launching them. The last configuration uses the optional AirR adapter.</p>
 <figure class="listing"><figcaption>json<span><button data-copy>Copy</button></span></figcaption><pre><code>{
     "version": "0.2.0",
     "configurations": [
+        {
+            "name": "AirR · C++",
+            "type": "lldb-dap",
+            "request": "launch",
+            "debugAdapterExecutable": "/usr/bin/lldb-dap-23",
+            "preLaunchTask": "Compile AirR C++ for LLDB",
+            "program": "${workspaceFolder}/target/change",
+            "cwd": "${workspaceFolder}",
+            "disableASLR": false
+        },
         {
             "name": "Rust · change",
             "type": "lldb-dap",
@@ -149,11 +188,31 @@ quit</code></pre></figure><p><code>airr-where</code> should show lines 5 and 6. 
         }
     ]
 }</code></pre></figure><p>For the Rust file saved by <code>--lldb</code>, duplicate <strong>Rust · change</strong>, give it a new name, set <code>program</code> to <code>${workspaceFolder}/target/airr-lldb-change</code> and remove <code>sourcePath</code>. Open the adjacent <code>.lldb.rs</code> file to set breakpoints. For an ordinary Cargo binary, adapt <strong>Rust · tour</strong> by changing <code>program</code> to your executable.</p>
-<h3 id="optional-airr-task">Optional AirR task</h3>
-<p>Save this as <code>.vscode/tasks.json</code>. VS Code runs the <a href="https://code.visualstudio.com/docs/debugtest/debugging-configuration">pre-launch task</a> only for <strong>AirR · current file</strong>. <code>debugAdapterArgs</code> starts <code>airr dap</code>. Put arguments for your program in <code>args</code> in the launch configuration.</p>
+<h3 id="build-tasks">Build tasks</h3>
+<p>Save this as <code>.vscode/tasks.json</code>. <strong>AirR · C++</strong> generates and compiles the change example in sequence. To debug a different script, change the input path in the first task. <strong>AirR · current file</strong> uses the last task and starts <code>airr dap</code> through <code>debugAdapterArgs</code>.</p>
 <figure class="listing"><figcaption>json<span><button data-copy>Copy</button></span></figcaption><pre><code>{
     "version": "2.0.0",
     "tasks": [
+        {
+            "label": "Generate AirR C++ for LLDB",
+            "type": "process",
+            "command": "${workspaceFolder}/target/release/airr",
+            "args": [
+                "build", "examples/basics/change.airr", "--emit=cpp",
+                "--source-map", "-o", "target/change.cpp"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Compile AirR C++ for LLDB",
+            "type": "process",
+            "dependsOn": "Generate AirR C++ for LLDB",
+            "command": "c++",
+            "args": ["-std=c++20", "-g", "-O0", "target/change.cpp", "-o", "target/change"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$gcc"
+        },
         {
             "label": "Build current AirR file for LLDB",
             "type": "process",
@@ -166,7 +225,7 @@ quit</code></pre></figure><p><code>airr-where</code> should show lines 5 and 6. 
             "problemMatcher": []
         }
     ]
-}</code></pre></figure><p>If VS Code won't let you set breakpoints in <code>.airr</code> files, allow breakpoints in all file types for this workspace in <code>.vscode/settings.json</code>.</p>
+}</code></pre></figure><p>The AirR extension enables breakpoints in <code>.airr</code> files. If you have an older version, you can enable them for this workspace in <code>.vscode/settings.json</code>.</p>
 <figure class="listing"><figcaption>json<span><button data-copy>Copy</button></span></figcaption><pre><code>{
     "debug.allowBreakpointsEverywhere": true
 }</code></pre></figure><h3 id="stop-inspect-and-step">Stop, inspect and step</h3>
@@ -219,6 +278,10 @@ print(candies % friends)</script>
     10 - filled
 }
 
-print(missing(7))</script>
+print(missing(7))
+
+pub fn demo() -> Vec<i64> {
+    vec![1, 2, 3]
+}</script>
 </body>
 </html>
